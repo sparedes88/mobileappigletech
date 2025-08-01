@@ -29,6 +29,14 @@ export class CourseSubcategoriesPage implements OnInit {
     
     console.log('📑 Course Subcategories Page - Church ID:', this.churchId);
     console.log('📑 Course Subcategories Page - Category ID:', this.categoryId);
+    console.log('📑 All route params:', this.route.snapshot.paramMap.keys.map(key => `${key}: ${this.route.snapshot.paramMap.get(key)}`));
+    
+    if (!this.categoryId) {
+      console.error('❌ No category ID found in route parameters');
+      this.error = 'Invalid category selected';
+      this.loading = false;
+      return;
+    }
     
     this.loadSubcategories();
   }
@@ -45,7 +53,9 @@ export class CourseSubcategoriesPage implements OnInit {
         this.categoryName = category.name;
         this.subcategories = category.subcategories || [];
         console.log(`📋 Loaded ${this.subcategories.length} subcategories for ${category.name}`);
+        console.log('🏷️ Category name set to:', this.categoryName);
       } else {
+        console.error('❌ Category not found for ID:', this.categoryId);
         throw new Error('Category not found');
       }
       
