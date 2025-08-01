@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { IonModal } from '@ionic/angular';
 import { Item } from '../../components/filter/filter.component';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
@@ -13,7 +13,7 @@ import { FirebaseService, Church } from 'src/app/services/firebase.service';
   templateUrl: './landing-v2.page.html',
   styleUrls: ['./landing-v2.page.scss'],
 })
-export class LandingV2Page implements OnInit {
+export class LandingV2Page implements OnInit, OnDestroy {
 
   @ViewChild('modal_select') modal_select!: IonModal;
   @ViewChild('container_flex', { static: true }) container!: ElementRef<HTMLElement>;
@@ -60,6 +60,7 @@ export class LandingV2Page implements OnInit {
   ];
 
   bg_counter: number = 0;
+  private intervalRef: any;
   interval: any;
   types: string[] = [
     'Church',
@@ -119,7 +120,9 @@ export class LandingV2Page implements OnInit {
     try {
       console.log('🔥 Initializing Firebase church search...');
       this.churches = await this.firebase_service.getAllChurches();
-      this.filteredChurches = [...this.churches];
+      
+      // Show first 10 churches by default (auto-populate)
+      this.filteredChurches = this.churches.slice(0, 10);
       
       // Convert to existing format for display
       this.organizations = this.filteredChurches.map(church => ({
@@ -134,6 +137,7 @@ export class LandingV2Page implements OnInit {
       }));
       
       console.log(`✅ Loaded ${this.churches.length} churches from Firebase`);
+      console.log(`📋 Auto-populated with first ${this.filteredChurches.length} churches`);
       this.useFirebaseSearch = true;
     } catch (error) {
       console.error('❌ Firebase initialization failed, falling back to API:', error);
@@ -203,7 +207,7 @@ export class LandingV2Page implements OnInit {
     return { redirect: this.router.url }
   }
   startInterval() {
-    this.interval = setInterval(() => {
+    this.intervalRef = setInterval(() => {
       this.bg_counter = (this.bg_counter + 1) % 5;
     }, 3000);
   }
@@ -264,6 +268,34 @@ export class LandingV2Page implements OnInit {
     modal_select.dismiss();
   }
 
+  /**
+   * Handle real-time search input for auto-population
+   */
+  async onSearchInput(event: any) {
+    const searchQuery = event.target.value;
+    console.log('🔍 Real-time search:', searchQuery);
+    
+    if (this.useFirebaseSearch) {
+      if (searchQuery && searchQuery.trim().length > 0) {
+        // Filter churches based on search query (no limit)
+        this.filteredChurches = this.churches.filter(church =>
+          church.nombre.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (church.city && church.city.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          (church.state && church.state.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          (church.denomination && church.denomination.toLowerCase().includes(searchQuery.toLowerCase()))
+        );
+      } else {
+        // Show first 10 churches when search is cleared (auto-populate)
+        this.filteredChurches = this.churches.slice(0, 10);
+      }
+      
+      console.log(`✅ Found ${this.filteredChurches.length} churches matching "${searchQuery}"`);
+    } else {
+      // For API search, still use the existing search method
+      await this.search();
+    }
+  }
+
   async search(modal?: IonModal) {
     if (modal) {
       modal.dismiss();
@@ -294,13 +326,16 @@ export class LandingV2Page implements OnInit {
       console.log('🔍 Searching with Firebase:', payload);
       
       if (payload.name && payload.name.trim()) {
-        // Filter churches based on search query
+        // Filter churches based on search query (comprehensive search)
         this.filteredChurches = this.churches.filter(church =>
-          church.nombre.toLowerCase().includes(payload.name.toLowerCase())
+          church.nombre.toLowerCase().includes(payload.name.toLowerCase()) ||
+          (church.city && church.city.toLowerCase().includes(payload.name.toLowerCase())) ||
+          (church.state && church.state.toLowerCase().includes(payload.name.toLowerCase())) ||
+          (church.denomination && church.denomination.toLowerCase().includes(payload.name.toLowerCase()))
         );
       } else {
-        // Show all churches if no search query
-        this.filteredChurches = [...this.churches];
+        // Show first 10 churches when no search query (auto-populate)
+        this.filteredChurches = this.churches.slice(0, 10);
       }
 
       // Convert to existing format for display
@@ -432,6 +467,22 @@ export class LandingV2Page implements OnInit {
     
     // If no alternatives work, clear the logo to show fallback icon
     church.logo = '';
+  }
+
+  /**
+   * Handle Add New Church button click
+   */
+  addNewChurch() {
+    console.log('➕ Add New Church button clicked');
+    // TODO: Navigate to add church form or show modal
+    // For now, we can show an alert or navigate to a form page
+    alert('Add New Church feature coming soon!');
+  }
+
+  ngOnDestroy() {
+    if (this.intervalRef) {
+      clearInterval(this.intervalRef);
+    }
   }
 
 }

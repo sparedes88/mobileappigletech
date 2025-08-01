@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { FirebaseService, Church } from 'src/app/services/firebase.service';
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 
 export interface QuickCard {
   id: string;
@@ -65,8 +66,25 @@ export class ChurchDetailPage implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private firebaseService: FirebaseService,
-    private alertCtrl: AlertController
+    private alertCtrl: AlertController,
+    private app_settings_service: AppSettingsService
   ) { }
+
+  get link_to() {
+    const user = this.app_settings_service.getUser();
+    if (user) {
+      return `/profile`;
+    }
+    return `/login`
+  }
+
+  get params() {
+    const user = this.app_settings_service.getUser();
+    if (user) {
+      return {};
+    }
+    return { redirect: this.router.url }
+  }
 
   async ngOnInit() {
     const churchId = this.route.snapshot.paramMap.get('churchId');

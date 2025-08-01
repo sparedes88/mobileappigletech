@@ -6,11 +6,6 @@
         <b> <ion-text color="secondary">{{organization_type}}</ion-text> </b>
       </div>
     </ion-title>
-    <ion-buttons slot="end">
-      <ion-button fill="clear" [routerLink]="link_to" [queryParams]="params">
-        <ion-icon [src]="'assets/svgs/user-circle-o.svg'"></ion-icon>
-      </ion-button>
-    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -31,15 +26,19 @@
       [aspect_ratio]="0.5626"
     ></app-image-placeholder>
 
-    <ion-card class="responsive-item" *ngIf="useFirebaseSearch">
+    <!-- Iglesia Tech Logo -->
+    <div class="iglesia-tech-logo-container">
+      <img src="https://iglesiatech.app/assets/img/logoColor.png" alt="Iglesia Tech Logo" class="iglesia-tech-logo">
+    </div>
+
+    <ion-card class="responsive-item search-card-fixed" *ngIf="useFirebaseSearch">
       <ion-card-header>
         <ion-card-title>
           <div (click)="findSecretOrganization()">
             Find your
             <b>
-              <ion-text color="secondary">Church</ion-text>
+              <ion-text color="secondary">{{organization_type}}</ion-text>
             </b>
-            <ion-badge color="success" class="ion-margin-start">Firebase</ion-badge>
           </div>
         </ion-card-title>
       </ion-card-header>
@@ -54,21 +53,21 @@
             size="11"
           >
             <ion-searchbar
-              [debounce]="300"
-              (ionInput)="search()"
+              [debounce]="100"
+              (ionInput)="onSearchInput($event)"
               formControlName="name"
               class="ion-no-padding ion-padding-horizontal"
-              placeholder="Search for your church..."
+              placeholder="Search for your {{organization_type.toLowerCase()}}..."
               (keyup.enter)="handleChurchSearch(search_form.get('name')?.value)"
             ></ion-searchbar>
           </ion-col>
         </ion-row>
         
-        <!-- Firebase Search Results -->
-        <div *ngIf="search_form.get('name')?.value && filteredChurches.length > 0" class="search-results">
+        <!-- Firebase Search Results (show always when churches are available) -->
+        <div *ngIf="filteredChurches.length > 0" class="search-results">
           <ion-list>
             <ion-item 
-              *ngFor="let church of filteredChurches.slice(0, 5); let i = index" 
+              *ngFor="let church of filteredChurches; let i = index" 
               button 
               (click)="onChurchSelected(church)"
               [detail]="true"
@@ -102,8 +101,8 @@
             </ion-item>
           </ion-list>
           
-          <div *ngIf="filteredChurches.length > 5" class="ion-text-center ion-padding">
-            <p>Showing 5 of {{ filteredChurches.length }} results</p>
+          <div *ngIf="filteredChurches.length > 0" class="ion-text-center ion-padding">
+            <p>Showing {{ filteredChurches.length }} result{{ filteredChurches.length === 1 ? '' : 's' }}</p>
           </div>
         </div>
         
@@ -342,4 +341,18 @@
       </div>
     </ng-template>
   </ion-modal>
+
+  <!-- Add New Church Button -->
+  <div class="add-church-button-container">
+    <ion-button 
+      expand="block" 
+      color="primary" 
+      size="large"
+      (click)="addNewChurch()"
+      class="add-church-button"
+    >
+      <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+      Add New Church
+    </ion-button>
+  </div>
 </ion-content>

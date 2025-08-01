@@ -21,6 +21,20 @@
   }
 }
 
+.profile-button-overlay {
+  --background: rgba(0, 0, 0, 0.3);
+  --background-hover: rgba(0, 0, 0, 0.5);
+  --color: white;
+  --border-radius: 50%;
+  margin: 8px;
+  width: 40px;
+  height: 40px;
+  
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
 .church-name-header {
   color: black;
   font-weight: 600;

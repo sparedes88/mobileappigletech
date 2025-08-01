@@ -49,7 +49,47 @@ ion-header.no-header {
     --background: #f8f9fa;
     cursor: pointer;
   }
-  
+}
+
+// Iglesia Tech Logo Styles
+.iglesia-tech-logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0;
+  margin-bottom: 16px;
+}
+
+.iglesia-tech-logo {
+  width: 120px;
+  height: auto;
+  max-width: 200px;
+  object-fit: contain;
+}
+
+// Fixed search card that doesn't scroll up
+.search-card-fixed {
+  position: sticky;
+  top: 16px;
+  z-index: 10;
+  margin-bottom: 20px;
+}
+
+// Add New Church Button Styles
+.add-church-button-container {
+  padding: 20px 16px;
+  margin-top: 20px;
+  background: transparent;
+}
+
+.add-church-button {
+  --border-radius: 12px;
+  --box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  margin: 0;
+  font-weight: 600;
+}
+
+.search-results {
   ion-avatar {
     width: 40px;
     height: 40px;

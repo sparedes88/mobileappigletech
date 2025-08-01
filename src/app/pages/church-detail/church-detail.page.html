@@ -6,6 +6,11 @@
       </ion-button>
     </ion-buttons>
     <div slot="start" class="church-name-header">{{ church?.nombre || 'Church' }}</div>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" [routerLink]="link_to" [queryParams]="params" class="profile-button-overlay">
+        <ion-icon [src]="'assets/svgs/user-circle-o.svg'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
