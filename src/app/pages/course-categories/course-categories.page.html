@@ -45,8 +45,8 @@
 
     <!-- Categories -->
     <div *ngIf="categories.length > 0">
-      <ion-card *ngFor="let category of categories" class="category-card">
-        <ion-card-header (click)="onCategoryClick(category)" class="clickable-header">
+      <ion-card *ngFor="let category of categories" class="category-card" (click)="onCategoryClick(category)">
+        <ion-card-header class="clickable-header">
           <ion-card-title>
             <ion-icon name="library-outline" class="category-icon"></ion-icon>
             {{ category.name }}
@@ -59,31 +59,15 @@
           </ion-badge>
         </ion-card-header>
 
-        <!-- Subcategories -->
-        <ion-card-content *ngIf="category.subcategories && category.subcategories.length > 0">
-          <div class="subcategories-section">
-            <h4>Subcategories:</h4>
-            <ion-list class="subcategories-list">
-              <ion-item 
-                *ngFor="let subcategory of category.subcategories" 
-                button 
-                (click)="onSubcategoryClick(category, subcategory)"
-                class="subcategory-item"
-              >
-                <ion-icon name="bookmark-outline" slot="start" color="secondary"></ion-icon>
-                <ion-label>
-                  <h3>{{ subcategory.name }}</h3>
-                  <p *ngIf="subcategory.description">{{ subcategory.description }}</p>
-                </ion-label>
-                <ion-icon name="chevron-forward-outline" slot="end" color="medium"></ion-icon>
-              </ion-item>
-            </ion-list>
+        <!-- Brief description about what the category contains -->
+        <ion-card-content>
+          <p *ngIf="!category.description" class="no-description">Click to view subcategories and content.</p>
+          <div class="category-actions">
+            <ion-button fill="clear" size="small" (click)="onCategoryClick(category); $event.stopPropagation()">
+              <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+              View Content
+            </ion-button>
           </div>
-        </ion-card-content>
-
-        <!-- No Subcategories Message -->
-        <ion-card-content *ngIf="!category.subcategories || category.subcategories.length === 0">
-          <p class="no-subcategories">No subcategories available for this category.</p>
         </ion-card-content>
       </ion-card>
     </div>

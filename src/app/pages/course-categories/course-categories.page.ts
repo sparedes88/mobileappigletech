@@ -67,14 +67,15 @@ export class CourseCategoriesPage implements OnInit {
 
   onCategoryClick(category: any) {
     console.log('📚 Category clicked:', category.name);
-    // For now, show subcategories or navigate to category detail
-    // You can implement navigation to individual category pages here
+    // Navigate to subcategories page for this category
+    this.navCtrl.navigateForward(['/church', this.churchId, 'course-subcategories', category.id]);
   }
 
   onSubcategoryClick(category: any, subcategory: any) {
     console.log('📑 Subcategory clicked:', `${category.name} > ${subcategory.name}`);
-    // Navigate to subcategory detail or courses
-    // You can implement navigation to subcategory pages here
+    // This method can be removed since we won't show subcategories on this page anymore
+    // Navigate to subcategory detail page
+    this.navCtrl.navigateForward(['/church', this.churchId, 'subcategory-detail', category.id, subcategory.id]);
   }
 
   goBack() {

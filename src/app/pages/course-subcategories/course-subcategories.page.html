@@ -1,0 +1,85 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ category?.name || 'Subcategories' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">{{ category?.name || 'Subcategories' }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner></ion-spinner>
+    <p>Loading subcategories...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="ion-text-center ion-padding">
+    <ion-icon name="alert-circle-outline" size="large" color="danger"></ion-icon>
+    <h3>Error Loading Subcategories</h3>
+    <p>{{ error }}</p>
+    <ion-button (click)="loadSubcategories()" color="primary">
+      <ion-icon name="refresh-outline" slot="start"></ion-icon>
+      Try Again
+    </ion-button>
+  </div>
+
+  <!-- Category Info and Subcategories -->
+  <div *ngIf="!loading && !error && category" class="subcategories-container">
+    
+    <!-- Category Header -->
+    <ion-card class="category-info-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="library-outline" class="category-icon"></ion-icon>
+          {{ category.name }}
+        </ion-card-title>
+        <ion-card-subtitle *ngIf="category.description">
+          {{ category.description }}
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content *ngIf="subcategories.length > 0">
+        <ion-badge color="primary">{{ subcategories.length }} subcategories available</ion-badge>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Empty State -->
+    <div *ngIf="subcategories.length === 0" class="ion-text-center ion-padding">
+      <ion-icon name="bookmark-outline" size="large" color="medium"></ion-icon>
+      <h3>No Subcategories Found</h3>
+      <p>This category doesn't have any subcategories yet.</p>
+    </div>
+
+    <!-- Subcategories List -->
+    <div *ngIf="subcategories.length > 0" class="subcategories-list">
+      <ion-card *ngFor="let subcategory of subcategories" class="subcategory-card" (click)="onSubcategoryClick(subcategory)">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="bookmark-outline" class="subcategory-icon"></ion-icon>
+            {{ subcategory.name }}
+          </ion-card-title>
+          <ion-card-subtitle *ngIf="subcategory.description">
+            {{ subcategory.description }}
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="subcategory-actions">
+            <ion-button fill="clear" size="small" (click)="onSubcategoryClick(subcategory); $event.stopPropagation()">
+              <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+              View Details
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

@@ -6,9 +6,16 @@
   margin-bottom: 16px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   
   &:last-child {
     margin-bottom: 0;
+  }
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 }
 
@@ -19,6 +26,18 @@
   &:hover {
     background-color: var(--ion-color-light);
   }
+}
+
+.category-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.no-description {
+  color: var(--ion-color-medium);
+  font-style: italic;
+  margin-bottom: 16px;
 }
 
 .category-icon {

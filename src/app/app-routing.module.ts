@@ -22,6 +22,14 @@ const routes: Routes = [
     loadChildren: () => import('./pages/course-categories/course-categories.module').then(m => m.CourseCategoriesPageModule)
   },
   {
+    path: 'church/:churchId/course-subcategories/:categoryId',
+    loadChildren: () => import('./pages/course-subcategories/course-subcategories.module').then( m => m.CourseSubcategoriesPageModule)
+  },
+  {
+    path: 'church/:churchId/subcategory-detail/:categoryId/:subcategoryId',
+    loadChildren: () => import('./pages/subcategory-detail/subcategory-detail.module').then( m => m.SubcategoryDetailPageModule)
+  },
+  {
     path: ':idOrganization/events',
     loadChildren: () => import('./pages/organization-events/organization-events.module').then(m => m.OrganizationEventsPageModule)
   },
