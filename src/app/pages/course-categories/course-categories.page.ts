@@ -14,6 +14,7 @@ export class CourseCategoriesPage implements OnInit {
   categories: any[] = [];
   loading = true;
   error = '';
+  cardLabel: string = 'Course Categories'; // Default fallback
 
   constructor(
     private route: ActivatedRoute,
@@ -26,6 +27,12 @@ export class CourseCategoriesPage implements OnInit {
     this.churchId = this.route.snapshot.paramMap.get('churchId') || '';
     const categoryIdsParam = this.route.snapshot.paramMap.get('categoryIds') || '';
     this.categoryIds = categoryIdsParam ? categoryIdsParam.split(',') : [];
+    
+    // Get card label from query parameters
+    this.route.queryParams.subscribe(params => {
+      this.cardLabel = params['cardLabel'] || 'Course Categories';
+      console.log('📚 Card Label:', this.cardLabel);
+    });
     
     console.log('📚 Course Categories Page - Church ID:', this.churchId);
     console.log('📚 Course Categories Page - Category IDs:', this.categoryIds);

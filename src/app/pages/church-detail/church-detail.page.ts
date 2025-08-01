@@ -324,7 +324,9 @@ export class ChurchDetailPage implements OnInit {
       
       // Navigate to course categories page
       const categoryIdsParam = categoryIds.length > 0 ? categoryIds.join(',') : 'all';
-      this.router.navigate(['/church', this.church?.id, 'course-categories', categoryIdsParam]);
+      this.router.navigate(['/church', this.church?.id, 'course-categories', categoryIdsParam], {
+        queryParams: { cardLabel: card.label }
+      });
       return;
     }
 
