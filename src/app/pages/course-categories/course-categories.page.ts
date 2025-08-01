@@ -73,12 +73,76 @@ export class CourseCategoriesPage implements OnInit {
 
   onSubcategoryClick(category: any, subcategory: any) {
     console.log('📑 Subcategory clicked:', `${category.name} > ${subcategory.name}`);
-    // This method can be removed since we won't show subcategories on this page anymore
     // Navigate to subcategory detail page
     this.navCtrl.navigateForward(['/church', this.churchId, 'subcategory-detail', category.id, subcategory.id]);
   }
 
   goBack() {
     this.navCtrl.back();
+  }
+
+  // Get category image URL
+  getCategoryImageUrl(category: any): string {
+    // Check multiple possible field names for category images
+    const possibleImageFields = ['image', 'background', 'imageUrl', 'picture', 'photo'];
+    let imageValue = null;
+    
+    for (const field of possibleImageFields) {
+      if (category?.[field]) {
+        imageValue = category[field];
+        break;
+      }
+    }
+    
+    // If no category image, try to use the first subcategory's image
+    if (!imageValue && category?.subcategories?.length > 0) {
+      for (const subcategory of category.subcategories) {
+        for (const field of possibleImageFields) {
+          if (subcategory?.[field]) {
+            imageValue = subcategory[field];
+            break;
+          }
+        }
+        if (imageValue) break; // Found an image, stop looking
+      }
+    }
+    
+    if (!imageValue) {
+      return '';
+    }
+    
+    return this.firebaseService.getFullImageUrl(imageValue);
+  }
+
+  // Get subcategory image URL
+  getSubcategoryImageUrl(subcategory: any): string {
+    // Check multiple possible field names for subcategory images
+    const possibleImageFields = ['image', 'background', 'imageUrl', 'picture', 'photo'];
+    
+    for (const field of possibleImageFields) {
+      if (subcategory?.[field]) {
+        return this.firebaseService.getFullImageUrl(subcategory[field]);
+      }
+    }
+    
+    return '';
+  }
+
+  // Handle image loading errors
+  onImageError(event: any, fallbackIcon: string = 'image-outline') {
+    const img = event.target;
+    const parent = img.parentElement;
+    
+    // Hide the img and show an icon instead
+    img.style.display = 'none';
+    
+    // Create ion-icon element if it doesn't exist
+    if (!parent.querySelector('ion-icon')) {
+      const icon = document.createElement('ion-icon');
+      icon.name = fallbackIcon;
+      icon.style.fontSize = '48px';
+      icon.style.color = 'var(--ion-color-medium)';
+      parent.appendChild(icon);
+    }
   }
 }

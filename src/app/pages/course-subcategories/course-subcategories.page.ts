@@ -11,7 +11,7 @@ import { FirebaseService } from '../../services/firebase.service';
 export class CourseSubcategoriesPage implements OnInit {
   churchId: string = '';
   categoryId: string = '';
-  category: any = null;
+  categoryName: string = '';
   subcategories: any[] = [];
   loading = true;
   error = '';
@@ -27,8 +27,8 @@ export class CourseSubcategoriesPage implements OnInit {
     this.churchId = this.route.snapshot.paramMap.get('churchId') || '';
     this.categoryId = this.route.snapshot.paramMap.get('categoryId') || '';
     
-    console.log('📖 Course Subcategories Page - Church ID:', this.churchId);
-    console.log('📖 Course Subcategories Page - Category ID:', this.categoryId);
+    console.log('📑 Course Subcategories Page - Church ID:', this.churchId);
+    console.log('📑 Course Subcategories Page - Category ID:', this.categoryId);
     
     this.loadSubcategories();
   }
@@ -38,22 +38,16 @@ export class CourseSubcategoriesPage implements OnInit {
       this.loading = true;
       console.log('🔄 Loading subcategories for category:', this.categoryId);
       
-      // Load all categories for the church to find the specific category
-      const allCategories = await this.firebaseService.getCourseCategories(this.churchId);
+      // Load the specific category to get its subcategories
+      const category = await this.firebaseService.getCategoryById(this.categoryId);
       
-      // Find the specific category
-      this.category = allCategories.find(cat => cat.id === this.categoryId);
-      
-      if (!this.category) {
-        this.error = 'Category not found';
-        console.error('❌ Category not found:', this.categoryId);
-        return;
+      if (category) {
+        this.categoryName = category.name;
+        this.subcategories = category.subcategories || [];
+        console.log(`📋 Loaded ${this.subcategories.length} subcategories for ${category.name}`);
+      } else {
+        throw new Error('Category not found');
       }
-
-      // Get subcategories from the category
-      this.subcategories = this.category.subcategories || [];
-      
-      console.log(`📋 Found category: ${this.category.name} with ${this.subcategories.length} subcategories`);
       
     } catch (error) {
       console.error('❌ Error loading subcategories:', error);
@@ -71,5 +65,37 @@ export class CourseSubcategoriesPage implements OnInit {
 
   goBack() {
     this.navCtrl.back();
+  }
+
+  // Get subcategory image URL
+  getSubcategoryImageUrl(subcategory: any): string {
+    // Check multiple possible field names for subcategory images
+    const possibleImageFields = ['image', 'background', 'imageUrl', 'picture', 'photo'];
+    
+    for (const field of possibleImageFields) {
+      if (subcategory?.[field]) {
+        return this.firebaseService.getFullImageUrl(subcategory[field]);
+      }
+    }
+    
+    return '';
+  }
+
+  // Handle image loading errors
+  onImageError(event: any, fallbackIcon: string = 'image-outline') {
+    const img = event.target;
+    const parent = img.parentElement;
+    
+    // Hide the img and show an icon instead
+    img.style.display = 'none';
+    
+    // Create ion-icon element if it doesn't exist
+    if (!parent.querySelector('ion-icon')) {
+      const icon = document.createElement('ion-icon');
+      icon.name = fallbackIcon;
+      icon.style.fontSize = '48px';
+      icon.style.color = 'var(--ion-color-medium)';
+      parent.appendChild(icon);
+    }
   }
 }

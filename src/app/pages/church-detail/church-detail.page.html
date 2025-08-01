@@ -1,15 +1,19 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
+<ion-header [translucent]="true" class="transparent-header">
+  <ion-toolbar color="transparent">
     <ion-buttons slot="start">
-      <ion-button (click)="goBack()">
+      <ion-button (click)="goBack()" fill="clear" class="back-button-overlay">
         <ion-icon name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title>{{ church?.nombre || 'Church' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="no-scroll-top">
+  <ion-header collapse="condense" class="transparent-header">
+    <ion-toolbar color="transparent">
+      <ion-title size="large">{{ church?.nombre || 'Church' }}</ion-title>
+    </ion-toolbar>
+  </ion-header>
   <!-- Loading State -->
   <div *ngIf="loading" class="loading-container">
     <ion-spinner name="circular"></ion-spinner>

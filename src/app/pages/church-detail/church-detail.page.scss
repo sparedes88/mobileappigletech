@@ -1,3 +1,31 @@
+// Transparent header styles
+.transparent-header {
+  ion-toolbar {
+    --background: transparent;
+    --border-color: transparent;
+    --color: white;
+  }
+}
+
+.back-button-overlay {
+  --background: rgba(0, 0, 0, 0.3);
+  --background-hover: rgba(0, 0, 0, 0.5);
+  --color: white;
+  --border-radius: 50%;
+  margin: 8px;
+  width: 40px;
+  height: 40px;
+  
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.no-scroll-top {
+  --padding-top: 0;
+  --offset-top: 0;
+}
+
 .loading-container {
   display: flex;
   flex-direction: column;
@@ -34,6 +62,7 @@
 
 .church-content {
   min-height: 100%;
+  margin-top: calc(var(--ion-safe-area-top) * -1); // Pull content up to the very top
 }
 
 .church-banner {
@@ -41,6 +70,8 @@
   height: 200px;
   overflow: hidden;
   position: relative;
+  margin-top: 0;
+  padding-top: var(--ion-safe-area-top); // Add safe area padding back for the banner content
   
   img {
     width: 100%;

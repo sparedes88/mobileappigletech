@@ -45,8 +45,17 @@
 
     <!-- Categories -->
     <div *ngIf="categories.length > 0">
-      <ion-card *ngFor="let category of categories" class="category-card" (click)="onCategoryClick(category)">
-        <ion-card-header class="clickable-header">
+      <ion-card *ngFor="let category of categories" class="category-card">
+        <!-- Category Image -->
+        <div class="category-image-container" *ngIf="getCategoryImageUrl(category)">
+          <img 
+            [src]="getCategoryImageUrl(category)" 
+            [alt]="category.name + ' image'"
+            (error)="onImageError($event, 'image-outline')"
+          />
+        </div>
+
+        <ion-card-header (click)="onCategoryClick(category)" class="clickable-header">
           <ion-card-title>
             <ion-icon name="library-outline" class="category-icon"></ion-icon>
             {{ category.name }}
@@ -59,15 +68,42 @@
           </ion-badge>
         </ion-card-header>
 
-        <!-- Brief description about what the category contains -->
-        <ion-card-content>
-          <p *ngIf="!category.description" class="no-description">Click to view subcategories and content.</p>
-          <div class="category-actions">
-            <ion-button fill="clear" size="small" (click)="onCategoryClick(category); $event.stopPropagation()">
-              <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
-              View Content
-            </ion-button>
+        <!-- Subcategories as Cards -->
+        <ion-card-content *ngIf="category.subcategories && category.subcategories.length > 0">
+          <div class="subcategories-section">
+            <h4>Subcategories:</h4>
+            <div class="subcategories-grid">
+              <ion-card 
+                *ngFor="let subcategory of category.subcategories" 
+                class="subcategory-card"
+                (click)="onSubcategoryClick(category, subcategory)"
+              >
+                <!-- Subcategory Image -->
+                <div class="subcategory-image-container" *ngIf="getSubcategoryImageUrl(subcategory)">
+                  <img 
+                    [src]="getSubcategoryImageUrl(subcategory)" 
+                    [alt]="subcategory.name + ' image'"
+                    (error)="onImageError($event, 'bookmark-outline')"
+                  />
+                </div>
+
+                <ion-card-header class="subcategory-header">
+                  <ion-card-title class="subcategory-title">
+                    <ion-icon name="bookmark-outline" class="subcategory-icon"></ion-icon>
+                    {{ subcategory.name }}
+                  </ion-card-title>
+                  <ion-card-subtitle *ngIf="subcategory.description" class="subcategory-description">
+                    {{ subcategory.description }}
+                  </ion-card-subtitle>
+                </ion-card-header>
+              </ion-card>
+            </div>
           </div>
+        </ion-card-content>
+
+        <!-- No Subcategories Message -->
+        <ion-card-content *ngIf="!category.subcategories || category.subcategories.length === 0">
+          <p class="no-subcategories">No subcategories available for this category.</p>
         </ion-card-content>
       </ion-card>
     </div>
