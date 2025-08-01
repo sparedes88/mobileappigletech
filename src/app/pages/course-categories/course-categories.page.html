@@ -10,12 +10,6 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Course Categories</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
   <!-- Loading State -->
   <div *ngIf="loading" class="ion-text-center ion-padding">
     <ion-spinner></ion-spinner>
@@ -80,7 +74,6 @@
 
         <!-- Subcategories as Full-Width Cards -->
         <div *ngIf="category.subcategories && category.subcategories.length > 0" class="subcategories-section">
-          <h4>{{ category.name }} Subcategories:</h4>
           <div class="subcategories-grid">
             <ion-card 
               *ngFor="let subcategory of category.subcategories" 
