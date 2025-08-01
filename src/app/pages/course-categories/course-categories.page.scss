@@ -5,37 +5,32 @@
 .category-section {
   margin-bottom: 32px;
   position: relative;
+  padding: 16px;
+  border-radius: 12px;
   
   &:last-child {
     margin-bottom: 16px;
   }
   
-  // Add colored left border to distinguish categories
-  &:before {
-    content: '';
-    position: absolute;
-    left: -16px;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    border-radius: 2px;
+  // Different background colors for different categories
+  &:nth-child(4n+1) {
+    background: linear-gradient(135deg, rgba(56, 128, 255, 0.08), rgba(56, 128, 255, 0.05));
+    border: 1px solid rgba(56, 128, 255, 0.13);
   }
   
-  // Different colors for different categories
-  &:nth-child(4n+1):before {
-    background: var(--ion-color-primary);
+  &:nth-child(4n+2) {
+    background: linear-gradient(135deg, rgba(61, 194, 255, 0.08), rgba(61, 194, 255, 0.05));
+    border: 1px solid rgba(61, 194, 255, 0.13);
   }
   
-  &:nth-child(4n+2):before {
-    background: var(--ion-color-secondary);
+  &:nth-child(4n+3) {
+    background: linear-gradient(135deg, rgba(82, 96, 255, 0.08), rgba(82, 96, 255, 0.05));
+    border: 1px solid rgba(82, 96, 255, 0.13);
   }
   
-  &:nth-child(4n+3):before {
-    background: var(--ion-color-tertiary);
-  }
-  
-  &:nth-child(4n+4):before {
-    background: var(--ion-color-success);
+  &:nth-child(4n+4) {
+    background: linear-gradient(135deg, rgba(45, 211, 111, 0.08), rgba(45, 211, 111, 0.05));
+    border: 1px solid rgba(45, 211, 111, 0.13);
   }
 }
 
