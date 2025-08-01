@@ -5,7 +5,7 @@
         <ion-icon name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title class="church-title-header">{{ church?.nombre || 'Church' }}</ion-title>
+    <div slot="start" class="church-name-header">{{ church?.nombre || 'Church' }}</div>
   </ion-toolbar>
 </ion-header>
 
@@ -160,6 +160,12 @@
         <ion-icon name="log-in-outline" slot="start"></ion-icon>
         Login
       </ion-button>
+    </div>
+
+    <!-- Iglesia Tech Credit Footer -->
+    <div class="iglesia-tech-footer">
+      <img src="https://iglesiatech.app/assets/img/logoColor.png" alt="Iglesia Tech Logo" class="iglesia-tech-logo">
+      <span class="iglesia-tech-text">Created by Iglesia Tech</span>
     </div>
 
   </div>
