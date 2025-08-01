@@ -2,19 +2,37 @@
   padding: 16px;
 }
 
-.category-card {
-  margin-bottom: 16px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.category-section {
+  margin-bottom: 32px;
   
   &:last-child {
-    margin-bottom: 0;
+    margin-bottom: 16px;
+  }
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.category-card {
+  margin: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 }
 
 .category-image-container {
   width: 100%;
-  height: 150px;
+  height: 160px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -31,6 +49,7 @@
 .clickable-header {
   cursor: pointer;
   transition: background-color 0.2s ease;
+  padding: 16px;
   
   &:hover {
     background-color: var(--ion-color-light);
@@ -43,39 +62,39 @@
 }
 
 .subcategories-section {
-  margin-top: 16px;
+  margin-bottom: 16px;
   
   h4 {
-    margin: 0 0 12px 0;
-    font-size: 1.1em;
+    margin: 0 0 16px 0;
+    font-size: 1.2em;
     font-weight: 600;
     color: var(--ion-color-primary);
+    padding: 0 4px;
   }
 }
 
 .subcategories-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
 }
 
 .subcategory-card {
   margin: 0;
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: all 0.2s ease;
   
   &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 }
 
 .subcategory-image-container {
   width: 100%;
-  height: 120px;
+  height: 160px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -90,7 +109,7 @@
 }
 
 .subcategory-header {
-  padding: 12px;
+  padding: 16px;
 }
 
 .subcategory-title {
