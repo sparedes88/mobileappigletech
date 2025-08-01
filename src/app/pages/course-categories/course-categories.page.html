@@ -50,7 +50,7 @@
         <div class="categories-grid">
           <ion-card class="category-card">
             <!-- Category Image -->
-            <div class="category-image-container" *ngIf="getCategoryImageUrl(category)">
+            <div class="category-image-container" *ngIf="getCategoryImageUrl(category)" (click)="onCategoryClick(category)">
               <img 
                 [src]="getCategoryImageUrl(category)" 
                 [alt]="category.name + ' image'"

@@ -4,9 +4,38 @@
 
 .category-section {
   margin-bottom: 32px;
+  position: relative;
   
   &:last-child {
     margin-bottom: 16px;
+  }
+  
+  // Add colored left border to distinguish categories
+  &:before {
+    content: '';
+    position: absolute;
+    left: -16px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 2px;
+  }
+  
+  // Different colors for different categories
+  &:nth-child(4n+1):before {
+    background: var(--ion-color-primary);
+  }
+  
+  &:nth-child(4n+2):before {
+    background: var(--ion-color-secondary);
+  }
+  
+  &:nth-child(4n+3):before {
+    background: var(--ion-color-tertiary);
+  }
+  
+  &:nth-child(4n+4):before {
+    background: var(--ion-color-success);
   }
 }
 
@@ -68,8 +97,62 @@
     margin: 0 0 16px 0;
     font-size: 1.2em;
     font-weight: 600;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--ion-color-light);
+    position: relative;
+    
+    // Add colored accent for subcategory headers
+    &:before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 4px 0 0 4px;
+    }
+  }
+}
+
+// Color variations for different category sections
+.category-section:nth-child(4n+1) {
+  .subcategories-section h4 {
     color: var(--ion-color-primary);
-    padding: 0 4px;
+    
+    &:before {
+      background: var(--ion-color-primary);
+    }
+  }
+}
+
+.category-section:nth-child(4n+2) {
+  .subcategories-section h4 {
+    color: var(--ion-color-secondary);
+    
+    &:before {
+      background: var(--ion-color-secondary);
+    }
+  }
+}
+
+.category-section:nth-child(4n+3) {
+  .subcategories-section h4 {
+    color: var(--ion-color-tertiary);
+    
+    &:before {
+      background: var(--ion-color-tertiary);
+    }
+  }
+}
+
+.category-section:nth-child(4n+4) {
+  .subcategories-section h4 {
+    color: var(--ion-color-success);
+    
+    &:before {
+      background: var(--ion-color-success);
+    }
   }
 }
 
