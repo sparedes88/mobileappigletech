@@ -42,6 +42,8 @@
       />
     </div>
 
+    <br>
+    
     <!-- Church Header -->
     <div class="church-header">
       <div class="church-logo" *ngIf="getChurchLogoUrl()">
@@ -73,7 +75,6 @@
 
     <!-- Quick Cards -->
     <div class="cards-container" *ngIf="cardGroups.length > 0">
-      <h2>Quick Access</h2>
       
       <div class="card-groups">
         <div *ngFor="let group of cardGroups" class="card-group">
