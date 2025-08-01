@@ -1,0 +1,1140 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="darker-blue" class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="default_back"></ion-back-button>
+    </ion-buttons>
+    <ion-title> My profile </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="showOptions($event)" color="white">
+        <ion-icon name="ellipsis-vertical-outline"></ion-icon>
+        <!-- <ion-icon name="log-out-outline"></ion-icon> -->
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-row class="ion-justify-content-center">
+    <ion-col size="12" sizeSm="10" sizeMd="9" sizeLg="8" sizeXl="7">
+      <!-- Profile card -->
+      <ion-card *ngIf="user">
+        <ion-row class="ion-justify-content-center">
+          <ion-col
+            id="photo-col"
+            class="ion-text-center ion-align-self-center"
+            size="5"
+            sizeSm="4"
+            sizeMd="4"
+            sizeLg="3"
+            sizeXl="2"
+          >
+            <div
+              #profile_container
+              class="profile"
+              [ngStyle]="{height: profile_container.clientWidth + 'px'}"
+            >
+              <app-image-placeholder
+                *ngIf="user && !loading"
+                [aspect_ratio]="1"
+                [force_ratio]="true"
+                [src]="user.profile?.picture"
+                [alt]="'Profile'"
+                error_src="assets/svgs/user-circle-o.svg"
+              ></app-image-placeholder>
+
+              <ion-skeleton-text
+                class="ion-no-margin"
+                *ngIf="!user || loading"
+                style="width: 100%; height: 100%"
+                [animated]="true"
+              ></ion-skeleton-text>
+            </div>
+            <!-- <img class="profile" [src]="setProfilePicture()" /> -->
+            <!-- <ion-button color="light" class="attach-button" *ngIf="toggle_edit">
+              <ion-icon slot="icon-only" color="dark" name="camera"></ion-icon>
+            </ion-button> -->
+          </ion-col>
+          <ion-col
+            id="desc-col"
+            class="ion-align-self-center"
+            size="7"
+            sizeSm="8"
+            sizeMd="8"
+            sizeLg="9"
+            sizeXl="10"
+          >
+            <h4>
+              <ion-text *ngIf="!loading" color="darker-blue">
+                {{ user.first_name }} {{ user.last_name }}
+              </ion-text>
+
+              <ion-skeleton-text style="height: 23px" *ngIf="loading">
+              </ion-skeleton-text>
+            </h4>
+            <h6>
+              <ion-text class="ion-font-small" color="medium">
+                <span *ngIf="!loading"> {{ user.email }} </span>
+                <ion-skeleton-text style="height: 18px" *ngIf="loading">
+                </ion-skeleton-text>
+                <span *ngIf="!toggle_edit">
+                  <span *ngIf="!loading">
+                    <br />
+                    {{ user.cellphone | mask: "(000) 000-0000" }}
+                  </span>
+                  <ion-skeleton-text style="height: 18px" *ngIf="loading">
+                  </ion-skeleton-text>
+                </span>
+              </ion-text>
+            </h6>
+            <ion-row>
+              <ion-col *ngIf="toggle_edit" [formGroup]="profile_form" size="12">
+                <!-- <ion-label *ngIf="toggle_edit" position="stacked">
+                  Cellphone
+                </ion-label> -->
+                <ion-input
+                  *ngIf="toggle_edit"
+                  mode="md"
+                  label="Phone"
+                  label-placement="stacked"
+                  fill="outline"
+                  placeholder="(999) 999-9999."
+                  formControlName="cellphone"
+                  [maskito]="phoneMask"
+                  [maskitoElement]="maskPredicate"
+                >
+                </ion-input>
+              </ion-col>
+              <!-- <ion-col size="12" sizeMd="6">
+                <app-custom-select-country
+                  [return_value]="'callingCode'"
+                  formControlName="country_code"
+                  [idOrganization]="idOrganization"
+                >
+                </app-custom-select-country>
+              </ion-col> -->
+              <ion-col
+                size="12"
+                class="ion-no-padding ion-text-center"
+                style="height: 35px"
+              >
+                <ion-button
+                  *ngIf="!toggle_edit && view_form.get('value')?.value === 'my_info' && !loading"
+                  color="secondary"
+                  size="small"
+                  fill="solid"
+                  (click)="toggleEdit()"
+                >
+                  Edit profile
+                </ion-button>
+
+                <ion-skeleton-text
+                  *ngIf="loading"
+                  style="width: 90px; display: inline-block; height: 27px"
+                >
+                </ion-skeleton-text>
+
+                <ion-button
+                  *ngIf="toggle_edit && view_form.get('value')?.value === 'my_info'"
+                  color="secondary"
+                  size="small"
+                  fill="solid"
+                  (click)="saveProfile()"
+                >
+                  Save
+                </ion-button>
+
+                <ion-button
+                  *ngIf="toggle_edit && view_form.get('value')?.value === 'my_info'"
+                  color="danger"
+                  size="small"
+                  fill="outline"
+                  (click)="toggleEdit()"
+                >
+                  Cancel
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </ion-col>
+        </ion-row>
+      </ion-card>
+
+      <ion-row>
+        <ion-col
+          *ngIf="filtered_buttons.length > 0"
+          size="12"
+          [formGroup]="view_form"
+        >
+          <ion-segment
+            scrollable="true"
+            formControlName="value"
+            value="my_info"
+            mode="ios"
+            (ionChange)="handleViewChange($event)"
+          >
+            <ion-segment-button value="my_info">
+              <ion-label>My info</ion-label>
+            </ion-segment-button>
+            <ion-segment-button
+              *ngFor="let button of filtered_buttons"
+              [value]="button.value"
+            >
+              <ion-label> {{button.text}} </ion-label>
+            </ion-segment-button>
+          </ion-segment>
+        </ion-col>
+        <ion-col size="12" class="size-xxl">
+          <ion-card class="ion-no-margin-top" *ngIf="user" style="height: 100%">
+            <ion-row color="white" class="ion-margin-vertical">
+              <ion-col size="5" class="ion-align-self-center">
+                <ion-text color="darker-blue">
+                  <h5 class="ion-no-margin">{{ selected_item }}</h5>
+                </ion-text>
+              </ion-col>
+
+              <ion-col size="6" class="ion-align-self-center">
+                <hr class="hr-darker-blue" />
+              </ion-col>
+
+              <div
+                [formGroup]="profile_form"
+                *ngIf="view_form.get('value')?.value === 'my_info'"
+              >
+                <ion-row>
+                  <ion-col size="12" class="ion-no-padding">
+                    <!-- [ngClass]="{ 'ion-padding-bottom': toggle_edit }" -->
+                    <ion-item
+                      mode="ios"
+                      lines="none"
+                      [ngClass]="{ 'fixed-bottom-line': !toggle_edit }"
+                    >
+                      <ion-icon
+                        color="dark"
+                        name="calendar-outline"
+                        slot="start"
+                      ></ion-icon>
+                      <ion-label
+                        class="ion-text-wrap"
+                        color="dark"
+                        position="stacked"
+                      >
+                        Birthdate
+                        <ion-label
+                          *ngIf="!toggle_edit"
+                          color="medium"
+                          class="ion-label-position-fixed ion-text-wrap"
+                        >
+                          <span *ngIf="!loading"> {{ user_birthdate }} </span>
+                          <ion-skeleton-text
+                            style="height: 17px"
+                            *ngIf="loading"
+                          >
+                          </ion-skeleton-text>
+                          <i *ngIf="!user_birthdate">
+                            <ion-text color="medium">
+                              Birthdate Unset
+                            </ion-text>
+                          </i>
+                        </ion-label>
+                      </ion-label>
+                    </ion-item>
+
+                    <!-- Edition -->
+                    <!-- <ion-item
+                      *ngIf="toggle_edit"
+                      mode="ios"
+                      class="sign-up-inputs ion-padding-horizontal ion-margin-bottom"
+                    >
+                      <ion-datetime
+                        class="ion-no-padding"
+                        formControlName="birthdate"
+                        [max]="'2999-12-31'"
+                        displayFormat="MMM DD, YYYY"
+                        pickerFormat="MMM-DD-YYYY"
+                        presentation="date"
+                      >
+                      </ion-datetime>
+                    </ion-item> -->
+                  </ion-col>
+
+                  <ion-col class="ion-no-padding" *ngIf="toggle_edit" size="12">
+                    <ion-datetime-button
+                      class="ion-padding-horizontal"
+                      datetime="birthdate"
+                    >
+                      <ion-input
+                        class="ion-text-left"
+                        mode="md"
+                        label="Birthdate"
+                        label-placement="stacked"
+                        fill="outline"
+                        placeholder="Type your address"
+                        formControlName="birthdate_text"
+                        slot="date-target"
+                        [readonly]="true"
+                      >
+                        <ion-icon
+                          slot="start"
+                          name="calendar-clear-outline"
+                          aria-hidden="true"
+                        ></ion-icon>
+                      </ion-input>
+                    </ion-datetime-button>
+                    <ion-modal #datetime_birthdate [keepContentsMounted]="true">
+                      <ng-template>
+                        <ion-datetime
+                          id="birthdate"
+                          presentation="date"
+                          formControlName="birthdate"
+                          (ionChange)="
+                          setValueFormat(datetime_birthdate, 'birthdate')
+                        "
+                        ></ion-datetime>
+                      </ng-template>
+                    </ion-modal>
+                  </ion-col>
+                  <ion-col size="12" class="ion-no-padding">
+                    <ion-item lines="none" mode="ios" class="fixed-bottom-line">
+                      <ion-icon
+                        color="dark"
+                        name="business"
+                        slot="start"
+                      ></ion-icon>
+                      <ion-label color="dark" position="stacked">
+                        Address
+                        <ion-label
+                          *ngIf="!toggle_edit"
+                          color="medium"
+                          class="ion-label-position-fixed ion-text-wrap"
+                        >
+                          <span
+                            *ngIf="!loading"
+                            [innerHTML]="getFullAddress(user.profile)"
+                          ></span>
+                          <ion-skeleton-text
+                            style="height: 17px"
+                            *ngIf="loading"
+                          >
+                          </ion-skeleton-text>
+                          <i *ngIf="!getFullAddress(user.profile) && !loading">
+                            <ion-text color="medium"> Address unset </ion-text>
+                          </i>
+                        </ion-label>
+                      </ion-label>
+                    </ion-item>
+
+                    <!-- Edition Start -->
+                    <ion-list
+                      *ngIf="toggle_edit"
+                      mode="ios"
+                      class="ion-padding-horizontal ion-margin-bottom"
+                    >
+                      <ion-input
+                        mode="md"
+                        label="Address"
+                        label-placement="stacked"
+                        fill="outline"
+                        placeholder="Type your address"
+                        formControlName="full_address"
+                        appAddressInput
+                        [text]="profile_form.get('full_address')?.value"
+                        (place_changed)="assignAddress($event)"
+                      ></ion-input>
+                    </ion-list>
+
+                    <!-- Edition End -->
+                  </ion-col>
+                  <ion-col size="12" class="ion-no-padding">
+                    <ion-item lines="none" mode="ios" class="fixed-bottom-line">
+                      <ion-icon
+                        src="assets/svgs/marital_status.svg"
+                        color="dark"
+                        slot="start"
+                      ></ion-icon>
+                      <ion-label color="dark" position="stacked">
+                        Marital Status
+                        <ion-label
+                          *ngIf="!toggle_edit"
+                          color="medium"
+                          class="ion-label-position-fixed ion-text-wrap"
+                        >
+                          <span *ngIf="!loading && marital_status">
+                            {{ marital_status}}
+                          </span>
+                          <ion-skeleton-text
+                            style="height: 17px"
+                            *ngIf="loading"
+                          >
+                          </ion-skeleton-text>
+                          <i *ngIf="!marital_status && !loading">
+                            <ion-text color="medium">
+                              Marital status unset
+                            </ion-text>
+                          </i>
+                        </ion-label>
+                      </ion-label>
+                    </ion-item>
+
+                    <!-- Edition Start -->
+                    <ion-list
+                      *ngIf="toggle_edit"
+                      mode="ios"
+                      class="ion-padding-horizontal ion-margin-bottom"
+                    >
+                      <ion-select
+                        mode="md"
+                        label="Marital Status"
+                        label-placement="floating"
+                        fill="outline"
+                        formControlName="marital_status"
+                      >
+                        <ion-select-option value="Soltero">
+                          Single
+                        </ion-select-option>
+                        <ion-select-option value="Casado">
+                          Married
+                        </ion-select-option>
+                      </ion-select>
+                    </ion-list>
+
+                    <!-- Edition End -->
+                  </ion-col>
+                  <ion-col size="12" class="ion-no-padding">
+                    <ion-item lines="none" mode="ios" class="fixed-bottom-line">
+                      <ion-icon
+                        color="dark"
+                        name="male-female"
+                        slot="start"
+                      ></ion-icon>
+                      <ion-label color="dark" position="stacked">
+                        Gender Status
+                        <ion-label
+                          *ngIf="!toggle_edit"
+                          color="medium"
+                          class="ion-label-position-fixed ion-text-wrap"
+                        >
+                          <span *ngIf="!loading && gender"> {{ gender}} </span>
+                          <ion-skeleton-text
+                            style="height: 17px"
+                            *ngIf="loading"
+                          >
+                          </ion-skeleton-text>
+                          <i *ngIf="!gender && !loading">
+                            <ion-text color="medium"> Gender unset </ion-text>
+                          </i>
+                        </ion-label>
+                      </ion-label>
+                    </ion-item>
+
+                    <!-- Edition Start -->
+                    <ion-list
+                      *ngIf="toggle_edit"
+                      mode="ios"
+                      class="ion-padding-horizontal ion-margin-bottom"
+                    >
+                      <ion-select
+                        mode="md"
+                        label="Gender"
+                        label-placement="floating"
+                        fill="outline"
+                        formControlName="gender"
+                      >
+                        <ion-select-option value="Masculino">
+                          Male
+                        </ion-select-option>
+                        <ion-select-option value="Femenino">
+                          Female
+                        </ion-select-option>
+                      </ion-select>
+                    </ion-list>
+
+                    <!-- Edition End -->
+                  </ion-col>
+
+                  <ion-col size="12" class="ion-no-padding">
+                    <ion-item lines="none" mode="ios" class="fixed-bottom-line">
+                      <ion-icon
+                        color="darker-blue"
+                        name="information-circle"
+                        slot="start"
+                      ></ion-icon>
+                      <ion-label
+                        class="ion-text-wrap"
+                        color="main"
+                        position="stacked"
+                      >
+                        About me:
+                        <ion-label
+                          *ngIf="!toggle_edit"
+                          color="darker-blue"
+                          class="ion-label-position-fixed ion-text-wrap ion-text-justify"
+                        >
+                          <span *ngIf="!loading">
+                            {{ user.profile?.about_info }}
+                          </span>
+                          <ion-skeleton-text
+                            style="height: 17px"
+                            *ngIf="loading"
+                          >
+                          </ion-skeleton-text>
+                          <i *ngIf="!user.profile?.about_info && !loading">
+                            <ion-text color="medium">
+                              Description not provided
+                            </ion-text>
+                          </i>
+                        </ion-label>
+                      </ion-label>
+                    </ion-item>
+                  </ion-col>
+                  <ion-col class="ion-padding-horizontal" *ngIf="toggle_edit">
+                    <ion-textarea
+                      mode="md"
+                      label="About you (Optional)"
+                      label-placement="stacked"
+                      fill="outline"
+                      placeholder="About me..."
+                      formControlName="about_info"
+                    ></ion-textarea>
+                  </ion-col>
+
+                  <ion-col
+                    *ngIf="toggle_edit"
+                    size="12"
+                    class="ion-no-padding ion-text-center"
+                  >
+                    <ion-button
+                      color="secondary"
+                      size="small"
+                      fill="solid"
+                      (click)="saveProfile()"
+                    >
+                      Save
+                    </ion-button>
+                  </ion-col>
+                </ion-row>
+              </div>
+
+              <ng-container *ngIf="is_general_template">
+                <ng-container
+                  *ngTemplateOutlet="general_template"
+                ></ng-container>
+              </ng-container>
+              <ng-container *ngIf="view_form.get('value')?.value === 'tickets'">
+                <ng-container
+                  *ngTemplateOutlet="tickets_template"
+                ></ng-container>
+              </ng-container>
+              <ng-container
+                *ngIf="view_form.get('value')?.value === 'commitments'"
+              >
+                <ng-container
+                  *ngTemplateOutlet="commitments_template"
+                ></ng-container>
+              </ng-container>
+              <ng-container
+                *ngIf="view_form.get('value')?.value === 'donations'"
+              >
+                <ng-container
+                  *ngTemplateOutlet="donations_template"
+                ></ng-container>
+              </ng-container>
+            </ion-row>
+            <!-- Process -->
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-col>
+  </ion-row>
+</ion-content>
+
+<ion-modal [isOpen]="isModalOpen">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Change password</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="setOpen(false)">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <app-reset-password
+        [full_form]="full_form"
+        [form]="login_form"
+        [idOrganization]="idOrganization"
+        [is_standalone]="true"
+        (cancel_login)="getUserStatus($event)"
+      >
+      </app-reset-password>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal
+  id="search_modal"
+  #modal
+  [isOpen]="is_search_modal_open"
+  trigger="open-modal"
+  [initialBreakpoint]="0.35"
+  (ionModalDidDismiss)="searchViewDismiss()"
+>
+  <ng-template>
+    <div class="block">
+      <ion-content [formGroup]="donation_filter_form">
+        <ion-row class="ion-justify-content-end">
+          <ion-col
+            class="ion-align-self-center ion-margin-horizontal ion-padding-top"
+            size="auto"
+          >
+            <i
+              id="open-modal"
+              (click)="is_search_modal_open = false"
+              expand="block"
+              class="fas fa-times-circle"
+            ></i>
+          </ion-col>
+
+          <ion-col size="12">
+            <ion-datetime-button class="ion-padding-horizontal" datetime="from">
+              <ion-input
+                class="ion-text-left"
+                mode="md"
+                label="From"
+                label-placement="stacked"
+                fill="outline"
+                placeholder="Type your address"
+                formControlName="from_text"
+                slot="date-target"
+                [readonly]="true"
+              >
+                <ion-icon
+                  slot="start"
+                  name="calendar-clear-outline"
+                  aria-hidden="true"
+                ></ion-icon>
+              </ion-input>
+            </ion-datetime-button>
+            <ion-modal
+              class="fixed-opacity"
+              #datetime_from
+              [keepContentsMounted]="true"
+            >
+              <ng-template>
+                <ion-datetime
+                  id="from"
+                  presentation="date"
+                  formControlName="from"
+                  (ionChange)="
+                            setDateDonationFormat(datetime_from, 'from')
+                          "
+                ></ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </ion-col>
+          <ion-col size="12">
+            <ion-datetime-button class="ion-padding-horizontal" datetime="to">
+              <ion-input
+                class="ion-text-left"
+                mode="md"
+                label="To"
+                label-placement="stacked"
+                fill="outline"
+                placeholder="Type your address"
+                formControlName="to_text"
+                slot="date-target"
+                [readonly]="true"
+              >
+                <ion-icon
+                  slot="start"
+                  name="calendar-clear-outline"
+                  aria-hidden="true"
+                ></ion-icon>
+              </ion-input>
+            </ion-datetime-button>
+            <ion-modal
+              class="fixed-opacity"
+              #datetime_to
+              [keepContentsMounted]="true"
+            >
+              <ng-template>
+                <ion-datetime
+                  id="to"
+                  presentation="date"
+                  formControlName="to"
+                  (ionChange)="
+                            setDateDonationFormat(datetime_to, 'to')
+                          "
+                ></ion-datetime>
+              </ng-template>
+            </ion-modal>
+          </ion-col>
+
+          <ion-col size="12">
+            <ion-select
+              class="ion-padding-horizontal"
+              mode="md"
+              label="Category"
+              label-placement="floating"
+              fill="outline"
+              formControlName="category"
+              (ionChange)="getCategoryName()"
+            >
+              <ion-select-option value=""> -- None -- </ion-select-option>
+              <ion-select-option
+                *ngFor="let category of donation_categories"
+                [value]="category.idDonationCategory"
+              >
+                {{ category.name }}
+              </ion-select-option>
+            </ion-select>
+            <!-- <ion-list>
+            </ion-list> -->
+
+            <!-- <ion-select>
+              <option value="">-- None --</option>
+              <option
+                *ngFor="let category of donation_categories"
+                [value]="category.idDonationCategory"
+              >
+                {{ category.name }}
+              </option>
+            </ion-select> -->
+          </ion-col>
+        </ion-row>
+
+        <ion-list>
+          <!-- <ion-item [button]="true" [detail]="false" id="select-states">
+            <ion-label>State</ion-label>
+            <div slot="end" class="selected-items ion-text-right">
+              {{ search_form.get('state_text')?.value }}
+            </div>
+          </ion-item> -->
+
+          <!-- <ion-item
+            [disabled]="!search_form.get('state')?.value || dropdowns.cities.length === 0"
+            [button]="true"
+            [detail]="false"
+            id="select-cities"
+          >
+            <ion-label>City</ion-label>
+            <div slot="end" class="selected-items ion-text-right">
+              {{ search_form.get('city_text')?.value }}
+            </div>
+          </ion-item> -->
+
+          <!-- <ion-item [button]="true" [detail]="false" id="select-categories">
+            <ion-label>Category</ion-label>
+            <div slot="end" class="selected-items ion-text-right">
+              {{ search_form.get('category_text')?.value }}
+            </div>
+          </ion-item> -->
+          <!-- <ion-item [button]="true" [detail]="false" id="select-denominations">
+            <ion-label>Denomination</ion-label>
+            <div slot="end" class="selected-items ion-text-right">
+              {{ search_form.get('denomination_text')?.value }}
+            </div>
+          </ion-item> -->
+        </ion-list>
+        <div class="ion-text-center">
+          <ion-button color="light" shape="round" (click)="getDonations(modal)">
+            Search
+          </ion-button>
+        </div>
+      </ion-content>
+      <!-- <ion-modal class="modal-select" trigger="select-states" #modal_select>
+        <ng-template>
+          <app-filter
+            class="ion-page"
+            title="Filter by State"
+            [items]="dropdowns.states"
+            [selectedItems]="search_form.get('state')?.value"
+            (selectionChange)="itemSelectionChanged(modal_select, $event, 'state')"
+            (selectionCancel)="modal_select.dismiss()"
+            [name_key]="'state'"
+            [value_key]="'abbreviation'"
+          ></app-filter>
+        </ng-template>
+      </ion-modal>
+      <ion-modal
+        class="modal-select"
+        trigger="select-cities"
+        #modal_select_cities
+      >
+        <ng-template>
+          <app-filter
+            class="ion-page"
+            title="Filter by City"
+            [items]="dropdowns.cities"
+            [selectedItems]="search_form.get('city')?.value"
+            (selectionChange)="itemSelectionChanged(modal_select_cities, $event, 'city')"
+            (selectionCancel)="modal_select_cities.dismiss()"
+            [name_key]="'name'"
+            [value_key]="'name'"
+          ></app-filter>
+        </ng-template>
+      </ion-modal>
+      <ion-modal
+        class="modal-select"
+        trigger="select-categories"
+        #modal_select_categories
+      >
+        <ng-template>
+          <app-filter
+            class="ion-page"
+            title="Filter by Category"
+            [items]="dropdowns.categories"
+            [selectedItems]="search_form.get('category')?.value"
+            (selectionChange)="itemSelectionChanged(modal_select_categories, $event, 'category')"
+            (selectionCancel)="modal_select_categories.dismiss()"
+          ></app-filter>
+        </ng-template>
+      </ion-modal>
+      <ion-modal
+        class="modal-select"
+        trigger="select-denominations"
+        #modal_select_denominations
+      >
+        <ng-template>
+          <app-filter
+            class="ion-page"
+            title="Filter by Denomination"
+            [items]="dropdowns.denominations"
+            [selectedItems]="search_form.get('denomination')?.value"
+            (selectionChange)="itemSelectionChanged(modal_select_denominations, $event, 'denomination')"
+            (selectionCancel)="modal_select_denominations.dismiss()"
+          ></app-filter>
+        </ng-template>
+      </ion-modal> -->
+    </div>
+  </ng-template>
+</ion-modal>
+
+<ng-template #general_template>
+  <ion-row style="width: 100%">
+    <ion-col size="12">
+      <app-bubble-info
+        *ngFor="let item of selected_button?.items"
+        [value]="item[selected_button ? selected_button.name_key : '']"
+      ></app-bubble-info>
+    </ion-col>
+  </ion-row>
+</ng-template>
+
+<ng-template #commitments_template>
+  <ion-row style="width: 100%" class="ion-justify-content-end">
+    <ion-col size="12" *ngFor="let item of selected_button?.items">
+      <app-bubble-info
+        [value]="item.name"
+        [style]="{
+          'font-size': 'small'
+        }"
+        [label]="(item.commitment_date | date : 'MMM. dd yyyy') || ''"
+        [subtext]="{
+          show: true,
+          text: item?.accomplished ? 'Accomplished' : '',
+          color: 'secondary',
+          style: {}
+        }"
+      ></app-bubble-info>
+    </ion-col>
+  </ion-row>
+</ng-template>
+
+<ng-template #donations_template>
+  <ion-row style="width: 100%" class="ion-justify-content-end">
+    <ion-col size="auto">
+      <div (click)="is_search_modal_open = true">
+        <span>
+          From {{donation_filter_form.get('from_text')?.value}} to
+          {{donation_filter_form.get('to_text')?.value}}
+          <small *ngIf="donation_filter_form.get('category')?.value">
+            <br />
+            Category:
+            <ion-text color="secondary">
+              {{donation_filter_form.get('category_text')?.value}}
+            </ion-text>
+          </small>
+        </span>
+      </div>
+    </ion-col>
+    <ion-col class="ion-align-self-center ion-margin-horizontal" size="auto">
+      <i
+        (click)="is_search_modal_open = true"
+        id="open-modal"
+        expand="block"
+        class="fas fa-sliders-h"
+      ></i>
+    </ion-col>
+    <ion-col class="ion-no-padding" size="12">
+      <hr />
+    </ion-col>
+    <ion-col size="12" *ngFor="let iglesia of selected_button?.items">
+      <app-bubble-info
+        *ngFor="let event of iglesia.donations; let f = first"
+        [value]="(event.manual_date || (event.date | date : 'MMM. dd yyyy'))"
+        [label]="(event.amount | currency) || 'Not provided'"
+        [subtext]="{
+          show: true,
+          text: event.category,
+          color: 'secondary',
+          style: {}
+        }"
+        [help]="{
+          show: true,
+          text: event.is_manual ? ' - (Manual)' : ' - (Standard)',
+          color: 'medium',
+          style: {
+            position: 'absolute',
+            top: '-45px',
+            left: '105px'
+          }
+        }"
+      ></app-bubble-info>
+
+      <hr *ngIf="iglesia.total > 0" />
+
+      <app-bubble-info
+        *ngIf="iglesia.total > 0"
+        value="Total"
+        [label]="(iglesia.total | currency) || 'Not provided'"
+      ></app-bubble-info>
+    </ion-col>
+  </ion-row>
+</ng-template>
+
+<ng-template #tickets_template>
+  <ion-row style="width: 100%">
+    <ion-col size="12" class="ion-no-padding">
+      <ion-row class="ion-justify-content-center">
+        <ion-col size="12" sizeMd="8" [formGroup]="view_form">
+          <ion-item lines="none">
+            <ion-segment
+              id="ticket_segment"
+              (ionChange)="handleTicketsViewChange()"
+              formControlName="tickets_view"
+              value="incoming"
+              mode="ios"
+            >
+              <ion-segment-button value="incoming">
+                <ion-label>Incoming</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="past">
+                <ion-label>Past</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </ion-col>
+
+    <ion-col size="12">
+      <ion-row *ngIf="!loaders.tickets && selected_button?.items?.length === 0">
+        <ion-col size="12" class="ion-text-center">
+          <b>
+            Oops, there are no {{view_form.get('tickets_view')?.value}} events
+            right now.
+          </b>
+          <span
+            *ngIf="idOrganization && view_form.get('tickets_view')?.value === 'incoming'"
+            [routerLink]="['/', idOrganization, 'events']"
+            [routerDirection]="'back'"
+          >
+            <br />
+            <ion-text color="primary">
+              Would you like to check out some organization events?
+            </ion-text>
+          </span>
+        </ion-col>
+      </ion-row>
+      <ion-row class="row" *ngFor="let ticket of selected_button?.items">
+        <ion-col size="12" sizeMd="4">
+          <app-image-placeholder
+            class="is-bordered ion-no-border"
+            [src]="loaders.tickets ? '' : (ticket.file_info?.src_path || organization?.banner)"
+            [alt]="ticket?.name"
+            [aspect_ratio]="0.5626"
+            [is_background]="true"
+            [position]="ticket.file_info || {}"
+            [force_production]="true"
+            [routerLink]="[
+            '/', ticket.idOrganization, 'events','detail',
+            ticket.idGroupEvent,
+            'summary',
+            ticket.invoice_id
+          ]"
+            [queryParams]="{
+              back_to:'profile' 
+            }"
+          ></app-image-placeholder>
+          <!-- <div
+            #test_form
+            class="test-form"
+            [ngStyle]="{
+                      height: test_form.offsetWidth / 1.777776 + 'px'
+                    }"
+          >
+            <div
+              #self_div
+              [ngClass]="{
+                        'bg-img': getSrc(ticket.file_info, true),
+                        'skeleton unset-picture': !getSrc(
+                          ticket.file_info,
+                          true
+                        )
+                      }"
+              class="bg-img"
+              [ngStyle]="getNewStyle(ticket.file_info, self_div)"
+            ></div>
+          </div> -->
+          <h2 class="ion-no-margin" *ngIf="!loaders.tickets">
+            {{ ticket.name }}
+          </h2>
+          <ion-skeleton-text
+            style="height: 28px"
+            *ngIf="loaders.tickets"
+          ></ion-skeleton-text>
+        </ion-col>
+        <ion-col size="12" sizeMd="8" class="ion-align-self-start">
+          <div>
+            <b *ngIf="!loaders.tickets"> Date <br /> </b>
+            <ion-skeleton-text
+              style="width: 40px"
+              *ngIf="loaders.tickets"
+            ></ion-skeleton-text>
+            <ion-text *ngIf="!loaders.tickets" color="medium">
+              {{ ticket.start_date | momentDate : "ddd, LL . LT" :
+              ticket.timezone }}
+              <br />
+              {{ ticket.end_date | momentDate : "ddd, LL . LT" : ticket.timezone
+              }}
+            </ion-text>
+            <ion-skeleton-text
+              style="width: 60%; height: 40px"
+              *ngIf="loaders.tickets"
+            ></ion-skeleton-text>
+          </div>
+
+          <div class="ion-margin-top">
+            <b *ngIf="!loaders.tickets"> Location </b>
+            <ion-skeleton-text
+              style="width: 60px"
+              *ngIf="loaders.tickets"
+            ></ion-skeleton-text>
+            <ion-text *ngIf="!loaders.tickets" color="medium">
+              <h6
+                class="ion-no-margin"
+                *ngIf="ticket.location_info.location_place === 'address'"
+              >
+                {{ ticket.location_info.full_address }}
+              </h6>
+              <h6
+                class="ion-no-margin"
+                *ngIf="ticket.location_info.location_place === 'virtual'"
+              >
+                <a [href]="ticket.location_info.link_site" target="_blank">
+                  Event link
+                </a>
+              </h6>
+            </ion-text>
+
+            <!-- Virtual -->
+
+            <span *ngIf="!loaders.tickets && ticket.location_info.instructions">
+              Instructions <br />
+              <ion-text color="medium">
+                <span>
+                  <small> {{ ticket.location_info.instructions }} </small>
+                </span>
+              </ion-text>
+            </span>
+
+            <ion-skeleton-text
+              style="width: 100%; height: 40px"
+              *ngIf="loaders.tickets"
+            ></ion-skeleton-text>
+          </div>
+          <div class="ion-margin-top">
+            <b *ngIf="!loaders.tickets"> Total #</b>
+            <ion-skeleton-text
+              style="width: 50px"
+              *ngIf="loaders.tickets"
+            ></ion-skeleton-text>
+
+            <ion-text *ngIf="!loaders.tickets" color="medium">
+              <h6 class="ion-no-margin">{{ ticket.tickets_count }}</h6>
+            </ion-text>
+            <ion-skeleton-text
+              style="width: 20px"
+              *ngIf="loaders.tickets"
+            ></ion-skeleton-text>
+          </div>
+
+          <div class="ion-margin-top">
+            <ion-button
+              *ngIf="!loaders.tickets"
+              type="button"
+              size="small"
+              color="secondary"
+              [routerLink]="[
+              '/', ticket.idOrganization, 'events','detail',
+              ticket.idGroupEvent,
+              'summary',
+              ticket.invoice_id
+              ]"
+              [queryParams]="{
+                back_to:'profile' 
+              }"
+            >
+              My tickets
+            </ion-button>
+            <ion-skeleton-text
+              style="width: 80px; height: 30px; border-radius: 4px"
+              *ngIf="loaders.tickets"
+            ></ion-skeleton-text>
+          </div>
+        </ion-col>
+        <ion-col size="12">
+          <hr />
+        </ion-col>
+      </ion-row>
+    </ion-col>
+    <div class="row mx-0 justify-content-center">
+      <div class="col-12 col-md-8"></div>
+
+      <!-- <div class="col-12 mt-3" *ngIf="loaders.tickets">
+        <div class="row" *ngFor="let ticket of selected_button?.items">
+          <div class="col-6 col-md-4">
+            <div
+              #test_form
+              class="unset-picture skeleton"
+              [ngStyle]="{
+                        height: test_form.offsetWidth / 1.777776 + 'px'
+                      }"
+            ></div>
+
+            <div style="width: 100%; height: 40px" class="skeleton mt-1"></div>
+          </div>
+          <div class="col-6 col-md-8">
+            <div style="width: 36px; height: 18px" class="skeleton mt-1"></div>
+            <div style="width: 70%; height: 52px" class="skeleton mt-1"></div>
+
+            <div style="width: 66px; height: 18px" class="skeleton mt-2"></div>
+            <div style="width: 100%; height: 20px" class="skeleton mt-1"></div>
+
+            <div style="width: 54px; height: 18px" class="skeleton mt-2"></div>
+            <div style="width: 15px; height: 20px" class="skeleton mt-1"></div>
+
+            <div class="mt-2">
+              <div
+                style="width: 85px; height: 31px"
+                class="skeleton mt-1"
+              ></div>
+            </div>
+          </div>
+          <div class="col-12">
+            <hr />
+          </div>
+        </div>
+      </div> -->
+    </div>
+  </ion-row>
+</ng-template>

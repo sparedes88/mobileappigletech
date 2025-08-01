@@ -1,0 +1,255 @@
+<ion-row class="ion-justify-content-center">
+  <ion-col size="12" sizeMd="10" sizeLg="9" sizeXl="8" class="ion-no-padding">
+    <ion-card>
+      <ion-card-content class="max-padding">
+        <div [formGroup]="form">
+          <ion-row class="ion-justify-content-center">
+            <ion-col size="auto" class="ion-align-self-center">
+              <ion-text color="secondary">
+                <i class="fas fa-calendar-week ion-size-xxx-large"></i>
+              </ion-text>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text color="dark">
+                <h1>Details</h1>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              <ion-text color="medium">
+                <h2>Cover image of the event</h2>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              This is the first image that attendees will see at the top of your
+              ad. Use a high quality image.
+            </ion-col>
+            <ion-col size="12">
+              <div class="container" *ngIf="!is_editing_picture">
+                <ion-button
+                  *ngIf="form.get('picture_info')?.get('temp_src')?.value"
+                  (click)="testLoadCropper()"
+                  class="cropper-save-button"
+                >
+                  <ion-icon
+                    small="size"
+                    color="primary"
+                    slot="icon-only"
+                    name="create-outline"
+                  ></ion-icon>
+                </ion-button>
+
+                <app-image-placeholder
+                  *ngIf="!form.get('picture_info')?.get('temp_src')?.value"
+                  [src]="'non_existing_picture'"
+                  [alt]="'Find your organization...'"
+                  [aspect_ratio]="0.5626"
+                  [local_path]="false"
+                  [position]="picture_form.value"
+                ></app-image-placeholder>
+                <ion-row
+                  (click)="takePicture()"
+                  class="placeholder-text ion-align-items-center ion-justify-content-center"
+                  *ngIf="!form.get('picture_info')?.get('temp_src')?.value"
+                >
+                  <span> Feel free to add a photo! </span>
+                </ion-row>
+                <!-- <div
+                  class="placeholder-text"
+                >
+                </div> -->
+
+                <app-image-placeholder
+                  *ngIf="form.get('picture_info')?.get('temp_src')?.value"
+                  [src]="form.get('picture_info')?.get('temp_src')?.value"
+                  [alt]="'Find your organization...'"
+                  [aspect_ratio]="0.5626"
+                  [is_background]="true"
+                  [local_path]="true"
+                  [position]="picture_form.value"
+                ></app-image-placeholder>
+              </div>
+
+              <app-cropper-image
+                *ngIf="
+                  form.get('picture_info')?.get('temp_src')?.value &&
+                  is_editing_picture
+                "
+                [src]="form.get('picture_info')?.get('temp_src')?.value"
+                [positions]="picture_form.value"
+                (export)="setValues($event)"
+              >
+              </app-cropper-image>
+            </ion-col>
+            <ion-col
+              *ngIf="!is_editing_picture"
+              size="8"
+              sizeMd="7"
+              sizeLg="6"
+              sizeXl="5"
+              class="ion-text-center"
+            >
+              <ion-button expand="block" size="small" (click)="takePicture()">
+                Get a photo
+              </ion-button>
+            </ion-col>
+            <ion-col size="10">
+              <hr />
+            </ion-col>
+
+            <ion-col size="12" class="ion-align-self-center">
+              <ion-text color="dark">
+                <h2><ion-text color="medium">Description</ion-text></h2>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              Add more details to your event, such as scheduling, sponsors, or
+              featured guests.
+            </ion-col>
+
+            <ion-col size="12">
+              <app-text-editor
+                [id]="'modal_short_descrition'"
+                [is_button]="true"
+                formControlName="short_description"
+                [invalid]="
+                  form.get('short_description')?.dirty &&
+                  form.get('short_description')?.invalid
+                "
+              >
+              </app-text-editor>
+            </ion-col>
+            <ion-col size="12">
+              <ion-row>
+                <ion-col class="ion-text-center" size="4" sizeMd="3">
+                  <ion-button
+                    size="small"
+                    fill="outline"
+                    (click)="addContainer('text')"
+                  >
+                    Add text
+                  </ion-button>
+                </ion-col>
+                <ion-col class="ion-text-center" size="4" sizeMd="3">
+                  <ion-button
+                    size="small"
+                    fill="outline"
+                    (click)="addContainer('image')"
+                  >
+                    Add image
+                  </ion-button>
+                </ion-col>
+                <ion-col class="ion-text-center" size="4" sizeMd="3">
+                  <ion-button
+                    size="small"
+                    fill="outline"
+                    (click)="addContainer('video')"
+                  >
+                    Add video
+                  </ion-button>
+                </ion-col>
+              </ion-row>
+            </ion-col>
+
+            <ion-col size="12">
+              <ion-list formArrayName="description_items">
+                <ion-reorder-group
+                  [disabled]="false"
+                  (ionItemReorder)="handleReorder($any($event))"
+                >
+                  <ion-item-sliding
+                    #sliding
+                    *ngFor="
+                      let item of description_items_array.controls;
+                      let i = index
+                    "
+                    [formGroupName]="i"
+                  >
+                    <ion-item-options
+                      (ionSwipe)="removeContainer(sliding, i, 'slide')"
+                      side="start"
+                    >
+                      <ion-item-option expandable color="danger">
+                        <ion-icon
+                          (click)="removeContainer(sliding, i, 'click')"
+                          slot="icon-only"
+                          name="trash"
+                        ></ion-icon>
+                      </ion-item-option>
+                    </ion-item-options>
+                    <ion-item class="inner-fixed ion-no-padding">
+                      <app-text-editor
+                        class="ion-padding-vertical"
+                        style="width: 100%"
+                        *ngIf="item.get('type')?.value === 'text'"
+                        [id]="'modal_' + i"
+                        [is_button]="true"
+                        [hide_icon]="true"
+                        formControlName="description"
+                        [invalid]="item.dirty && item.invalid"
+                      >
+                        <ion-reorder slot="end"></ion-reorder>
+                      </app-text-editor>
+
+                      <div
+                        class="container-picture ion-padding-vertical"
+                        *ngIf="item.get('type')?.value === 'image'"
+                      >
+                        <app-image-dropzone
+                          [form_group]="item"
+                          [invalid]="item.dirty && item.invalid"
+                        >
+                          <input
+                            type="file"
+                            fileInput
+                            formControlName="file"
+                            accept="image/*"
+                          />
+                        </app-image-dropzone>
+                      </div>
+
+                      <ion-textarea
+                        *ngIf="item.get('type')?.value === 'video'"
+                        class="ion-padding-start-fixed ion-padding-top"
+                        mode="md"
+                        label="Embed framecode"
+                        label-placement="stacked"
+                        fill="outline"
+                        placeholder="Please paste here your framecode."
+                        formControlName="video_frame"
+                        [counter]="true"
+                        maxlength="1000"
+                        [counterFormatter]="customCounterFormatter"
+                        [ngClass]="{
+                          'ion-invalid': item.dirty && item.invalid
+                        }"
+                      ></ion-textarea>
+
+                      <ion-reorder class="reorder-end" slot="end"></ion-reorder>
+                    </ion-item>
+                  </ion-item-sliding>
+                  <small *ngIf="description_items_array.controls.length > 0">
+                    <ion-text color="medium"> * Swipe left to delete </ion-text>
+                  </small>
+                </ion-reorder-group>
+              </ion-list>
+            </ion-col>
+          </ion-row>
+          <hr />
+        </div>
+        <ion-row class="ion-justify-content-center">
+          <ion-col
+            size="8"
+            sizeMd="7"
+            sizeLg="6"
+            sizeXl="5"
+            class="ion-text-center"
+          >
+            <ion-button color="secondary" expand="block" (click)="submit()">
+              Continue
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+  </ion-col>
+</ion-row>

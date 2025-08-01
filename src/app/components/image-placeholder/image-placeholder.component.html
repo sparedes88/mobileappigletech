@@ -1,0 +1,33 @@
+<div *ngIf="!is_background" #container class="custom-image-container skeleton">
+  <ion-img
+    #ion_img
+    [appImgSrc]="src"
+    [alt]="alt"
+    [force_production]="force_production"
+    [force_ratio]="force_ratio"
+    [local_path]="local_path"
+    [error_src]="error_src"
+  >
+  </ion-img>
+</div>
+
+<div
+  *ngIf="is_background"
+  #container_div
+  style="padding: 0px"
+  [ngStyle]="calculateHeight(container_div)"
+>
+  <div class="img-container skeleton">
+    <div class="img-display">
+      <div
+        #self_div
+        class="bg-img"
+        [ngStyle]="getNewStyle({ src_path: src }, self_div)"
+        [appImgSrc]="src"
+        [force_production]="true"
+        [local_path]="local_path"
+        [is_background]="true"
+      ></div>
+    </div>
+  </div>
+</div>

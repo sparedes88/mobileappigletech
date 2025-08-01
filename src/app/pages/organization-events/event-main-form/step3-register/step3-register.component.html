@@ -1,0 +1,191 @@
+<ion-row class="ion-justify-content-center">
+  <ion-col size="12" sizeMd="10" sizeLg="9" sizeXl="8" class="ion-no-padding">
+    <ion-card>
+      <ion-card-content class="max-padding">
+        <div [formGroup]="form">
+          <!-- Want Register -->
+          <ion-row>
+            <ion-col size="auto" class="ion-align-self-center">
+              <ion-text color="secondary">
+                <i class="far fa-clock ion-size-xxx-large"></i>
+              </ion-text>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text color="dark">
+                <h1>Register</h1>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              Do you want to have a registration button?
+            </ion-col>
+          </ion-row>
+
+          <ion-segment
+            (ionChange)="handleWantRegister($event)"
+            formControlName="want_register"
+            [value]="true"
+            mode="ios"
+          >
+            <ion-segment-button [value]="true">
+              <ion-label>Yes</ion-label>
+            </ion-segment-button>
+            <ion-segment-button [value]="false">
+              <ion-label>No</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          <ion-list *ngIf="want_register">
+            <ion-input
+              mode="md"
+              label="Link"
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Place your register link here"
+              formControlName="link"
+              type="url"
+              [errorText]="
+                form.get('link')?.getError('invalidUrl')
+                  ? 'Please enter a valid link'
+                  : 'Please enter a link meeting'
+              "
+            ></ion-input>
+          </ion-list>
+
+          <hr />
+          <!-- Want Register -->
+          <ion-row>
+            <ion-col size="auto" class="ion-align-self-center">
+              <ion-text color="secondary">
+                <i class="fas fa-map-marker-alt ion-size-xxx-large"></i>
+              </ion-text>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text color="dark">
+                <h1>Locations</h1>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              Does your event have different locations?
+            </ion-col>
+          </ion-row>
+
+          <ion-segment
+            (ionChange)="handleHasLocalities($event)"
+            formControlName="has_localities"
+            [value]="false"
+            mode="ios"
+          >
+            <ion-segment-button [value]="true">
+              <ion-label>Yes</ion-label>
+            </ion-segment-button>
+            <ion-segment-button [value]="false">
+              <ion-label>No</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+          <ion-list *ngIf="!has_localities">
+            <ion-input
+            mode="md"
+            fill="outline"
+            type="number"
+            label="Ticket cost"
+            label-placement="floating"
+            formControlName="ticket_cost"
+            class="form-control ion-text-right"
+            min="0"
+            placeholder="How much this event costs"
+            [class.is-invalid]="
+              form.get('ticket_cost')?.touched &&
+              form.get('ticket_cost')?.invalid
+            "
+            errorText="Add a valid cost."
+            helperText="Leave empty or 0 if this locality is Free"
+          >
+          </ion-input>
+          </ion-list>
+
+          <ion-list *ngIf="has_localities" formArrayName="localities">
+            <ion-row>
+              <ion-col size="8" class="ion-text-wrap ion-align-self-center">
+                <ion-text> Indicate the locations of the event </ion-text>
+              </ion-col>
+              <ion-col
+                *ngIf="localities_array.length === 0"
+                size="4"
+                class="ion-align-self-center ion-text-center"
+              >
+                <ion-button (click)="addItem()" fill="clear">
+                  <ion-icon
+                    slot="icon-only"
+                    name="add-circle-outline"
+                    size="default"
+                    color="success"
+                  ></ion-icon>
+                </ion-button>
+              </ion-col>
+            </ion-row>
+            <ion-item-sliding
+              #sliding
+              *ngFor="
+                let item of localities_array.controls;
+                let l = last;
+                let i = index
+              "
+              [formGroupName]="i"
+            >
+              <ion-item-options
+                (ionSwipe)="removeItem(sliding, i, 'slide')"
+                side="start"
+              >
+                <ion-item-option expandable color="danger">
+                  <ion-icon
+                    (click)="removeItem(sliding, i, 'click')"
+                    slot="icon-only"
+                    name="trash"
+                  ></ion-icon>
+                </ion-item-option>
+              </ion-item-options>
+              <ion-item lines="none">
+                <app-locality-form
+                  style="width: 100%; padding: 0px 4px"
+                  [id]="'locality_' + i"
+                  [form]="item"
+                ></app-locality-form>
+                <ion-button
+                  (click)="addItem(l)"
+                  fill="clear"
+                  slot="end"
+                  *ngIf="l"
+                >
+                  <ion-icon
+                    slot="end"
+                    name="add-circle-outline"
+                    size="default"
+                    color="success"
+                  ></ion-icon>
+                </ion-button>
+              </ion-item>
+            </ion-item-sliding>
+            <small *ngIf="localities_array.controls.length > 0">
+              <ion-text color="medium"> * Swipe left to delete </ion-text>
+            </small>
+          </ion-list>
+
+          <hr />
+        </div>
+        <ion-row class="ion-justify-content-center">
+          <ion-col
+            size="8"
+            sizeMd="7"
+            sizeLg="6"
+            sizeXl="5"
+            class="ion-text-center"
+          >
+            <ion-button color="secondary" expand="block" (click)="submit()">
+              Continue
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+  </ion-col>
+</ion-row>

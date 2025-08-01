@@ -1,0 +1,42 @@
+$b: 1em; // border-width
+$blur: blur(6px);
+$border_size: 6px;
+
+.skeleton {
+  background: linear-gradient(to right, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 8%, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.135) 18%, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 33%);
+  background-size: 800px 104px;
+  -webkit-animation-duration: 1s;
+   animation-duration: 1s;
+  animation: skeleton-loading 1s linear infinite alternate;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: -400px 0;
+    //linear-gradient(to right, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 8%, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.135) 18%, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 33%);
+  }
+  100% {
+    //background-color: hsl(200, 20%, 95%);
+    background-position: 400px 0;
+  }
+}
+
+.custom-image-container {
+  position: relative;
+  // width: 300px; /* Set the width and height according to your design */
+  // height: 200px;
+  ion-img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    position: absolute;
+    object-position: center;
+    opacity: 0;
+  }
+}
+
+.img-container {
+  // height: calc(200px + 1em + 6px);
+  overflow: hidden;
+  border: $border_size/2 solid white;
+}

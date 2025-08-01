@@ -1,0 +1,24 @@
+<div
+  class="my-dropzone"
+  (click)="onContainerClick()"
+  (handleFileDrop)="test($event)"
+  [ngClass]="{ 'error-dropzone': error_state || invalid }"
+>
+  <ng-content (handleFileDrop)="test($event)" select="[fileInput]"></ng-content>
+  <ion-chip *ngIf="value" color="success">
+    <ion-label>
+      {{ filename }}
+    </ion-label>
+    <ion-icon name="close-circle" (click)="clear($event)"></ion-icon>
+  </ion-chip>
+  <ion-text [color]="error_state || invalid ? 'danger' : ''" *ngIf="!value">
+    <ion-label>
+      <span *ngIf="!error_state"> Drag & drop or click to add image. </span>
+      <span *ngIf="error_state"> Your file exceeds the maximum size. </span>
+    </ion-label>
+    <small>
+      <span *ngIf="!error_state"> JPEG, PNG not larger than 5MB. </span>
+      <span *ngIf="error_state"> Maximum size: 5MB </span>
+    </small>
+  </ion-text>
+</div>

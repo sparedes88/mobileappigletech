@@ -1,0 +1,14 @@
+.test-form {
+  position: relative;
+  //   width: 444.44px;
+  //   height: 250px;
+  top: 0;
+  overflow: hidden;
+  width: 100%;
+  /* Set the desired aspect ratio here */
+}
+// padding-top: 56.25%
+
+.cropper-save-button {
+  --border-color: var(--ion-color-success-shade);
+}

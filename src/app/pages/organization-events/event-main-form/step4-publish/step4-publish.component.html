@@ -1,0 +1,165 @@
+<ion-row class="ion-justify-content-center">
+  <ion-col size="12" sizeMd="10" sizeLg="9" sizeXl="8" class="ion-no-padding">
+    <ion-card>
+      <ion-card-content class="max-padding">
+        <div [formGroup]="form">
+          <ion-row>
+            <ion-col size="12">
+              <ion-card class="custom-card">
+                <app-image-placeholder
+                  class="ion-no-border"
+                  *ngIf="!picture_banner"
+                  src="non_existing_image"
+                  [alt]="basic_form.get('title')?.value"
+                  [aspect_ratio]="0.5626"
+                  [local_path]="false"
+                  [position]="picture_form.value"
+                ></app-image-placeholder>
+
+                <app-image-placeholder
+                  class="ion-no-border"
+                  *ngIf="picture_banner"
+                  [src]="picture_banner"
+                  [alt]="basic_form.get('title')?.value"
+                  [aspect_ratio]="0.5626"
+                  [is_background]="true"
+                  [local_path]="is_local_path"
+                  [position]="picture_form.value"
+                  [force_production]="true"
+                ></app-image-placeholder>
+
+                <ion-card-content>
+                  <h2 class="ion-no-margin">
+                    <ion-text color="dark">
+                      {{ basic_form.get("title")?.value }}
+                    </ion-text>
+                  </h2>
+                  <h6 class="ion-no-margin ion-margin-top">
+                    <ion-text color="medium">
+                      {{
+                        basic_form.get("frequency_form")?.get("start_date")
+                          ?.value +
+                          " " +
+                          basic_form.get("frequency_form")?.get("start_time")
+                            ?.value
+                          | momentDate: "dddd, LL . LT" : organization?.timezone
+                      }}
+                    </ion-text>
+                  </h6>
+
+                  <ion-row
+                    class="preview-row-container ion-justify-content-start"
+                  >
+                    <ion-col
+                      size="8"
+                      sizeMd="7"
+                      sizeLg="6"
+                      sizeXl="5"
+                      class="ion-text-center"
+                    >
+                      <ion-button
+                        [size]="button_size"
+                        expand="block"
+                        (click)="preview()"
+                      >
+                        Preview
+                      </ion-button>
+                    </ion-col>
+                  </ion-row>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+            <ion-col size="12">
+              <hr />
+            </ion-col>
+
+            <ion-col size="12" sizeMd="6">
+              <ion-list mode="md">
+                <ion-text> Who can view your event? </ion-text>
+                <ion-radio-group
+                  mode="ios"
+                  formControlName="who_can_view"
+                  value="custom-checked"
+                >
+                  <ion-col
+                    class="ion-no-padding ion-padding-horizontal"
+                    size="12"
+                  >
+                    <ion-radio
+                      labelPlacement="end"
+                      value="public"
+                      aria-label="Custom checkbox"
+                    >
+                      Public
+                    </ion-radio>
+                  </ion-col>
+                  <ion-col
+                    class="ion-no-padding ion-padding-horizontal"
+                    size="12"
+                  >
+                    <ion-radio
+                      labelPlacement="end"
+                      value="private"
+                      aria-label="Custom checkbox that is checked"
+                    >
+                      Private
+                    </ion-radio>
+                  </ion-col>
+                </ion-radio-group>
+              </ion-list>
+            </ion-col>
+            <ion-col size="12" sizeMd="6">
+              <ion-list mode="md">
+                <ion-text> When should we publish your event? </ion-text>
+                <ion-radio-group
+                  mode="ios"
+                  formControlName="want_publish"
+                  value="custom-checked"
+                >
+                  <ion-col
+                    class="ion-no-padding ion-padding-horizontal"
+                    size="12"
+                  >
+                    <ion-radio
+                      labelPlacement="end"
+                      value="publish"
+                      aria-label="Custom checkbox"
+                    >
+                      Publish now
+                    </ion-radio>
+                  </ion-col>
+                  <ion-col
+                    class="ion-no-padding ion-padding-horizontal"
+                    size="12"
+                  >
+                    <ion-radio
+                      labelPlacement="end"
+                      value="draft"
+                      aria-label="Custom checkbox that is checked"
+                    >
+                      Draft
+                    </ion-radio>
+                  </ion-col>
+                </ion-radio-group>
+              </ion-list>
+            </ion-col>
+          </ion-row>
+        </div>
+
+        <ion-row class="ion-justify-content-center">
+          <ion-col
+            size="8"
+            sizeMd="7"
+            sizeLg="6"
+            sizeXl="5"
+            class="ion-text-center"
+          >
+            <ion-button color="secondary" expand="block" (click)="goToNext()">
+              Continue
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+  </ion-col>
+</ion-row>

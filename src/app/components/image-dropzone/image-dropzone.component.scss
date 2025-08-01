@@ -1,0 +1,24 @@
+.my-dropzone {
+  cursor: pointer;
+  text-align: center;
+  display: flex;
+  align-items: center;
+//   height: 180px;
+  background: #fff;
+  cursor: pointer;
+  color: #717386;
+  border: 2px dashed #717386;
+  border-radius: 5px;
+  font-size: 16px;
+  overflow-x: auto;
+  justify-content: center;
+  min-height: 84px;
+}
+
+.error-dropzone{
+    border-color: var(--ion-color-danger);
+}
+
+.dragover > .my-dropzone {
+  border-width: 2px;
+}

@@ -1,0 +1,39 @@
+ion-datetime-button {
+  width: 100%;
+  // border: 1px solid lightgray;
+  border-radius: 4px;
+  text-align: left;
+  justify-content: flex-start;
+  &::part(native) {
+    background: transparent;
+    width: 100%;
+    padding: 4px 1px 1px 1px;
+    margin: 0;
+  }
+}
+
+.btn-day {
+  // width: 31px;
+  width: 100%;
+  // border: 1px solid gainsboro;
+}
+.btn-month {
+  // width: 62px;
+  width: 48px;
+}
+
+.btn-day.active {
+  --ion-color-base: #262d62 !important;
+  --ion-color-contrast: white !important;
+}
+@media (max-width: 575.98px) {
+  .custom-justify-content {
+    justify-content: center;
+  }
+}
+@media (min-width: 576px) {
+  .custom-justify-content {
+    --margin-bottom: var(--ion-margin, 16px);
+    margin-bottom: var(--ion-margin, 16px);
+  }
+}

@@ -1,0 +1,27 @@
+<div
+  #test_form
+  class="test-form"
+  [ngStyle]="{ height: test_form.offsetWidth / 1.777776 + 'px' }"
+>
+  <!-- *ngIf="photo.get('ready').value" -->
+  <ion-button
+    size="small"
+    (click)="setCropperValues(cropper_js, form_group, true)"
+    class="cropper-save-button"
+  >
+    <ion-icon color="success" slot="icon-only" name="save-outline"></ion-icon>
+  </ion-button>
+  <angular-cropper
+    #cropper_js
+    [cropperOptions]="config"
+    [imageUrl]="getSrc()"
+    (ready)="cropperReady(cropper_js, $event, form_group)"
+    [ngStyle]="{ height: test_form.offsetWidth / 1.777776 + 'px' }"
+  ></angular-cropper>
+</div>
+
+<div class="ion-text-center">
+  <ion-text color="medium">
+    <small> Please move your picture to the right spot.</small>
+  </ion-text>
+</div>

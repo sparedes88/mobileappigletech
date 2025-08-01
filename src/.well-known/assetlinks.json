@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.e2outlook.iglesiatechevents",
+      "sha256_cert_fingerprints": [
+        "29:79:34:9B:22:E7:C1:BA:E6:D7:5B:9D:10:C4:80:5C:60:02:FA:10:AC:54:4D:19:2C:70:2F:77:04:02:93:53"
+      ]
+    }
+  }
+]

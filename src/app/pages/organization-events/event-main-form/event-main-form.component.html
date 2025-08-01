@@ -1,0 +1,146 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button></ion-back-button>
+    </ion-buttons>
+    <ion-title> New event </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-breadcrumbs mode="ios">
+    <ion-breadcrumb
+      [routerLink]="'/' + idOrganization + '/events'"
+      [routerDirection]="'back'"
+    >
+      Events
+    </ion-breadcrumb>
+    <ion-breadcrumb
+      [routerLink]="'/' + idOrganization + '/events/new'"
+      fragment="basic_info"
+    >
+      New
+    </ion-breadcrumb>
+    <ion-breadcrumb
+      [active]="isActive('basic_info')"
+      [routerLink]="'/' + idOrganization + '/events/new'"
+      fragment="basic_info"
+    >
+      1. Basic Info
+    </ion-breadcrumb>
+    <ion-breadcrumb
+      [disabled]="main_form.get('basic_info')?.invalid"
+      [active]="isActive('details')"
+      [routerLink]="'/' + idOrganization + '/events/new'"
+      fragment="details"
+    >
+      2. Details
+    </ion-breadcrumb>
+    <ion-breadcrumb
+      [disabled]="
+        main_form.get('basic_info')?.invalid ||
+        main_form.get('details')?.invalid
+      "
+      [active]="isActive('register')"
+      [routerLink]="'/' + idOrganization + '/events/new'"
+      fragment="register"
+    >
+      3. Register
+    </ion-breadcrumb>
+    <ion-breadcrumb
+      [disabled]="
+        main_form.get('basic_info')?.invalid ||
+        main_form.get('details')?.invalid ||
+        main_form.get('register')?.invalid
+      "
+      [active]="isActive('publish')"
+      [routerLink]="'/' + idOrganization + '/events/new'"
+      fragment="publish"
+    >
+      4. Publish
+    </ion-breadcrumb>
+  </ion-breadcrumbs>
+
+  <app-step1-basic-info
+    *ngIf="organization && main_form.get('step')?.value === 'basic_info'"
+    [form]="getFormGroup('basic_info')"
+    [organization]="organization"
+    (next)="goToNext('details')"
+  ></app-step1-basic-info>
+  <app-step2-details
+    *ngIf="organization && main_form.get('step')?.value === 'details'"
+    [form]="getFormGroup('details')"
+    (next)="goToNext('register')"
+  ></app-step2-details>
+  <app-step3-register
+    *ngIf="organization && main_form.get('step')?.value === 'register'"
+    [form]="getFormGroup('register')"
+    (next)="goToNext('publish')"
+  ></app-step3-register>
+  <app-step4-publish
+    *ngIf="organization && main_form.get('step')?.value === 'publish'"
+    [organization]="organization"
+    [form]="getFormGroup('publish')"
+    [main_form]="main_form"
+    (next)="submit()"
+    (open_preview)="setOpen(true)"
+  ></app-step4-publish>
+
+  <ion-modal [isOpen]="is_open" #modal [canDismiss]="true">
+    <!-- [presentingElement]="presentingElement"
+    (willPresent)="onWillPresent()" -->
+    <ng-template>
+      <!-- <app-child
+      [modal]="modal"
+      (dismissChange)="onDismissChange($event)"
+    ></app-child> -->
+      <div class="ion-page">
+        <ion-header>
+          <ion-toolbar>
+            <ion-title></ion-title>
+            <ion-buttons slot="end">
+              <ion-button (click)="setOpen(false)">Close</ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+        <ion-content class="ion-no-padding">
+          <app-event-detail
+            *ngIf="is_open"
+            [event]="event_preview"
+            [is_preview]="true"
+          ></app-event-detail>
+        </ion-content>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal #modal_progress_bar [canDismiss]="finish_upload">
+    <ng-template>
+      <!-- <app-child
+      [modal]="modal"
+      (dismissChange)="onDismissChange($event)"
+    ></app-child> -->
+      <div class="ion-page">
+        <ion-content>
+          <ion-row class="ion-justify-content-center" style="height: 95%">
+            <ion-col size="10" class="ion-align-self-center ion-text-center">
+              <ion-label class="ion-text-center">
+                {{ track_info.message }}
+              </ion-label>
+              <ion-progress-bar
+                #progress_bar
+                [value]="track_info.progress"
+                color="success"
+              ></ion-progress-bar>
+              <ion-text color="medium">
+                <small>
+                  {{ track_info.progress * 100 | number: "1.2-2" }} %
+                </small>
+              </ion-text>
+            </ion-col>
+          </ion-row>
+        </ion-content>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

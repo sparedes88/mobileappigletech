@@ -1,0 +1,105 @@
+<ion-content>
+  <!-- Search Input -->
+  <ion-card class="responsive-item">
+    <ion-card-header>
+      <ion-card-title>
+        Find your Church
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-row class="ion-justify-content-center">
+        <ion-col class="ion-no-padding ion-align-self-center" size="auto">
+          <ion-icon name="search-outline"></ion-icon>
+        </ion-col>
+        <ion-col
+          [formGroup]="searchForm"
+          class="ion-no-padding ion-align-self-center"
+          size="11"
+        >
+          <ion-searchbar
+            [debounce]="300"
+            formControlName="name"
+            class="ion-no-padding ion-padding-horizontal"
+            placeholder="Search for your church..."
+            (keyup.enter)="handleSearch()"
+          ></ion-searchbar>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Loading Indicator -->
+  <ion-card *ngIf="isLoading" class="ion-text-center">
+    <ion-card-content>
+      <ion-spinner></ion-spinner>
+      <p>Loading churches from Firebase...</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Search Results -->
+  <ion-card *ngIf="!isLoading && filteredChurches.length > 0">
+    <ion-card-header>
+      <ion-card-subtitle>
+        Found {{ filteredChurches.length }} church{{ filteredChurches.length !== 1 ? 'es' : '' }}
+      </ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- Results Table -->
+      <ion-list>
+        <ion-item 
+          *ngFor="let church of filteredChurches; let i = index" 
+          button 
+          (click)="handleChurchSelect(church)"
+          [detail]="true"
+        >
+          <ion-avatar slot="start" *ngIf="church.logo">
+            <img [src]="church.logo" [alt]="church.nombre" />
+          </ion-avatar>
+          <ion-icon slot="start" name="business-outline" *ngIf="!church.logo"></ion-icon>
+          
+          <ion-label>
+            <h2>{{ church.nombre }}</h2>
+            <p *ngIf="church.address">{{ church.address }}</p>
+            <p *ngIf="church.city || church.state">
+              <span *ngIf="church.city">{{ church.city }}</span>
+              <span *ngIf="church.city && church.state">, </span>
+              <span *ngIf="church.state">{{ church.state }}</span>
+            </p>
+            <p *ngIf="church.denomination">{{ church.denomination }}</p>
+          </ion-label>
+          
+          <ion-button 
+            slot="end" 
+            fill="clear" 
+            size="small"
+            (click)="handleChurchSelect(church); $event.stopPropagation()"
+          >
+            <ion-icon name="log-in-outline"></ion-icon>
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- No Results -->
+  <ion-card *ngIf="!isLoading && searchQuery && filteredChurches.length === 0">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="search-outline" size="large" color="medium"></ion-icon>
+      <h3>No churches found</h3>
+      <p>No churches match "{{ searchQuery }}". Try a different search term.</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Empty State -->
+  <ion-card *ngIf="!isLoading && !searchQuery && churches.length === 0">
+    <ion-card-content class="ion-text-center">
+      <ion-icon name="business-outline" size="large" color="medium"></ion-icon>
+      <h3>No churches available</h3>
+      <p>Unable to load church data. Please check your connection and try again.</p>
+      <ion-button (click)="loadChurches()" fill="outline">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon>
+        Retry
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

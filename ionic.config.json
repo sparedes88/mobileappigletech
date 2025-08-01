@@ -1,0 +1,7 @@
+{
+  "name": "iglesia-tech-events-v2",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

@@ -1,0 +1,55 @@
+<ion-list class="ion-no-margin-top" [inset]="true" mode="md" [formGroup]="form">
+  <div [hidden]="form.get('hide_contact_info')?.value">
+    <ion-text color="secondary">
+      <h2 class="ion-text-center">
+        {{ "Get started" | uppercase }}
+      </h2>
+      <h5 class="ion-text-center">
+        Please type your <b>email</b> or <b>phone</b>:
+      </h5>
+    </ion-text>
+    <div>
+      <ion-row class="ion-justify-content-center">
+        <ion-col size="12">
+          <ion-input
+            mode="md"
+            label="Email or phone"
+            label-placement="stacked"
+            fill="outline"
+            formControlName="value_to_verify"
+            (keyup)="checkType()"
+            (keydown.enter)="validateInputType()"
+          ></ion-input>
+        </ion-col>
+        <!-- <ion-col size="12">
+          <ion-input
+            mode="md"
+            label="Password"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="Type your password here"
+            type="password"
+            formControlName="password"
+          ></ion-input>
+        </ion-col> -->
+
+        <ion-col
+          size="8"
+          sizeMd="7"
+          sizeLg="6"
+          sizeXl="5"
+          class="ion-text-center"
+        >
+          <ion-button
+            color="secondary"
+            expand="block"
+            (click)="validateInputType()"
+            [disabled]="form.get('value_to_verify')?.invalid"
+          >
+            LOGIN
+          </ion-button>
+        </ion-col>
+      </ion-row>
+    </div>
+  </div>
+</ion-list>

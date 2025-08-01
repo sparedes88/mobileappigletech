@@ -1,0 +1,151 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/search"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <ion-skeleton-text
+        style="width: 200px; height: 20px"
+        *ngIf="!organization"
+        [animated]="true"
+      ></ion-skeleton-text>
+      <small *ngIf="organization"> {{organization?.name}} Events </small>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" [routerLink]="link_to" [queryParams]="params">
+        <ion-icon [src]="'assets/svgs/user-circle-o.svg'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button></ion-back-button>
+      </ion-buttons>
+      <ion-title size="large">
+        <ion-skeleton-text
+          style="width: 200px; height: 20px"
+          *ngIf="!organization"
+          [animated]="true"
+        ></ion-skeleton-text>
+        <small *ngIf="organization"> {{organization?.name}} Events </small>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-row class="ion-justify-content-center">
+    <ion-col size="12" sizeMd="10" sizeLg="8">
+      <div class="header-container">
+        <div class="logo-container" (click)="displayCreateButton()">
+          <app-image-placeholder
+            *ngIf="!loaded"
+            [src]="organization?.logo"
+            [alt]="organization?.name"
+          ></app-image-placeholder>
+          <ion-skeleton-text
+            class="ion-no-margin"
+            *ngIf="loaded"
+            style="width: 100%; height: 100%"
+            [animated]="true"
+          ></ion-skeleton-text>
+        </div>
+      </div>
+      <div class="banner-image is-bordered">
+        <app-image-placeholder
+          *ngIf="!loaded"
+          [src]="organization?.banner"
+          [alt]="organization?.name"
+          [force_ratio]="true"
+        ></app-image-placeholder>
+
+        <ion-skeleton-text
+          *ngIf="loaded"
+          style="width: 100%; height: 200px"
+          [animated]="true"
+        ></ion-skeleton-text>
+      </div>
+    </ion-col>
+
+    <ion-col
+      class="banner-image ion-no-padding"
+      size="12"
+      sizeMd="10"
+      sizeLg="8"
+    >
+      <ion-nav-link
+        router-direction="forward"
+        [component]="component"
+        [componentProps]="{idOrganization : idOrganization, organization: organization, is_nav: true } "
+        *ngIf="is_nav && has_permission"
+      >
+        <ion-button color="light" routerLink="new"> Crear Evento </ion-button>
+      </ion-nav-link>
+
+      <ion-button
+        *ngIf="!is_nav && has_permission"
+        color="light"
+        routerLink="new"
+      >
+        Crear Evento
+      </ion-button>
+      <ion-row *ngIf="!loaded">
+        <ion-col size="12" *ngIf="first_event">
+          <!-- <app-image-placeholder
+            class="is-bordered"
+            [src]="first_event?.picture"
+            [alt]="first_event?.name"
+            [force_ratio]="true"
+            [routerLink]="'detail/' + first_event.idGroupEvent"
+          ></app-image-placeholder> -->
+          <app-image-placeholder
+            class="is-bordered ion-no-border"
+            [src]="first_event?.picture || organization?.banner"
+            [alt]="first_event?.name"
+            [aspect_ratio]="0.5626"
+            [is_background]="true"
+            [position]="first_event"
+            [force_production]="true"
+            [routerLink]="'detail/' + first_event.idGroupEvent"
+          ></app-image-placeholder>
+        </ion-col>
+        <ion-col size="12" sizeMd="6" *ngFor="let event of other_events">
+          <!-- <app-image-placeholder
+            class="is-bordered"
+            [src]="event?.picture"
+            [alt]="event?.name"
+            [force_ratio]="true"
+            [routerLink]="'detail/' + event.idGroupEvent"
+          ></app-image-placeholder> -->
+          <app-image-placeholder
+            class="is-bordered ion-no-border"
+            [src]="event?.picture || organization?.banner"
+            [alt]="event?.name"
+            [aspect_ratio]="0.5626"
+            [is_background]="true"
+            [position]="event"
+            [force_production]="true"
+            [routerLink]="'detail/' + event.idGroupEvent"
+          ></app-image-placeholder>
+        </ion-col>
+      </ion-row>
+      <ion-row *ngIf="loaded">
+        <ion-col size="12">
+          <ion-skeleton-text
+            class="is-bordered"
+            style="width: 100%; height: 150px"
+            [animated]="true"
+          ></ion-skeleton-text>
+        </ion-col>
+        <ion-col *ngFor="let item of load_items" size="12" sizeMd="6">
+          <ion-skeleton-text
+            class="is-bordered"
+            style="width: 100%; height: 200px"
+            [animated]="true"
+          ></ion-skeleton-text>
+        </ion-col>
+      </ion-row>
+    </ion-col>
+  </ion-row>
+</ion-content>

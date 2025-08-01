@@ -1,0 +1,38 @@
+.custom-card-body {
+  background-image: linear-gradient(to top, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0));
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  ion-card-title {
+    --color: white;
+  }
+  ion-card-subtitle {
+    // --color: lightgray;
+    ion-badge {
+      font-size: smaller;
+    }
+  }
+  ion-card-content {
+    font-size: small;
+    color: lightgrey;
+  }
+}
+
+ion-card {
+  margin: 4px;
+}
+
+.card-v2 {
+  ion-card-title {
+    font-size: 14px;
+  }
+  ion-card-subtitle {
+    margin-top: 4px;
+    ion-badge {
+      font-size: 11px;
+    }
+  }
+  ion-card-content{
+    font-size: x-small;
+  }
+}

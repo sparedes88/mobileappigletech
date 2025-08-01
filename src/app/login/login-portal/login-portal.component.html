@@ -1,0 +1,172 @@
+<form style="width: 100%" [formGroup]="form">
+  <!-- <div class="col-12" [hidden]="!show_detail_loading">
+    <ng-template [ngIf]="show_detail_loading"> </ng-template>
+  </div> -->
+  <ion-row
+    *ngIf="show_detail_loading"
+    style="min-height: 350px"
+    class="ion-justify-content-center ion-align-items-center"
+  >
+    <ion-col size="12" class="ion-text-center">
+      <ion-spinner
+        name="circular"
+        color="secondary"
+        style="width: 140px; height: 140px"
+      ></ion-spinner>
+    </ion-col>
+  </ion-row>
+
+  <ion-row
+    *ngIf="!show_detail_loading"
+    [hidden]="show_detail_loading"
+    class="ion-justify-content-center ion-align-items-center"
+    style="min-height: 350px"
+  >
+    <ion-col size="12" class="ion-text-right">
+      <ion-button
+        size="small"
+        color="danger"
+        fill="outline"
+        (click)="cancel_login.emit()"
+        type="button"
+      >
+        <!-- class="btn btn-sm btn-outline-citric mx-5" -->
+        Close
+      </ion-button>
+    </ion-col>
+    <ion-col size="9" class="ion-align-self-center">
+      <ion-text color="secondary">
+        <h2 class="ion-text-center">
+          {{ "LOGIN PORTAL" | uppercase }}
+        </h2>
+        <h3 class="ion-text-center">Please login:</h3>
+      </ion-text>
+    </ion-col>
+    <ion-col size="8">
+      <ion-input
+        *ngIf="
+          full_form.get('get_started_form')?.get('login_type')?.value ===
+          'email'
+        "
+        mode="md"
+        label="Email"
+        label-placement="stacked"
+        fill="outline"
+        formControlName="usuario"
+        readonly
+        [class.is-invalid]="
+          form.get('usuario')?.dirty && form.get('usuario')?.invalid
+        "
+      ></ion-input>
+      <ion-input
+        *ngIf="
+          full_form.get('get_started_form')?.get('login_type')?.value ===
+          'phone'
+        "
+        mode="md"
+        label="Phone"
+        label-placement="stacked"
+        fill="outline"
+        formControlName="usuario"
+        readonly
+        [class.is-invalid]="
+          form.get('usuario')?.dirty && form.get('usuario')?.invalid
+        "
+      ></ion-input>
+
+      <!-- <div
+        *ngIf="
+          full_form.get('get_started_form')?.get('login_type')?.value ===
+          'email'
+        "
+        class="form-group"
+      >
+        <label>Email * </label>
+        <input
+          type="text"
+          required
+          class="form-control mb-1"
+          [placeholder]="'Type your ${name}' | replace: 'name' : 'email'"
+          formControlName="usuario"
+          readonly
+          [class.is-invalid]="
+            form.get('usuario')?.dirty && form.get('usuario')?.invalid
+          "
+        />
+      </div> -->
+
+      <!-- <div
+        *ngIf="
+          full_form.get('get_started_form')?.get('login_type')?.value ===
+          'phone'
+        "
+        class="form-group"
+      >
+        <label>Phone * </label>
+        <input
+          class="form-control"
+          placeholder="(999) 999-9999."
+          type="tel"
+          formControlName="usuario"
+          readonly
+        />
+      </div> -->
+    </ion-col>
+    <ion-col size="8" class="col-8">
+      <ion-input
+        mode="md"
+        label="Password"
+        label-placement="stacked"
+        fill="outline"
+        [placeholder]="'Type your ${name}' | replace: 'name' : 'password'"
+        type="password"
+        formControlName="password"
+        [class.is-invalid]="
+          form.get('password')?.dirty && form.get('password')?.invalid
+        "
+      ></ion-input>
+
+      <!-- <div class="form-group">
+        <label>Password * </label>
+        <input
+          type="password"
+          required
+          class="form-control mb-1"
+          [placeholder]="'Type your ${name}' | replace: 'name' : 'password'"
+          formControlName="password"
+          [class.is-invalid]="
+            form.get('password')?.dirty && form.get('password')?.invalid
+          "
+        />
+      </div> -->
+    </ion-col>
+    <ion-col size="12"></ion-col>
+    <ion-col size="6" class="ion-text-center ion-align-self-center">
+      <ion-button
+        size="small"
+        color="secondary"
+        class="btn btn-sm btn-citric"
+        type="submit"
+        [disabled]="form.invalid"
+        (click)="makeLogin(form)"
+      >
+        Login
+        <!-- {{ "Login_Button" | translate }} -->
+      </ion-button>
+    </ion-col>
+    <ion-col size="6" class="ion-text-center ion-align-self-center">
+      <ion-button
+        color="medium"
+        size="small"
+        fill="clear"
+        class="btn btn-sm btn-medium"
+        type="button"
+        [disabled]="form.get('usuario')?.invalid"
+        (click)="resetPassword(form)"
+      >
+        Forgot my password
+        <!-- {{ "login.forgot_my_password" | translate }} -->
+      </ion-button>
+    </ion-col>
+  </ion-row>
+</form>

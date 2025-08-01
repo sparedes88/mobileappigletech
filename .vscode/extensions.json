@@ -1,0 +1,15 @@
+{
+    "recommendations": [
+      "ionic.ionic",
+      "infinity1207.angular2-switcher",
+      "angular.ng-template",
+      "formulahendry.auto-rename-tag",
+      "streetsidesoftware.code-spell-checker",
+      "dbaeumer.vscode-eslint",
+      "mariusalchimavicius.json-to-ts",
+      "pkief.material-icon-theme",
+      "esbenp.prettier-vscode",
+      "streetsidesoftware.code-spell-checker-spanish",
+      "johnpapa.angular2"
+    ]
+}

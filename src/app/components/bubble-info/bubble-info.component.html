@@ -1,0 +1,61 @@
+<ion-row
+  class="property"
+  [ngStyle]="{
+    'border-radius': subtext?.show ? '25px' : '20px'
+  }"
+>
+  <ion-col [size]="label ? 6 : 'auto'">
+    <span [ngStyle]="style || {}">
+      {{ value }}
+    </span>
+    <span *ngIf="subtext">
+      <ion-text [color]="subtext.color || 'medium'" *ngIf="subtext?.show">
+        <small [ngStyle]="subtext.style || {}">
+          <br />
+          {{ subtext.text }}
+        </small>
+      </ion-text>
+    </span>
+  </ion-col>
+  <ion-col
+    [ngClass]="{ 'ion-align-self-center': subtext ? subtext.show : false }"
+    size="6"
+    class="ion-text-right"
+  >
+    {{ label }}
+  </ion-col>
+</ion-row>
+<ion-row *ngIf="require?.show || help?.show">
+  <ion-col size="12">
+    <ion-text [color]="require.color || 'medium'" *ngIf="require?.show">
+      <small [ngStyle]="require.style || {}">
+        {{ require.text }}
+      </small>
+    </ion-text>
+    <ion-text [color]="help.color || 'secondary'" *ngIf="help?.show">
+      <small [ngStyle]="help.style || {}"> {{ help.text }} </small>
+    </ion-text>
+  </ion-col>
+</ion-row>
+
+<!-- <div class="property-box">
+  <div class="content">
+    <div
+      #textarea
+      (input)="change($event)"
+      role="textarea"
+      class="text"
+      [ngClass]="{ 'not-provided': !text }"
+    >
+      {{ text || (label | titlecase) + " not provided" }}
+    </div>
+    <div class="label text-muted">
+      <span *ngIf="!show_as_icon">
+        {{ label }}
+      </span>
+      <span *ngIf="show_as_icon">
+        <img style="height: 18px" [src]="label" alt="" />
+      </span>
+    </div>
+  </div>
+</div> -->

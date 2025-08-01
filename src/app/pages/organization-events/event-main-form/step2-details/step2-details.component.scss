@@ -1,0 +1,33 @@
+.cropper-save-button {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  --border-color: var(--ion-color-primary);
+  font-size: 13px;
+}
+
+.placeholder-text {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  /* text-align: center; */
+  font-size: x-large;
+  color: #404040;
+  font-weight: bold;
+}
+
+[contenteditable] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+.container-picture {
+  width: 100%;
+}
+.ion-padding-start-fixed {
+  --padding-start: 8px !important;
+}
+
+.inner-fixed::part(native) {
+  --inner-padding-end: 0px;
+}

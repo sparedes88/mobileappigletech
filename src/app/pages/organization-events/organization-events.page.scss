@@ -1,0 +1,60 @@
+.header-container {
+  position: relative;
+  margin-top: 40px;
+  //   height: calc(100% - 100px);
+}
+.logo-container {
+  overflow: hidden;
+  position: relative;
+  border-radius: 50%;
+  background-color: white;
+  border: 5px solid gainsboro;
+  left: 10%;
+  width: 95px;
+  height: 95px;
+  top: -50px;
+  z-index: 9;
+}
+.banner-image {
+  width: 100%;
+  position: relative;
+  top: -100px;
+}
+
+.is-bordered {
+  display: block;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+@media (min-width: 576px) {
+  /* CSS rules for small devices */
+  .logo-container {
+    width: 125px;
+    height: 125px;
+    top: -40px;
+  }
+}
+
+/* Medium devices (tablets) */
+@media (min-width: 768px) {
+  /* CSS rules for medium devices */
+  .logo-container {
+    border: 5px solid gainsboro;
+    width: 135px;
+    height: 135px;
+    top: -25px;
+
+  }
+}
+
+/* Large devices (desktops) */
+@media (min-width: 992px) {
+  /* CSS rules for large devices */
+  .logo-container {
+    border: 5px solid gainsboro;
+    width: 145px;
+    height: 145px;
+    left: 10%;
+  }
+}

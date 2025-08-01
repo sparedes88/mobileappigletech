@@ -1,0 +1,649 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons *ngIf="show_back" slot="start">
+      <ion-back-button [defaultHref]="show_back"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Summary</ion-title>
+    <ion-buttons class="ion-hide-md-up" slot="end">
+      <ion-button id="auto-trigger">
+        <ion-icon
+          color="dark"
+          slot="icon-only"
+          name="ellipsis-vertical-outline"
+        ></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Summary</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="page" *ngIf="init">
+    <div class="ion-padding">
+      <ion-row>
+        <ion-col size="12" sizeMd="8" sizeLg="9">
+          <ion-row>
+            <ion-col size="auto" class="ion-align-self-center">
+              <div class="logo-container">
+                <app-image-placeholder
+                  [src]="organization?.logo"
+                  [alt]="organization?.name"
+                ></app-image-placeholder>
+              </div>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text>
+                <h1 class="ion-no-margin">{{organization?.name}}</h1>
+                <ion-text color="medium">
+                  <h6
+                    style="height: 20px; margin-top: 4px"
+                    class="ion-no-margin"
+                  >
+                    Thank you so much for your purchase!
+                  </h6>
+                </ion-text>
+              </ion-text>
+            </ion-col>
+          </ion-row>
+        </ion-col>
+        <ion-col class="ion-hide-md-down" sizeMd="4" sizeLg="3">
+          <ion-row>
+            <ion-col size="6">
+              <ion-button
+                expand="block"
+                color="medium"
+                size="small"
+                [disabled]="processing"
+                (click)="resendEmail(invoice_ticket.email)"
+              >
+                <ion-text *ngIf="!spinners.email"> Email </ion-text>
+                <ion-text *ngIf="spinners.email">
+                  <ion-spinner
+                    style="height: 15px"
+                    color="light"
+                    name="lines-sharp-small"
+                  ></ion-spinner>
+                </ion-text>
+              </ion-button>
+            </ion-col>
+            <ion-col size="6">
+              <ion-button
+                expand="block"
+                color="medium"
+                size="small"
+                [disabled]="processing"
+                (click)="resendSMS()"
+              >
+                <ion-text *ngIf="!spinners.sms"> SMS </ion-text>
+                <ion-text *ngIf="spinners.sms">
+                  <ion-spinner
+                    style="height: 15px"
+                    color="light"
+                    name="lines-sharp-small"
+                  ></ion-spinner>
+                </ion-text>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-col>
+
+        <ion-col size="12">
+          <hr />
+        </ion-col>
+      </ion-row>
+
+      <ion-row class="ion-margin-top">
+        <ion-col size="12">
+          <h6 style="height: 20px" class="ion-no-margin">
+            <ion-text color="medium">
+              We're excited to have you with us!
+            </ion-text>
+          </h6>
+
+          <ion-row
+            class="row-border-bottom"
+            *ngFor="let ticket of invoice_ticket?.ticket_obj?.tickets"
+          >
+            <ion-col size="8">
+              <h4 class="ion-no-margin">
+                {{ticket.name}} <small> (x{{ticket.quantity}}) </small>
+              </h4>
+              <ion-text color="medium">
+                <p class="ion-no-margin" *ngIf="ticket.description">
+                  <span
+                    class="inner-p-no-padding"
+                    [innerHTML]="ticket.description | safe: 'html'"
+                  >
+                  </span>
+                </p>
+              </ion-text>
+            </ion-col>
+            <ion-col size="4" class="summary-col ion-text-right">
+              <div class="ion-padding-end ion-padding-top">
+                <span *ngIf="invoice_ticket?.ticket_obj?.total !== 0">
+                  <span style="display: block">
+                    <small *ngIf="ticket.quantity > 1">
+                      (x{{ticket.quantity }})</small
+                    >
+                    {{(ticket.cost) | currency}}
+                  </span>
+                  <span class="top-line" *ngIf="ticket.quantity > 1">
+                    {{(ticket.quantity * ticket.cost) | currency}}
+                  </span>
+                </span>
+                <span *ngIf="invoice_ticket?.ticket_obj?.total === 0">
+                  Free
+                </span>
+              </div>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="8">
+              <div
+                class="ion-text-right ion-hide-md-up total-summary-col"
+                *ngIf="invoice_ticket?.ticket_obj?.cover_fees && invoice_ticket?.ticket_obj?.total !== 0"
+              >
+                <b> SUBTOTAL </b> <br />
+                <b> FEES </b> <br />
+                <b> TOTAL </b> <br />
+              </div>
+            </ion-col>
+            <ion-col size="4" class="total-summary-col ion-text-right">
+              <div class="ion-padding-end">
+                <ion-row>
+                  <ion-col
+                    class="ion-text-right ion-hide-md-down"
+                    *ngIf="invoice_ticket?.ticket_obj?.cover_fees"
+                  >
+                    <b> SUBTOTAL </b> <br />
+                    <b> FEES </b> <br />
+                    <b> TOTAL </b> <br />
+                  </ion-col>
+                  <ion-col>
+                    <span *ngIf="invoice_ticket?.ticket_obj?.total !== 0">
+                      <span *ngIf="invoice_ticket?.ticket_obj?.cover_fees">
+                        {{(invoice_ticket?.ticket_obj?.sub_total) | currency}}
+                        <br />
+                        {{(invoice_ticket?.ticket_obj?.fees) | currency}} <br />
+                      </span>
+                      {{(invoice_ticket?.ticket_obj?.total) | currency}}
+                    </span>
+                    <span *ngIf="invoice_ticket?.ticket_obj?.total === 0">
+                      Free
+                    </span>
+                  </ion-col>
+                </ion-row>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-col>
+
+        <ion-col size="12">
+          <ion-card class="ion-no-margin ion-margin-vertical">
+            <ion-card-content class="ion-padding">
+              <ion-row>
+                <ion-col size="12" sizeMd="7" class="ion-align-self-center">
+                  <ion-row>
+                    <ion-col size="12" sizeMd="3" class="ion-text-center">
+                      <div *ngIf="invoice_ticket" class="qrcodeImage">
+                        <qrcode
+                          [qrdata]="invoice_ticket?.summary_url"
+                          [allowEmptyString]="true"
+                          [ariaLabel]="event.name"
+                          [cssClass]="'center'"
+                          [colorDark]="'#000000'"
+                          [colorLight]="'#FFFFFF'"
+                          [elementType]="'canvas'"
+                          [errorCorrectionLevel]="'M'"
+                          [margin]="4"
+                          [scale]="1"
+                          [title]="invoice_id"
+                          [width]="150"
+                        ></qrcode>
+                      </div>
+                    </ion-col>
+
+                    <ion-col size="12" sizeMd="9">
+                      <b>Here is more info about your invoice</b>
+                      <div>
+                        <b> <ion-text color="secondary"> Order # </ion-text></b>
+                        <br />
+                        <span>
+                          <ion-text color="medium"> {{ invoice_id }} </ion-text>
+                        </span>
+                        <br />
+                        <b>
+                          <ion-text color="secondary"> Date </ion-text>
+                        </b>
+                        <br />
+                        <span>
+                          <ion-text color="medium">
+                            {{ invoice_ticket.created_at | momentDate : "ddd, LL
+                            • LT" : invoice_ticket?.timezone }}
+                          </ion-text>
+                        </span>
+                      </div>
+                    </ion-col>
+                  </ion-row>
+                </ion-col>
+                <ion-col size="12" sizeMd="5">
+                  <div *ngIf="!show_another_mail">
+                    <b>
+                      {{invoice_ticket?.ticket_obj?.tickets_count}} tickets sent
+                      to:
+                    </b>
+                    <br />
+                    {{ invoice_ticket?.email }}
+                    <br />
+                    <b (click)="toggleEmailConfirm(true)">
+                      <ion-text color="primary">
+                        Send to another mail
+                      </ion-text>
+                    </b>
+                  </div>
+
+                  <div
+                    [formGroup]="resend_email_form"
+                    *ngIf="show_another_mail"
+                  >
+                    <ion-input
+                      mode="md"
+                      label="Email"
+                      label-placement="stacked"
+                      fill="outline"
+                      placeholder="Email"
+                      type="email"
+                      formControlName="email"
+                    ></ion-input>
+
+                    <ion-row class="ion-justify-content-end">
+                      <ion-col size="4" class="ion-text-right">
+                        <ion-button
+                          color="success"
+                          fill="outline"
+                          size="small"
+                          [disabled]="processing"
+                          (click)="resendEmail()"
+                        >
+                          <ion-text *ngIf="!spinners.email"> Send </ion-text>
+                          <ion-text *ngIf="spinners.email">
+                            <ion-spinner
+                              style="height: 15px"
+                              color="success"
+                              name="lines-sharp-small"
+                            ></ion-spinner>
+                          </ion-text>
+                        </ion-button>
+                      </ion-col>
+                      <ion-col size="4" class="ion-text-right">
+                        <ion-button
+                          color="danger"
+                          fill="outline"
+                          size="small"
+                          [disabled]="processing"
+                          (click)="toggleEmailConfirm(false)"
+                        >
+                          Cancel
+                        </ion-button>
+                      </ion-col>
+                    </ion-row>
+                  </div>
+                </ion-col>
+              </ion-row>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card class="ion-no-margin ion-margin-vertical">
+            <ion-card-content class="ion-padding">
+              <ion-row>
+                <ion-col size="12">
+                  <ion-text color="dark">
+                    <h1>About the event</h1>
+                  </ion-text>
+                </ion-col>
+                <ion-col size="12" sizeMd="7">
+                  <app-image-placeholder
+                    class="is-bordered ion-no-border"
+                    [src]="event?.file_info?.src_path"
+                    [alt]="event?.name"
+                    [aspect_ratio]="0.5626"
+                    [is_background]="true"
+                    [position]="event.file_info"
+                    [force_production]="false"
+                  ></app-image-placeholder>
+
+                  <ion-text color="medium">
+                    <h1>{{ event?.name }}</h1>
+                  </ion-text>
+                </ion-col>
+                <ion-col size="12" sizeMd="5">
+                  <ion-col
+                    size="12"
+                    class="ion-align-self-center ion-no-padding"
+                  >
+                    <b> <ion-text color="secondary"> When? </ion-text> </b>
+                    <br />
+                    {{ invoice_ticket?.start_date | momentDate: "ddd, LL • LT" :
+                    invoice_ticket?.timezone }}
+                    <br />
+                    {{ invoice_ticket?.end_date | momentDate: "ddd, LL • LT" :
+                    invoice_ticket?.timezone }}
+                  </ion-col>
+                  <br />
+                  <ion-col
+                    *ngIf="event?.location_info?.full_address || event?.full_address"
+                    size="12"
+                    class="ion-align-self-center ion-no-padding"
+                  >
+                    <b> <ion-text color="secondary"> Where? </ion-text> </b>
+                    <ion-col
+                      *ngIf="
+                      event.location_info.location_place === 'virtual' ||
+                      event.location_info.full_address ||  event?.full_address
+                    "
+                      class="ion-align-self-center"
+                    >
+                      <ion-text>
+                        <h6
+                          class="ion-no-margin"
+                          *ngIf="event.location_info.location_place !== 'virtual'"
+                        >
+                          {{ event.location_info.full_address ||
+                          event?.full_address }}
+                        </h6>
+                        <h6
+                          class="ion-no-margin"
+                          *ngIf="event.location_info.location_place === 'virtual'"
+                        >
+                          <a [href]="event.location_info.link_site">
+                            Event link
+                          </a>
+                        </h6>
+                        <span
+                          *ngIf="
+                          event.location_info.location_place === 'virtual' &&
+                          event.location_info.instructions
+                        "
+                        >
+                          Instructions <br />
+                          <ion-text color="medium">
+                            <small>
+                              {{ event.location_info.instructions }}
+                            </small>
+                          </ion-text>
+                        </span>
+                      </ion-text>
+                    </ion-col>
+                    <ion-col
+                      size="12"
+                      *ngIf="
+                 ( event.location_info.location_place !== 'virtual' &&
+                  event.location_info.lat &&
+                  event.location_info.lng) || (
+                    event?.full_address && 
+                    event?.lat &&
+                  event?.lng
+                  )
+                "
+                    >
+                      <app-map-view
+                        [locations]="[
+                    {
+                      lat: event.location_info.lat || event?.lat,
+                      lng: event.location_info.lng || event?.lng,
+                      title: event.location_info.full_address || event?.full_address
+                    }
+                  ]"
+                        [height]="250"
+                        [allow_street_view]="false"
+                        [disable_scroll]="true"
+                        [url]="event.location_info.url"
+                      ></app-map-view>
+                    </ion-col>
+                  </ion-col>
+                </ion-col>
+              </ion-row>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </div>
+  </div>
+
+  <div class="page" *ngIf="!init">
+    <div class="ion-padding">
+      <ion-row>
+        <ion-col size="auto" class="ion-align-self-center">
+          <div class="logo-container">
+            <app-image-placeholder
+              [src]="'non'"
+              [aspect_ratio]="1"
+              [local_path]="false"
+            ></app-image-placeholder>
+          </div>
+        </ion-col>
+        <ion-col class="ion-align-self-center">
+          <ion-text>
+            <h1 class="ion-no-margin" style="height: 26px">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </h1>
+            <h6 style="height: 20px" class="ion-no-margin">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </h6>
+          </ion-text>
+        </ion-col>
+        <ion-col size="12">
+          <hr />
+        </ion-col>
+      </ion-row>
+
+      <ion-row class="ion-margin-top">
+        <ion-col size="12">
+          <h6 style="height: 20px" class="ion-no-margin">
+            <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+          </h6>
+
+          <ion-row *ngFor="let t of array_size">
+            <ion-col size="8">
+              <h1 class="ion-no-margin" style="height: 26px">
+                <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+              </h1>
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </ion-col>
+            <ion-col size="4" class="summary-col">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="8"> </ion-col>
+            <ion-col size="4" class="total-summary-col">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </ion-col>
+          </ion-row>
+        </ion-col>
+
+        <ion-col size="12">
+          <ion-card class="ion-no-margin ion-margin-vertical">
+            <ion-card-content class="ion-padding">
+              <ion-row>
+                <ion-col size="6" class="ion-align-self-center">
+                  <ion-skeleton-text
+                    class="skeleton-header"
+                    [animated]="true"
+                  ></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                  <ion-skeleton-text
+                    class="skeleton-blue"
+                    [animated]="true"
+                  ></ion-skeleton-text>
+                </ion-col>
+                <ion-col class="ion-align-self-center">
+                  <ion-skeleton-text
+                    class="skeleton-header"
+                    [animated]="true"
+                  ></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                </ion-col>
+              </ion-row>
+            </ion-card-content>
+          </ion-card>
+          <ion-card class="ion-no-margin ion-margin-vertical">
+            <ion-card-content class="ion-padding">
+              <ion-row>
+                <ion-col size="6" class="ion-align-self-center">
+                  <ion-skeleton-text
+                    class="skeleton-header"
+                    [animated]="true"
+                  ></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                  <ion-skeleton-text
+                    class="skeleton-blue"
+                    [animated]="true"
+                  ></ion-skeleton-text>
+                </ion-col>
+                <ion-col class="ion-align-self-center">
+                  <ion-skeleton-text
+                    class="skeleton-header"
+                    [animated]="true"
+                  ></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                </ion-col>
+              </ion-row>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </div>
+  </div>
+</ion-content>
+
+<ion-popover trigger="auto-trigger" size="auto" [dismissOnSelect]="true">
+  <ng-template>
+    <ion-content>
+      <ion-list>
+        <ion-list-header>
+          <ion-label>
+            <ion-icon style="transform: rotate(-40deg)" name="send"></ion-icon>
+            Send to
+          </ion-label>
+        </ion-list-header>
+
+        <ion-item
+          [disabled]="processing"
+          [button]="true"
+          [detail]="false"
+          (click)="resendEmail(invoice_ticket.email)"
+          lines="none"
+          class="border-bottom"
+        >
+          <ion-icon slot="start" name="mail-outline"></ion-icon>
+          Email
+        </ion-item>
+        <ion-item
+          [disabled]="processing"
+          [button]="true"
+          [detail]="false"
+          (click)="resendSMS()"
+          lines="none"
+          class="border-bottom"
+        >
+          <ion-icon slot="start" name="chatbox-outline"></ion-icon>
+          SMS
+        </ion-item>
+      </ion-list>
+    </ion-content>
+  </ng-template>
+</ion-popover>
+
+<ion-modal #modal_phone [isOpen]="modal_phone_is_open">
+  <ng-template>
+    <form style="width: 100%" [formGroup]="phone_form">
+      <ion-row class="ion-justify-content-center ion-align-items-center">
+        <ion-col size="12" class="ion-text-right">
+          <ion-button
+            size="small"
+            fill="outline"
+            color="secondary"
+            class="ion-margin-horizontal"
+            (click)="closeModal()"
+          >
+            Close
+            <!-- {{ "General_Cerrar" | translate }} -->
+          </ion-button>
+        </ion-col>
+        <ion-col size="12" sizeMd="9">
+          <ion-row class="ion-justify-content-center">
+            <ion-col size="12" class="ion-align-self-center">
+              <h2 class="ion-text-center">
+                <ion-text color="secondary"> Add a phone </ion-text>
+              </h2>
+            </ion-col>
+
+            <ion-col size="12">
+              <app-custom-select-country
+                [return_value]="'callingCode'"
+                formControlName="country_code"
+                [idOrganization]="idOrganization"
+              >
+              </app-custom-select-country>
+            </ion-col>
+
+            <ion-col size="12" class="ion-align-items-center">
+              <ion-input
+                mode="md"
+                label="Phone"
+                label-placement="stacked"
+                fill="outline"
+                placeholder="(999) 999-9999."
+                formControlName="phone"
+                [maskito]="phoneMask"
+                [maskitoElement]="maskPredicate"
+                [class.ion-invalid]="
+                  phone_form.get('set_invalid')?.value
+                "
+                (ionFocus)="resetControl()"
+                (ionInput)="resetControl()"
+                (ionChange)="resetControl()"
+              >
+              </ion-input>
+              <small *ngIf="phone_form.get('set_invalid')?.value">
+                <ion-text color="danger">
+                  {{phone_form.get('phone')?.value}} is already in use.
+                </ion-text>
+              </small>
+            </ion-col>
+
+            <ion-col size="6" class="ion-text-center">
+              <ion-button
+                size="small"
+                color="secondary"
+                [disabled]="phone_form.invalid || processing"
+                (click)="addPhone()"
+                class="btn btn-sm btn-citric"
+              >
+                <ion-text *ngIf="!spinners.sms"> Add phone </ion-text>
+                <ion-text *ngIf="spinners.sms">
+                  <ion-spinner
+                    style="height: 15px"
+                    color="light"
+                    name="lines-sharp-small"
+                  ></ion-spinner>
+                </ion-text>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-col>
+      </ion-row>
+    </form>
+  </ng-template>
+</ion-modal>

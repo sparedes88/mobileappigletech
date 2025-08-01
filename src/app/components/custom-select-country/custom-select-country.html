@@ -1,0 +1,52 @@
+<!-- Generated template for the CustomSelectCountryComponent component -->
+<ion-label *ngIf="label" stacked color="gray"> {{label}} </ion-label>
+<ion-item
+  lines="none"
+  [attr.no-padding]="!padding ? true : null"
+  class="color-transparent"
+>
+  <ionic-selectable
+    [ngClass]="custom_class"
+    item-content
+    #select_country
+    [items]="countries"
+    [itemValueField]="return_value !== 'all' ? return_value || 'callingCode' : 'callingCode'"
+    itemTextField="name"
+    [canSearch]="true"
+    [shouldStoreItemValue]="false"
+    (onChange)="onCountrySelected($event.value)"
+  >
+    <ng-template ionicSelectableValueTemplate let-country="value">
+      <ion-row>
+        <ion-col size="10" class="overflow-text"> {{country.name}} </ion-col>
+        <ion-col size="2">
+          <img
+            style="height: 18px"
+            [src]="'/assets/svgs/svg-country-flags/' + (country.alpha2Code | lowercase) + '.svg'"
+            [alt]="country.name"
+          />
+        </ion-col>
+      </ion-row>
+    </ng-template>
+
+    <ng-template
+      ionicSelectableItemTemplate
+      let-country="item"
+      let-isPortSelected="isItemSelected"
+    >
+      <ion-row style="width: 100%">
+        <ion-col size="10" class="overflow-text">
+          {{country.name}}
+          <!-- <span *ngIf="show_country_code"> ({{country.callingCode}}) </span> -->
+        </ion-col>
+        <ion-col size="2">
+          <img
+            style="height: 18px"
+            [src]="'/assets/svgs/svg-country-flags/' + (country.alpha2Code | lowercase) + '.svg'"
+            [alt]="country.name"
+          />
+        </ion-col>
+      </ion-row>
+    </ng-template>
+  </ionic-selectable>
+</ion-item>

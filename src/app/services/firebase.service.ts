@@ -1,0 +1,387 @@
+import { Injectable } from '@angular/core';
+import { Firestore, collection, getDocs, query, where, orderBy, CollectionReference, DocumentData, doc, getDoc } from '@angular/fire/firestore';
+import { Observable, from } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+export interface Church {
+  id: string;
+  nombre: string;
+  idIglesia: string;
+  // Add other church properties as needed
+  address?: string;
+  city?: string;
+  state?: string;
+  denomination?: string;
+  category?: string;
+  logo?: string;
+  banner?: string;
+  description?: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FirebaseService {
+  private churchesCollection: CollectionReference<DocumentData>;
+  private readonly FIREBASE_STORAGE_BASE_URL = 'https://firebasestorage.googleapis.com/v0/b/igletechv1.firebasestorage.app/o';
+
+  constructor(private firestore: Firestore) {
+    this.churchesCollection = collection(this.firestore, 'churches');
+  }
+
+  /**
+   * Convert relative Firebase Storage path to full URL
+   * @param relativePath - Path like "/churches/church_123/logo.png"
+   * @returns Full Firebase Storage URL
+   */
+  getFullImageUrl(relativePath: string): string {
+    if (!relativePath) return '';
+    
+    // If it's already a full URL, return as is
+    if (relativePath.startsWith('http://') || relativePath.startsWith('https://')) {
+      return relativePath;
+    }
+    
+    // Check for malformed URLs that might start with domain name
+    if (relativePath.includes('iglesia-tech-api.e2api.com')) {
+      // Try to fix malformed URLs by extracting the proper part
+      const httpIndex = relativePath.indexOf('http');
+      if (httpIndex > 0) {
+        return relativePath.substring(httpIndex);
+      }
+      // If we can't fix it, return empty string to trigger fallback
+      console.warn('🚨 Malformed URL detected, using fallback:', relativePath);
+      return '';
+    }
+    
+    // Remove leading slash if present
+    const cleanPath = relativePath.startsWith('/') ? relativePath.substring(1) : relativePath;
+    
+    // Encode the path for Firebase Storage
+    const encodedPath = encodeURIComponent(cleanPath);
+    
+    // Return full Firebase Storage URL with download token
+    const fullUrl = `${this.FIREBASE_STORAGE_BASE_URL}/${encodedPath}?alt=media`;
+    
+    console.log(`🖼️ Converting image path: "${relativePath}" → "${fullUrl}"`);
+    return fullUrl;
+  }
+
+  /**
+   * Fetch all churches from Firebase
+   */
+  async getAllChurches(): Promise<Church[]> {
+    try {
+      console.log('🔥 Fetching churches from Firebase...');
+      const querySnapshot = await getDocs(this.churchesCollection);
+      const churches: Church[] = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          // Convert logo path to full Firebase Storage URL
+          logo: data['logo'] ? this.getFullImageUrl(data['logo']) : undefined
+        } as Church;
+      });
+      
+      console.log(`✅ Fetched ${churches.length} churches from Firebase`);
+      return churches;
+    } catch (error) {
+      console.error('❌ Error fetching churches from Firebase:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Search churches by name (real-time filtering)
+   */
+  searchChurches(searchQuery: string): Observable<Church[]> {
+    return from(this.getAllChurches()).pipe(
+      map(churches => 
+        churches.filter(church => 
+          church.nombre.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      )
+    );
+  }
+
+  /**
+   * Find a specific church by name
+   */
+  async findChurchByName(churchName: string): Promise<Church | null> {
+    try {
+      const churches = await this.getAllChurches();
+      const church = churches.find(church => 
+        church.nombre.toLowerCase() === churchName.toLowerCase()
+      );
+      return church || null;
+    } catch (error) {
+      console.error('❌ Error finding church by name:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Advanced search with multiple filters
+   */
+  async searchChurchesAdvanced(filters: {
+    name?: string;
+    city?: string;
+    state?: string;
+    denomination?: string;
+    category?: string;
+  }): Promise<Church[]> {
+    try {
+      const churches = await this.getAllChurches();
+      
+      return churches.filter(church => {
+        let matches = true;
+        
+        if (filters.name) {
+          matches = matches && church.nombre.toLowerCase().includes(filters.name.toLowerCase());
+        }
+        
+        if (filters.city) {
+          matches = matches && (church.city?.toLowerCase().includes(filters.city.toLowerCase()) ?? false);
+        }
+        
+        if (filters.state) {
+          matches = matches && (church.state?.toLowerCase().includes(filters.state.toLowerCase()) ?? false);
+        }
+        
+        if (filters.denomination) {
+          matches = matches && (church.denomination?.toLowerCase().includes(filters.denomination.toLowerCase()) ?? false);
+        }
+        
+        if (filters.category) {
+          matches = matches && (church.category?.toLowerCase().includes(filters.category.toLowerCase()) ?? false);
+        }
+        
+        return matches;
+      });
+    } catch (error) {
+      console.error('❌ Error in advanced church search:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get a specific church by ID
+   */
+  async getChurchById(churchId: string): Promise<Church | null> {
+    try {
+      console.log(`🔍 Fetching church by ID: ${churchId}`);
+      const churchDoc = await getDoc(doc(this.firestore, 'churches', churchId));
+      
+      if (churchDoc.exists()) {
+        const data = churchDoc.data();
+        const church: Church = {
+          id: churchDoc.id,
+          ...data,
+          // Convert logo and banner paths to full Firebase Storage URLs
+          logo: data['logo'] ? this.getFullImageUrl(data['logo']) : undefined,
+          banner: data['banner'] ? this.getFullImageUrl(data['banner']) : undefined
+        } as Church;
+        
+        console.log(`✅ Found church: ${church.nombre}`);
+        return church;
+      } else {
+        console.warn(`⚠️ Church not found: ${churchId}`);
+        return null;
+      }
+    } catch (error) {
+      console.error('❌ Error fetching church by ID:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Get quick cards for a specific church with proper ordering
+   */
+  async getChurchQuickCards(churchId: string): Promise<any[]> {
+    try {
+      console.log(`🎯 Fetching quick cards for church: ${churchId}`);
+      const churchDoc = doc(this.firestore, 'churches', churchId);
+      const quickCardsCollection = collection(churchDoc, 'quickCards');
+      
+      // Order by order field descending (higher numbers first), then by createdAt descending
+      const quickCardsQuery = query(
+        quickCardsCollection, 
+        orderBy('order', 'desc'),
+        orderBy('createdAt', 'desc')
+      );
+      
+      const querySnapshot = await getDocs(quickCardsQuery);
+      const cards = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          // Convert background image path to full Firebase Storage URL
+          background: data['background'] ? this.getFullImageUrl(data['background']) : undefined
+        } as any; // Use 'any' type to handle dynamic Firebase data
+      });
+      
+      console.log(`✅ Fetched ${cards.length} quick cards`);
+      
+      // Log card types found for debugging
+      if (cards.length > 0) {
+        console.log('📋 Card types found:', cards.map(card => `${card.label} (${card.path})`));
+        
+        // Log cards with category/subcategory references
+        const categoryCards = cards.filter(card => card.categoryId || card.categorySelections);
+        if (categoryCards.length > 0) {
+          console.log('🔗 Cards with category references:', categoryCards.length);
+          categoryCards.forEach(card => {
+            if (card.categoryId) {
+              console.log(`  - ${card.label}: categoryId=${card.categoryId}${card.subcategoryId ? `, subcategoryId=${card.subcategoryId}` : ''}`);
+            }
+            if (card.categorySelections) {
+              console.log(`  - ${card.label}: ${card.categorySelections.length} category selections`);
+            }
+          });
+        }
+      }
+      
+      return cards;
+    } catch (error) {
+      console.error('❌ Error fetching quick cards:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Get course categories for a specific church
+   */
+  async getCourseCategories(churchId: string): Promise<any[]> {
+    try {
+      console.log(`📚 Fetching course categories for church: ${churchId}`);
+      const categoriesQuery = query(
+        collection(this.firestore, 'coursecategories'), 
+        where('churchId', '==', churchId)
+      );
+      
+      const querySnapshot = await getDocs(categoriesQuery);
+      const categories = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          // Ensure subcategories array exists and has proper structure
+          subcategories: data['subcategories'] || []
+        } as any; // Use 'any' type to handle dynamic Firebase data
+      });
+      
+      console.log(`✅ Found ${categories.length} course categories for church ${churchId}`);
+      
+      // Log category structure for debugging
+      if (categories.length > 0) {
+        categories.forEach(category => {
+          console.log(`📖 Category: ${category.name || 'Unnamed'} (${category.id}) - ${category.subcategories?.length || 0} subcategories`);
+          if (category.subcategories?.length > 0) {
+            category.subcategories.forEach((sub: any) => {
+              console.log(`  ↳ Subcategory: ${sub.name || 'Unnamed'} (${sub.id})`);
+            });
+          }
+        });
+      }
+      
+      return categories;
+    } catch (error) {
+      console.error(`❌ Error fetching course categories for church ${churchId}:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Get a specific course category by ID
+   */
+  async getCategoryById(categoryId: string): Promise<any | null> {
+    try {
+      console.log(`🎯 Fetching category: ${categoryId}`);
+      const categoryDoc = await getDoc(doc(this.firestore, 'coursecategories', categoryId));
+      
+      if (categoryDoc.exists()) {
+        const data = categoryDoc.data();
+        const category = {
+          id: categoryDoc.id,
+          ...data,
+          subcategories: data['subcategories'] || []
+        } as any; // Use 'any' type to handle dynamic Firebase data
+        
+        console.log(`✅ Found category: ${category.name || 'Unnamed'} (${category.id})`);
+        return category;
+      } else {
+        console.warn(`⚠️ Category not found: ${categoryId}`);
+        return null;
+      }
+    } catch (error) {
+      console.error(`❌ Error fetching category ${categoryId}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Find subcategory within a category by subcategory ID
+   */
+  findSubcategoryInCategory(category: any, subcategoryId: string): any | null {
+    if (!category?.subcategories || !Array.isArray(category.subcategories)) {
+      return null;
+    }
+    
+    return category.subcategories.find((sub: any) => sub.id === subcategoryId) || null;
+  }
+
+  /**
+   * Get detailed card information including resolved category/subcategory data
+   */
+  async getCardWithDetails(card: any, churchId: string): Promise<any> {
+    try {
+      const cardWithDetails = { ...card };
+      
+      // For cards with category references, fetch the full category data
+      if (card.categoryId) {
+        const category = await this.getCategoryById(card.categoryId);
+        if (category) {
+          cardWithDetails.categoryDetails = category;
+          
+          // If there's also a subcategory ID, find the subcategory details
+          if (card.subcategoryId) {
+            const subcategory = this.findSubcategoryInCategory(category, card.subcategoryId);
+            if (subcategory) {
+              cardWithDetails.subcategoryDetails = subcategory;
+              console.log(`🔗 Card "${card.label}" links to: ${category.name} > ${subcategory.name}`);
+            }
+          } else {
+            console.log(`🔗 Card "${card.label}" links to category: ${category.name}`);
+          }
+        }
+      }
+      
+      // For cards with multiple category selections, fetch all category details
+      if (card.categorySelections && Array.isArray(card.categorySelections)) {
+        const categoryDetails = [];
+        for (const selection of card.categorySelections) {
+          const category = await this.getCategoryById(selection.categoryId);
+          if (category) {
+            const subcategoryDetails = selection.subcategoryIds?.map((subId: string) => 
+              this.findSubcategoryInCategory(category, subId)
+            ).filter(Boolean) || [];
+            
+            categoryDetails.push({
+              category,
+              subcategories: subcategoryDetails
+            });
+          }
+        }
+        cardWithDetails.categorySelectionDetails = categoryDetails;
+        console.log(`🔗 Card "${card.label}" has ${categoryDetails.length} category selections`);
+      }
+      
+      return cardWithDetails;
+    } catch (error) {
+      console.error(`❌ Error getting card details for card ${card.id}:`, error);
+      return card; // Return original card if there's an error
+    }
+  }
+}

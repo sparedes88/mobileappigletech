@@ -1,0 +1,13 @@
+vars:
+  CI_BUILD_NUMBER:
+    default: 1
+  CI_VERSION_NAME:
+   default: 1.0.2
+
+platforms:
+  ios:
+    version: $CI_VERSION_NAME
+    buildNumber: $CI_BUILD_NUMBER
+  android:
+    versionName: $CI_VERSION_NAME
+    versionCode: $CI_BUILD_NUMBER

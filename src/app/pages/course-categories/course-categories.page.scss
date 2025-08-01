@@ -1,0 +1,108 @@
+.categories-container {
+  padding: 16px;
+}
+
+.category-card {
+  margin-bottom: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.clickable-header {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  
+  &:hover {
+    background-color: var(--ion-color-light);
+  }
+}
+
+.category-icon {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.subcategories-section {
+  margin-top: 16px;
+  
+  h4 {
+    margin: 0 0 12px 0;
+    font-size: 1.1em;
+    font-weight: 600;
+    color: var(--ion-color-primary);
+  }
+}
+
+.subcategories-list {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.subcategory-item {
+  --background: var(--ion-color-light);
+  --border-color: var(--ion-color-medium-tint);
+  border-bottom: 1px solid var(--border-color);
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &:hover {
+    --background: var(--ion-color-primary-tint);
+  }
+}
+
+.no-subcategories {
+  color: var(--ion-color-medium);
+  font-style: italic;
+  text-align: center;
+  margin: 0;
+}
+
+/* Loading and Error States */
+ion-spinner {
+  margin-bottom: 16px;
+}
+
+/* Responsive Design */
+@media (min-width: 768px) {
+  .categories-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  
+  .category-card {
+    margin-bottom: 20px;
+  }
+}
+
+/* Badge Styling */
+ion-badge {
+  margin-top: 8px;
+}
+
+/* Icon Colors */
+ion-icon[name="library-outline"] {
+  color: var(--ion-color-primary);
+}
+
+ion-icon[name="bookmark-outline"] {
+  color: var(--ion-color-secondary);
+}
+
+/* Card Title Spacing */
+ion-card-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+/* Card Subtitle */
+ion-card-subtitle {
+  margin-bottom: 8px;
+}

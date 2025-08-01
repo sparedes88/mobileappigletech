@@ -1,0 +1,43 @@
+<ion-content>
+  <ion-card>
+    <ion-row class="ion-justify-content-center">
+      <ion-col size="12" class="ion-text-center">
+        <ion-text color="darker-blue" *ngIf="header">
+          <h3>
+            {{ header }}
+          </h3>
+        </ion-text>
+      </ion-col>
+      <ion-col size="12" class="ion-no-padding">
+        <ion-item
+          *ngFor="let button of buttons"
+          lines="none"
+          [ngClass]="button.class"
+          (click)="button.handler()"
+        >
+          <ion-icon
+            *ngIf="button.icon_name"
+            [color]="button.color"
+            [name]="button.icon_name"
+            slot="start"
+          ></ion-icon>
+          <ion-icon
+            *ngIf="!button.icon_name"
+            [color]="button.color"
+            [src]="'assets/icon/svgs/' + button.icon_src + '.svg'"
+            slot="start"
+            [ngClass]="button.icon_class"
+          ></ion-icon>
+          <ion-label
+            [ngClass]="button.label_class"
+            [color]="button.color"
+            Shade
+          >
+            {{ button.text }}
+          </ion-label>
+          <!-- <ion-icon name="chevron-forward-outline" slot="end"></ion-icon> -->
+        </ion-item>
+      </ion-col>
+    </ion-row>
+  </ion-card>
+</ion-content>

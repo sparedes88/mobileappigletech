@@ -1,0 +1,32 @@
+<ion-card
+  [routerLink]="'/' + item.idIglesia + '/events'"
+  [ngClass]="{ 'card-v2': display_v2 }"
+>
+  <!-- <app-custom-image [src]="item.logo" [alt]="item.name"></app-custom-image> -->
+  <app-image-placeholder
+    style="display: block; max-width: 300px"
+    [src]="item.logo"
+    [alt]="item.name"
+    [force_ratio]="true"
+    [force_production]="true"
+  ></app-image-placeholder>
+
+  <div
+    [ngClass]="{
+      'custom-card-body': !display_v2
+    }"
+  >
+    <ion-card-header
+      class="ion-no-padding ion-padding-horizontal ion-padding-top"
+    >
+      <ion-card-title [ngClass]="{ 'card-title-fixed': display_v2 }">
+        {{ item.name }}
+      </ion-card-title>
+      <ion-card-subtitle>
+        <ion-badge color="medium"> {{ item.city }}</ion-badge>
+      </ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content> {{ item.full_address }} </ion-card-content>
+  </div>
+</ion-card>

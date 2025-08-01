@@ -1,0 +1,345 @@
+<ion-header [translucent]="true">
+  <ion-toolbar class="bg-white">
+    <ion-title>
+      <div (click)="findSecretOrganization()">
+        Find your
+        <b> <ion-text color="secondary">{{organization_type}}</ion-text> </b>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" [routerLink]="link_to" [queryParams]="params">
+        <ion-icon [src]="'assets/svgs/user-circle-o.svg'"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bg-landing" [fullscreen]="true">
+  <ion-header class="no-header" collapse="condense">
+    <ion-toolbar>
+      <!-- <ion-title size="large">Find</ion-title> -->
+    </ion-toolbar>
+  </ion-header>
+
+  <!-- <app-cropper-image [src]="test_src"></app-cropper-image> -->
+  <div class="page">
+    <app-image-placeholder
+      class="responsive-item"
+      *ngIf="banner"
+      [src]="banner?.file_info.src_path"
+      [alt]="'Find your organization...'"
+      [aspect_ratio]="0.5626"
+    ></app-image-placeholder>
+
+    <ion-card class="responsive-item" *ngIf="useFirebaseSearch">
+      <ion-card-header>
+        <ion-card-title>
+          <div (click)="findSecretOrganization()">
+            Find your
+            <b>
+              <ion-text color="secondary">Church</ion-text>
+            </b>
+            <ion-badge color="success" class="ion-margin-start">Firebase</ion-badge>
+          </div>
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-row class="ion-justify-content-center">
+          <ion-col class="ion-no-padding ion-align-self-center" size="auto">
+            <ion-icon name="search-outline"></ion-icon>
+          </ion-col>
+          <ion-col
+            [formGroup]="search_form"
+            class="ion-no-padding ion-align-self-center"
+            size="11"
+          >
+            <ion-searchbar
+              [debounce]="300"
+              (ionInput)="search()"
+              formControlName="name"
+              class="ion-no-padding ion-padding-horizontal"
+              placeholder="Search for your church..."
+              (keyup.enter)="handleChurchSearch(search_form.get('name')?.value)"
+            ></ion-searchbar>
+          </ion-col>
+        </ion-row>
+        
+        <!-- Firebase Search Results -->
+        <div *ngIf="search_form.get('name')?.value && filteredChurches.length > 0" class="search-results">
+          <ion-list>
+            <ion-item 
+              *ngFor="let church of filteredChurches.slice(0, 5); let i = index" 
+              button 
+              (click)="onChurchSelected(church)"
+              [detail]="true"
+            >
+              <ion-avatar slot="start" *ngIf="church.logo">
+                <img 
+                  [src]="church.logo" 
+                  [alt]="church.nombre"
+                  (error)="onImageError($event, church)"
+                />
+              </ion-avatar>
+              <ion-icon slot="start" name="business-outline" *ngIf="!church.logo"></ion-icon>
+              
+              <ion-label>
+                <h3>{{ church.nombre }}</h3>
+                <p *ngIf="church.city || church.state">
+                  <span *ngIf="church.city">{{ church.city }}</span>
+                  <span *ngIf="church.city && church.state">, </span>
+                  <span *ngIf="church.state">{{ church.state }}</span>
+                </p>
+              </ion-label>
+              
+              <ion-button 
+                slot="end" 
+                fill="clear" 
+                size="small"
+                (click)="onChurchSelected(church); $event.stopPropagation()"
+              >
+                <ion-icon name="log-in-outline"></ion-icon>
+              </ion-button>
+            </ion-item>
+          </ion-list>
+          
+          <div *ngIf="filteredChurches.length > 5" class="ion-text-center ion-padding">
+            <p>Showing 5 of {{ filteredChurches.length }} results</p>
+          </div>
+        </div>
+        
+        <!-- No Results Message -->
+        <div *ngIf="search_form.get('name')?.value && filteredChurches.length === 0" class="ion-text-center ion-padding">
+          <ion-icon name="search-outline" size="large" color="medium"></ion-icon>
+          <p>No churches found for "{{ search_form.get('name')?.value }}"</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Original Search Card (fallback) -->
+    <ion-card class="responsive-item" *ngIf="!useFirebaseSearch">
+      <ion-card-header>
+        <ion-card-title>
+          <div (click)="findSecretOrganization()">
+            Find your
+            <b>
+              <ion-text color="secondary">{{organization_type}}</ion-text>
+            </b>
+            <ion-badge color="warning" class="ion-margin-start">API</ion-badge>
+          </div>
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-row class="ion-justify-content-center">
+          <ion-col class="ion-no-padding ion-align-self-center" size="auto">
+            <i id="open-modal" expand="block" class="fas fa-sliders-h"></i>
+          </ion-col>
+          <ion-col
+            [formGroup]="search_form"
+            class="ion-no-padding ion-align-self-center"
+            size="11"
+          >
+            <ion-searchbar
+              [debounce]="500"
+              (ionInput)="search()"
+              formControlName="name"
+              class="ion-no-padding ion-padding-horizontal"
+              placeholder="Search"
+            ></ion-searchbar>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+
+    <div
+      id="main-content"
+      #container_flex
+      class="masonry-with-flex masonry-with-columns ion-hide-md-down responsive-item"
+      style="overflow-y: hidden; overflow-x: scroll; max-height: 720px"
+      [ngStyle]="{
+        'max-height': display_v2 ? '720px' : '700px'
+      }"
+    >
+      <app-masonry-item
+        style="min-width: 300px; max-width: 300px"
+        [ngStyle]="{
+          'min-width': display_v2 ? '200px' : '300px',
+          'max-width': display_v2 ? '200px' : '300px',
+          
+        }"
+        [display_v2]="display_v2"
+        *ngFor="let item of organizations; let i = index"
+        [item]="item"
+        [index]="i"
+      ></app-masonry-item>
+    </div>
+
+    <ion-card
+      class="ion-hide-md-up"
+      *ngFor="let item of organizations"
+      [routerLink]="'/' + item.idIglesia + '/events'"
+    >
+      <app-image-placeholder
+        [src]="item.logo"
+        [alt]="item.name"
+        [force_ratio]="true"
+        [force_production]="true"
+      ></app-image-placeholder>
+
+      <div class="custom-card-body">
+        <ion-card-header
+          class="ion-no-padding ion-padding-horizontal ion-padding-top"
+        >
+          <ion-card-title> {{item.name}} </ion-card-title>
+          <ion-card-subtitle>
+            <ion-badge color="medium"> {{item.city}}</ion-badge>
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content> {{item.full_address}} </ion-card-content>
+      </div>
+    </ion-card>
+  </div>
+
+  <ion-modal
+    id="search_modal"
+    #modal
+    trigger="open-modal"
+    [initialBreakpoint]="0.25"
+  >
+    <ng-template>
+      <div class="block">
+        <ion-content [formGroup]="search_form">
+          <ion-row class="ion-justify-content-center">
+            <ion-col
+              [formGroup]="search_form"
+              class="ion-no-padding ion-align-self-center"
+              size="11"
+            >
+              <ion-searchbar
+                (ionInput)="updateInitForm($event)"
+                formControlName="name"
+                class="ion-no-padding ion-padding-horizontal"
+                placeholder="Search"
+              ></ion-searchbar>
+            </ion-col>
+            <ion-col class="ion-no-padding ion-align-self-center" size="auto">
+              <i
+                id="open-modal"
+                (click)="modal.dismiss()"
+                expand="block"
+                class="fas fa-times-circle"
+              ></i>
+            </ion-col>
+          </ion-row>
+
+          <ion-list>
+            <ion-item [button]="true" [detail]="false" id="select-states">
+              <ion-label>State</ion-label>
+              <div slot="end" class="selected-items ion-text-right">
+                {{ search_form.get('state_text')?.value }}
+              </div>
+            </ion-item>
+
+            <ion-item
+              [disabled]="!search_form.get('state')?.value || dropdowns.cities.length === 0"
+              [button]="true"
+              [detail]="false"
+              id="select-cities"
+            >
+              <ion-label>City</ion-label>
+              <div slot="end" class="selected-items ion-text-right">
+                {{ search_form.get('city_text')?.value }}
+              </div>
+            </ion-item>
+
+            <ion-item [button]="true" [detail]="false" id="select-categories">
+              <ion-label>Category</ion-label>
+              <div slot="end" class="selected-items ion-text-right">
+                {{ search_form.get('category_text')?.value }}
+              </div>
+            </ion-item>
+            <ion-item
+              [button]="true"
+              [detail]="false"
+              id="select-denominations"
+            >
+              <ion-label>Denomination</ion-label>
+              <div slot="end" class="selected-items ion-text-right">
+                {{ search_form.get('denomination_text')?.value }}
+              </div>
+            </ion-item>
+          </ion-list>
+          <div class="ion-text-center">
+            <ion-button color="light" shape="round" (click)="search(modal)">
+              Search
+            </ion-button>
+          </div>
+        </ion-content>
+        <ion-modal class="modal-select" trigger="select-states" #modal_select>
+          <ng-template>
+            <app-filter
+              class="ion-page"
+              title="Filter by State"
+              [items]="dropdowns.states"
+              [selectedItems]="search_form.get('state')?.value"
+              (selectionChange)="itemSelectionChanged(modal_select, $event, 'state')"
+              (selectionCancel)="modal_select.dismiss()"
+              [name_key]="'state'"
+              [value_key]="'abbreviation'"
+            ></app-filter>
+          </ng-template>
+        </ion-modal>
+        <ion-modal
+          class="modal-select"
+          trigger="select-cities"
+          #modal_select_cities
+        >
+          <ng-template>
+            <app-filter
+              class="ion-page"
+              title="Filter by City"
+              [items]="dropdowns.cities"
+              [selectedItems]="search_form.get('city')?.value"
+              (selectionChange)="itemSelectionChanged(modal_select_cities, $event, 'city')"
+              (selectionCancel)="modal_select_cities.dismiss()"
+              [name_key]="'name'"
+              [value_key]="'name'"
+            ></app-filter>
+          </ng-template>
+        </ion-modal>
+        <ion-modal
+          class="modal-select"
+          trigger="select-categories"
+          #modal_select_categories
+        >
+          <ng-template>
+            <app-filter
+              class="ion-page"
+              title="Filter by Category"
+              [items]="dropdowns.categories"
+              [selectedItems]="search_form.get('category')?.value"
+              (selectionChange)="itemSelectionChanged(modal_select_categories, $event, 'category')"
+              (selectionCancel)="modal_select_categories.dismiss()"
+            ></app-filter>
+          </ng-template>
+        </ion-modal>
+        <ion-modal
+          class="modal-select"
+          trigger="select-denominations"
+          #modal_select_denominations
+        >
+          <ng-template>
+            <app-filter
+              class="ion-page"
+              title="Filter by Denomination"
+              [items]="dropdowns.denominations"
+              [selectedItems]="search_form.get('denomination')?.value"
+              (selectionChange)="itemSelectionChanged(modal_select_denominations, $event, 'denomination')"
+              (selectionCancel)="modal_select_denominations.dismiss()"
+            ></app-filter>
+          </ng-template>
+        </ion-modal>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

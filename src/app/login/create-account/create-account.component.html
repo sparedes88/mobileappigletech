@@ -1,0 +1,377 @@
+<form style="width: 100%" [formGroup]="form">
+  <ion-row
+    class="ion-justify-content-center ion-align-items-center"
+    style="min-height: 350px"
+  >
+    <ion-col size="12" sizeMd="9">
+      <ion-row class="ion-justify-content-center">
+        <ion-col size="12" class="ion-text-right">
+          <ion-button
+            size="small"
+            fill="outline"
+            color="secondary"
+            class="ion-margin-horizontal"
+            (click)="cancel_login.emit()"
+          >
+            Close
+            <!-- {{ "General_Cerrar" | translate }} -->
+          </ion-button>
+        </ion-col>
+        <ion-col size="12" class="ion-align-self-center">
+          <h2 class="ion-text-center">
+            <ion-text color="secondary">
+              {{ "Create an account" | uppercase }}
+              <!-- {{ "users.create_an_account" | translate | uppercase }} -->
+            </ion-text>
+          </h2>
+        </ion-col>
+        <ion-col size="12" sizeMd="6">
+          <ion-input
+            mode="md"
+            label="First name"
+            label-placement="stacked"
+            fill="outline"
+            [placeholder]="'Type your ${name}' | replace: 'name' : 'name'"
+            formControlName="nombre"
+            required
+          ></ion-input>
+
+          <!-- <div class="form-group">
+            <label for="estimated">
+              {{ "users.first_name" | translate }}
+              <span class="text-danger">*</span>
+            </label>
+            <div class="input-group mb-2">
+              <div class="input-group-prepend">
+                <div class="input-group-text">
+                  <i class="fa fa-align-left"></i>
+                </div>
+              </div>
+              <input
+                class="form-control"
+                [placeholder]="
+                  'Type your ${name}' | replace: 'name' : 'users.first_name'
+                "
+                type="text"
+                formControlName="nombre"
+                required
+              />
+            </div>
+          </div> -->
+        </ion-col>
+        <ion-col size="12" sizeMd="6">
+          <ion-input
+            mode="md"
+            label="Last name"
+            label-placement="stacked"
+            fill="outline"
+            [placeholder]="'Type your ${name}' | replace: 'name' : 'last name'"
+            formControlName="apellido"
+            required
+          ></ion-input>
+        </ion-col>
+
+        <ion-col size="12" sizeMd="6">
+          <!-- <div class="form-group">
+            <label for="estimated">
+              {{ "users.country_code" | translate }}
+              <span class="text-danger">*</span>
+            </label>
+          </div> -->
+          <app-custom-select-country
+            [return_value]="'callingCode'"
+            formControlName="country_code"
+            [idOrganization]="idOrganization"
+          >
+          </app-custom-select-country>
+        </ion-col>
+
+        <ion-col size="12" sizeMd="6" class="ion-align-items-center">
+          <ion-input
+            mode="md"
+            label="Phone"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="(999) 999-9999."
+            formControlName="telefono"
+            [maskito]="phoneMask"
+            [maskitoElement]="maskPredicate"
+            [readonly]="
+              full_form.get('get_started_form')?.get('login_type')?.value ===
+              'phone'
+            "
+          >
+          </ion-input>
+        </ion-col>
+
+        <ion-col
+          size="12"
+          [hidden]="form.get('login_type')?.value === 'email'"
+          class="col-12 align-items-center"
+        >
+          <ion-input
+            mode="md"
+            label="Email"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="Email"
+            type="email"
+            formControlName="email"
+            required
+            [readonly]="
+              full_form.get('get_started_form')?.get('login_type')?.value ===
+              'email'
+            "
+          ></ion-input>
+        </ion-col>
+
+        <ion-col size="12" sizeMd="6">
+          <ion-input
+            mode="md"
+            label="Password"
+            label-placement="stacked"
+            fill="outline"
+            [placeholder]="'Type your ${name}' | replace: 'name' : 'password'"
+            [type]="toggle_pass.password ? 'password' : 'text'"
+            [class.is-invalid]="
+              form.get('password')?.dirty && form.get('password')?.invalid
+            "
+            formControlName="password"
+            required
+          >
+            <ion-button
+              (click)="toggle_pass.password = !toggle_pass.password"
+              fill="clear"
+              slot="end"
+              aria-label="Show/hide"
+            >
+              <ion-icon
+                slot="icon-only"
+                name="eye"
+                aria-hidden="true"
+              ></ion-icon>
+            </ion-button>
+          </ion-input>
+          <div>
+            <ion-text color="danger" *ngIf="form.get('password')?.invalid">
+              <small> * Please fill this info (Min 6 characters) </small>
+              <!-- {{ "users.min_char_password" | translate }} -->
+            </ion-text>
+          </div>
+          <br />
+        </ion-col>
+        <ion-col size="12" sizeMd="6">
+          <ion-input
+            mode="md"
+            label="Repeat password"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="Repeat password"
+            [type]="toggle_pass.confirm_password ? 'password' : 'text'"
+            [class.is-invalid]="
+              form.get('confirm_password')?.dirty &&
+              form.get('confirm_password')?.invalid
+            "
+            formControlName="confirm_password"
+            required
+          >
+            <ion-button
+              (click)="
+                toggle_pass.confirm_password = !toggle_pass.confirm_password
+              "
+              fill="clear"
+              slot="end"
+              aria-label="Show/hide"
+            >
+              <ion-icon
+                slot="icon-only"
+                name="eye"
+                aria-hidden="true"
+              ></ion-icon>
+            </ion-button>
+          </ion-input>
+
+          <!-- <div class="form-group">
+            <label for="estimated">
+              {{ "Miembro_RepetirPassword" | translate }}
+              <span class="text-danger">*</span>
+            </label>
+            <div class="input-group mb-2">
+              <div class="input-group-prepend">
+                <div class="input-group-text">
+                  <i class="fa fa-lock"></i>
+                </div>
+              </div>
+              <input
+                class="form-control"
+                [placeholder]="'Miembro_RepetirPassword' | translate"
+                [type]="toggle_pass.confirm_password ? 'password' : 'text'"
+                formControlName="confirm_password"
+                required
+              />
+              <div
+                class="input-group-append"
+                (click)="
+                  toggle_pass.confirm_password = !toggle_pass.confirm_password
+                "
+              >
+                <span class="input-group-text">
+                  <i
+                    [ngClass]="
+                      toggle_pass.confirm_password ? 'fa-eye' : 'fa-eye-slash'
+                    "
+                    class="fa"
+                  ></i>
+                </span>
+              </div>
+            </div>
+          </div> -->
+          <div>
+            <ion-text
+              color="danger"
+              *ngIf="
+                form.get('password')?.value !==
+                form.get('confirm_password')?.value
+              "
+            >
+              <small> * Your passwords didn't match. </small>
+              <!-- * {{ "users.password_did_not_match" | translate }} -->
+            </ion-text>
+          </div>
+          <br />
+        </ion-col>
+
+        <ion-col
+          size="12"
+          [hidden]="is_not_event"
+          class="ion-align-self-center ion-text-left ion-margin-bottom"
+        >
+          <ion-checkbox labelPlacement="end" formControlName="is_available">
+            <span
+              *ngIf="!is_not_event"
+              [innerHTML]="
+                custom_message | replace: 'name' : organization?.name
+              "
+            ></span>
+          </ion-checkbox>
+          <!-- <input
+            type="checkbox"
+            id="acceptance"
+            name="customRadio"
+            class="custom-control-input"
+            formControlName="is_available"
+            [checked]="form.get('is_available')?.value"
+            (click)="toggleAcceptace(register_form, 'is_available')"
+          />
+          <span
+            class="checkmark"
+            (click)="toggleAcceptace(register_form, 'is_available')"
+          ></span>
+          <label
+            style="cursor: pointer"
+            class="custom-control-label"
+            for="acceptance"
+          >
+            <span
+              *ngIf="!is_not_event"
+              [innerHTML]="
+                custom_message
+                  | translate
+                  | replace: 'name' : group_event?.organization_name
+              "
+            ></span>
+          </label> -->
+        </ion-col>
+
+        <ion-col size="6" class="ion-text-center">
+          <ion-button
+            size="small"
+            color="secondary"
+            [disabled]="form.invalid || serverBusy"
+            (click)="onRegister()"
+            class="btn btn-sm btn-citric"
+          >
+            Register Now!
+            <!-- {{ "login.register_now" | translate }} -->
+          </ion-button>
+        </ion-col>
+
+        <!-- <div
+    [formGroup]="additional_form"
+    class="row col-10 align-items-center justify-content-center center-fix mb-2"
+  >
+    <div class="col-2 col-md-2 text-center">
+      <button
+        [disabled]="additional_form.get('guests').value <= 0"
+        ion-button
+        (click)="addQuantity(-1)"
+        class="btn btn-danger circular-button"
+      >
+        <mat-icon matPrefix>remove</mat-icon>
+      </button>
+    </div>
+    <div class="col-8 col-md-6">
+      <div no-lines class="center-fix">
+        <label floating class="text-muted" class="width-fix">
+          How many come with you
+        </label>
+        <input
+          class="col-12 align-center-fixer"
+          formControlName="guests"
+          type="number"
+          readonly
+          required
+        />
+      </div>
+    </div>
+    <div class="col-2 col-md-2 text-center">
+      <button
+        (click)="addQuantity(1)"
+        ion-button
+        class="btn btn-success circular-button"
+      >
+        <mat-icon matPrefix>add</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <div
+    [formGroup]="additional_form"
+    class="col-8 align-self-center text-left mb-4"
+  >
+    <input
+      type="checkbox"
+      id="covid_quest"
+      name="customRadio"
+      class="custom-control-input"
+      formControlName="covid_quest"
+      [checked]="additional_form.get('covid_quest').value"
+      (click)="toggleAcceptace(additional_form, 'covid_quest')"
+    />
+    <span
+      class="checkmark"
+      (click)="toggleAcceptace(additional_form, 'covid_quest')"
+    ></span>
+    <label
+      style="cursor: pointer"
+      class="custom-control-label"
+      for="covid_quest"
+    >
+      Have you been in touch with someone who has Covid-19 in the last 14 days?
+    </label>
+  </div> -->
+
+        <!-- <div class="col-6 text-center">
+    <button
+      [disabled]="serverBusy"
+      (click)="cancelRegister()"
+      class="btn btn-sm btn-outline-danger"
+    >
+      Change email
+    </button>
+  </div>
+-->
+      </ion-row>
+    </ion-col>
+  </ion-row>
+</form>

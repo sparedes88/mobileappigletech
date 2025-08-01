@@ -1,0 +1,363 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button
+        [defaultHref]="'/' + idOrganization + '/events/detail/' + idEvent"
+      ></ion-back-button>
+    </ion-buttons>
+    <ion-title> </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page" *ngIf="organization && event">
+    <ion-row>
+      <ion-col size="12" class="ion-no-padding">
+        <app-image-placeholder
+          class="ion-no-border"
+          [src]="picture_banner"
+          [alt]="event?.name"
+          [aspect_ratio]="0.5626"
+          [is_background]="true"
+          [local_path]="is_local_path"
+          [position]="event?.file_info"
+          [force_production]="true"
+        ></app-image-placeholder>
+      </ion-col>
+
+      <ion-col size="12" sizeMd="8">
+        <ng-container
+          *ngIf="checkout_process === 'init'"
+          [ngTemplateOutlet]="ticket_info"
+        ></ng-container>
+        <ng-container
+          *ngIf="checkout_process === 'login'"
+          [ngTemplateOutlet]="login_info"
+        ></ng-container>
+      </ion-col>
+
+      <ion-col size="12" sizeMd="4">
+        <ion-card class="checkout-card">
+          <ion-card-content>
+            Resumen de la orden
+
+            <ion-row *ngFor="let item of shopping_cart.current_ticket.tickets">
+              <ion-col class="ion-align-self-center" size="1">
+                <ion-icon
+                  [ngClass]="{disabled: loaders.processing}"
+                  *ngIf="checkout_process === 'init'"
+                  (click)="removeItemFromTicket(item, true)"
+                  color="danger"
+                  name="trash-bin-outline"
+                ></ion-icon>
+              </ion-col>
+              <ion-col class="ion-align-self-center" size="6">
+                <ion-text color="medium">
+                  {{item.quantity}} X {{item.name}}
+                </ion-text>
+              </ion-col>
+              <ion-col class="ion-align-self-center" size="1">
+                <ion-icon
+                  [ngClass]="{disabled: loaders.processing}"
+                  *ngIf="checkout_process === 'init'"
+                  (click)="removeItemFromTicket(item, false)"
+                  color="danger"
+                  name="remove-circle-outline"
+                ></ion-icon>
+              </ion-col>
+              <ion-col class="ion-align-self-center ion-text-center" size="3">
+                <ion-text>
+                  {{(item.quantity * item.cost) | currency}}
+                </ion-text>
+              </ion-col>
+              <ion-col class="ion-align-self-center" size="1">
+                <ion-icon
+                  [ngClass]="{disabled: loaders.processing}"
+                  *ngIf="checkout_process === 'init'"
+                  (click)="addItemToTicket(item)"
+                  color="success"
+                  name="add-circle-outline"
+                ></ion-icon>
+              </ion-col>
+            </ion-row>
+            <ion-row class="ion-margin-top">
+              <ion-col class="ion-align-self-center" size="8">
+                SUBTOTAL
+              </ion-col>
+              <ion-col class="ion-align-self-center ion-text-center" size="3">
+                {{shopping_cart.current_ticket.sub_total | currency}}
+              </ion-col>
+              <ion-col size="12">
+                <hr class="ion-no-margin" />
+              </ion-col>
+            </ion-row>
+            <ion-row
+              *ngIf="shopping_cart.current_ticket.cover_fees && shopping_cart.current_ticket.sub_total > 0"
+            >
+              <ion-col class="ion-align-self-center" size="8">
+                <b> FEES </b>
+              </ion-col>
+              <ion-col class="ion-align-self-center ion-text-center" size="3">
+                <b> {{shopping_cart.current_ticket.fees | currency}} </b>
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col class="ion-align-self-center" size="8">
+                <b> TOTAL </b>
+              </ion-col>
+              <ion-col class="ion-align-self-center ion-text-center" size="3">
+                <b> {{shopping_cart.current_ticket.total | currency}} </b>
+              </ion-col>
+            </ion-row>
+
+            <ion-row
+              *ngIf="
+              shopping_cart.current_ticket.sub_total > 0 && 
+              checkout_process === 'init'
+              "
+              class="ion-margin-top"
+            >
+              <ion-col class="ion-align-self-center" size="8">
+                <ion-checkbox
+                  mode="md"
+                  [(ngModel)]="shopping_cart.current_ticket.cover_fees"
+                  [ngModelOptions]="{standalone: true}"
+                  (ionChange)="recalculateTotal()"
+                  labelPlacement="end"
+                >
+                  Let me take care of the Stripe fees.
+                </ion-checkbox>
+              </ion-col>
+              <ion-col size="12">
+                <hr class="ion-no-margin" />
+              </ion-col>
+            </ion-row>
+
+            <ion-row class="ion-margin-top ion-justify-content-center">
+              <ion-col
+                size="8"
+                sizeMd="7"
+                sizeLg="6"
+                sizeXl="5"
+                class="ion-text-center"
+              >
+                <ion-button
+                  color="secondary"
+                  expand="block"
+                  (click)="checkout()"
+                  [disabled]="loaders.processing"
+                  style="min-height: 44px"
+                >
+                  <ion-spinner
+                    *ngIf="loaders.processing"
+                    name="lines-sharp-small"
+                  ></ion-spinner>
+                  <span *ngIf="!loaders.processing"> CHECKOUT </span>
+                </ion-button>
+              </ion-col>
+            </ion-row>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </div>
+</ion-content>
+
+<ng-template #ticket_info>
+  <ion-card class="ion-no-shadow">
+    <ion-card-content>
+      <ion-row *ngFor="let locality of available_localities; let i = index">
+        <ion-col size="12">
+          <ion-text>
+            <h1 class="ion-no-margin">{{locality.name}}</h1>
+          </ion-text>
+        </ion-col>
+        <ion-col size="9">
+          <ion-text color="medium">
+            <h4 class="ion-no-margin">{{locality.cost | currency}}</h4>
+          </ion-text>
+        </ion-col>
+        <ion-col size="3">
+          <ion-item
+            class="select-ticket-count ion-text-center"
+            [button]="true"
+            [detail]="false"
+            lines="none"
+            (click)="addItemToTicket(locality)"
+            [disabled]="loaders.processing"
+          >
+            <!-- <ion-label>City</ion-label> -->
+            <div style="width: 100%" class="selected-items ion-text-center">
+              <b> {{ localityInCart(locality) }} </b>
+            </div>
+            <div slot="end" class="ion-text-right">
+              <ion-icon color="danger" name="caret-down-outline"></ion-icon>
+            </div>
+          </ion-item>
+        </ion-col>
+        <ion-col size="12" *ngIf="locality.description">
+          <p [innerHTML]="locality.description | safe: 'html'"></p>
+        </ion-col>
+
+        <ion-col size="12">
+          <hr />
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+</ng-template>
+
+<ng-template #login_info>
+  <ion-list
+    class="ion-no-margin-top"
+    [inset]="true"
+    mode="md"
+    [formGroup]="form"
+  >
+    <div [hidden]="form.get('hide_contact_info')?.value">
+      <h1 class="ion-no-margin-top">Contact Info</h1>
+      <div class="ion-margin-bottom">
+        <ion-text color="medium">
+          Guest or
+          <span (click)="requestToLogin()"
+            ><ion-text color="secondary">login </ion-text>
+          </span>
+          to get a faster experience
+        </ion-text>
+      </div>
+      <div>
+        <ion-row formGroupName="contact_info">
+          <ion-col size="12" sizeMd="6">
+            <ion-input
+              mode="md"
+              label="First name"
+              label-placement="stacked"
+              fill="outline"
+              placeholder="First name"
+              formControlName="first_name"
+            ></ion-input>
+          </ion-col>
+          <ion-col size="12" sizeMd="6">
+            <ion-input
+              mode="md"
+              label="Last name"
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Last name"
+              formControlName="last_name"
+            ></ion-input>
+          </ion-col>
+          <ion-col size="12" sizeMd="6">
+            <ion-input
+              mode="md"
+              label="Email"
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Email"
+              type="email"
+              formControlName="email"
+            ></ion-input>
+          </ion-col>
+          <ion-col size="12" sizeMd="6">
+            <ion-input
+              mode="md"
+              label="Email"
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Confirm email"
+              type="email"
+              formControlName="confirm_email"
+              [helperText]="has_email_error ? 'Your emails don\'t match' : ''"
+            ></ion-input>
+          </ion-col>
+        </ion-row>
+      </div>
+    </div>
+    <h1 *ngIf="shopping_cart.current_ticket.total > 0">Payment method</h1>
+    <div
+      *ngIf="shopping_cart.current_ticket.total > 0"
+      formGroupName="payment_info"
+    >
+      <div
+        style="position: relative"
+        [hidden]="payment_info_form.get('hide_radio_options')?.value"
+      >
+        <div class="skeleton z-index-top" *ngIf="loaders.payment_methods"></div>
+        <ion-radio-group
+          class="radio-format"
+          mode="md"
+          formControlName="payment_method"
+          (ionChange)="setControlsForPaymentMethod()"
+        >
+          <ion-col
+            *ngFor="let account of customer?.payment_methods"
+            class="ion-padding-horizontal"
+            size="12"
+          >
+            <ion-radio
+              class="brand-radio"
+              [value]="account.id"
+              labelPlacement="end"
+            >
+              <ion-row>
+                <ion-col
+                  size="auto"
+                  class="ion-no-padding ion-align-self-center"
+                >
+                  <ion-text color="secondary">
+                    <ion-icon
+                      class="cards-icon"
+                      [src]="getCCClass(account.card.brand)"
+                    ></ion-icon>
+                  </ion-text>
+                </ion-col>
+                <ion-col
+                  size="auto"
+                  class="ion-no-padding ion-align-self-center ion-padding-horizontal"
+                >
+                  <b> {{account.card.brand | titlecase}} </b>
+                </ion-col>
+                <ion-col size="4" class="ion-no-padding ion-align-self-center">
+                  <b> •••• {{ account.card.last4}} </b>
+                  <ion-text color="medium">
+                    <small>
+                      Exp. {{ fixMonth(account.card.exp_month)}}/{{
+                      account.card.exp_year}}
+                    </small>
+                  </ion-text>
+                </ion-col>
+              </ion-row>
+            </ion-radio>
+          </ion-col>
+          <ion-col
+            class="ion-padding-vertical ion-padding-horizontal"
+            size="12"
+          >
+            <ion-radio value="card" labelPlacement="end">
+              Add new Card
+            </ion-radio>
+          </ion-col>
+        </ion-radio-group>
+      </div>
+
+      <div [hidden]="!payment_info_form.get('hide_radio_options')?.value">
+        <div id="payment-element">
+          <!-- Elements will create form elements here -->
+        </div>
+        <ion-row>
+          <ion-col size="12" class="ion-text-right">
+            <ion-button
+              *ngIf="loaders.cancel_button"
+              color="danger"
+              fill="outline"
+              size="small"
+              (click)="resetPaymentMethods()"
+            >
+              Cancel
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </div>
+    </div>
+  </ion-list>
+</ng-template>

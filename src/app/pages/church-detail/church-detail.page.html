@@ -1,0 +1,162 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ church?.nombre || 'Church' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Loading church details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <ion-icon name="warning-outline" size="large" color="danger"></ion-icon>
+    <h2>Error</h2>
+    <p>{{ error }}</p>
+    <ion-button fill="outline" (click)="goBack()">
+      Go Back
+    </ion-button>
+  </div>
+
+  <!-- Church Content -->
+  <div *ngIf="!loading && !error && church" class="church-content">
+    
+    <!-- Church Banner -->
+    <div class="church-banner" *ngIf="getChurchBannerUrl()">
+      <img 
+        [src]="getChurchBannerUrl()" 
+        [alt]="church.nombre + ' banner'"
+        (error)="onImageError($event, 'image-outline')"
+      />
+    </div>
+
+    <!-- Church Header -->
+    <div class="church-header">
+      <div class="church-logo" *ngIf="getChurchLogoUrl()">
+        <ion-avatar>
+          <img 
+            [src]="getChurchLogoUrl()" 
+            [alt]="church.nombre + ' logo'"
+            (error)="onImageError($event, 'business-outline')"
+          />
+        </ion-avatar>
+      </div>
+      
+      <div class="church-info">
+        <h1>{{ church.nombre }}</h1>
+        <div class="church-details" *ngIf="church.city || church.state">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>
+            <span *ngIf="church.city">{{ church.city }}</span>
+            <span *ngIf="church.city && church.state">, </span>
+            <span *ngIf="church.state">{{ church.state }}</span>
+          </span>
+        </div>
+        <div class="church-details" *ngIf="church.denomination">
+          <ion-icon name="library-outline"></ion-icon>
+          <span>{{ church.denomination }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Cards -->
+    <div class="cards-container" *ngIf="cardGroups.length > 0">
+      <h2>Quick Access</h2>
+      
+      <div class="card-groups">
+        <div *ngFor="let group of cardGroups" class="card-group">
+          
+          <!-- Vertical Cards -->
+          <div *ngIf="group.type === 'vertical'" class="vertical-card-group">
+            <div 
+              *ngFor="let card of group.cards" 
+              class="quick-card vertical-card"
+              [class.hide-text]="card.hideText"
+              (click)="handleCardClick(card)"
+            >
+              <div class="card-background" *ngIf="card.background">
+                <img 
+                  [src]="getCardImageUrl(card)" 
+                  [alt]="card.label"
+                  (error)="onImageError($event, 'apps-outline')"
+                />
+              </div>
+              <div class="card-content">
+                <div class="card-overlay"></div>
+                <div class="card-text">
+                  <h3>{{ card.label }}</h3>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Horizontal Cards -->
+          <div *ngIf="group.type === 'horizontal'" class="horizontal-card-group">
+            <div class="horizontal-scroll">
+              <div 
+                *ngFor="let card of group.cards"
+                class="quick-card horizontal-card"
+                [class.hide-text]="card.hideText"
+                (click)="handleCardClick(card)"
+              >
+                <div class="card-background" *ngIf="card.background">
+                  <img 
+                    [src]="getCardImageUrl(card)" 
+                    [alt]="card.label"
+                    (error)="onImageError($event, 'apps-outline')"
+                  />
+                </div>
+                <div class="card-content">
+                  <div class="card-overlay"></div>
+                  <div class="card-text">
+                    <h3>{{ card.label }}</h3>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- No Cards Message -->
+    <div *ngIf="cardGroups.length === 0 && !loading" class="no-cards">
+      <ion-icon name="apps-outline" size="large" color="medium"></ion-icon>
+      <h3>No Quick Access Cards</h3>
+      <p>This church hasn't set up any quick access cards yet.</p>
+    </div>
+
+    <!-- Default Actions -->
+    <div class="default-actions">
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        color="primary"
+        (click)="handleDefaultNavigation('events')"
+      >
+        <ion-icon name="calendar-outline" slot="start"></ion-icon>
+        View Events
+      </ion-button>
+      
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        color="secondary"
+        (click)="handleDefaultNavigation('login')"
+      >
+        <ion-icon name="log-in-outline" slot="start"></ion-icon>
+        Login
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content>

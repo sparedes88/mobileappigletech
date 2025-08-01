@@ -1,0 +1,21 @@
+<div
+  class="custom-image-container"
+  [ngStyle]="{
+    width: width,
+    height: height
+  }"
+>
+  <ion-img
+    #ion_img
+    [appImgSrc]="src"
+    [alt]="alt"
+    [force_production]="true"
+    [local_path]="local_path"
+    (ionImgDidLoad)="loaded($event)"
+    (ionError)="onError($event)"
+    [hidden]="loading"
+    appRemoveSkeleton
+  >
+  </ion-img>
+  <img alt="" class="skeleton">
+</div>

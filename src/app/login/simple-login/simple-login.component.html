@@ -1,0 +1,59 @@
+<ion-header *ngIf="is_modal">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button color="medium" (click)="cancel()">Cancel</ion-button>
+    </ion-buttons>
+    <ion-title>Welcome</ion-title>
+    <ion-buttons slot="end">
+      <!-- <ion-button (click)="confirm()" [strong]="true">Confirm</ion-button> -->
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-row
+    style="height: 98%"
+    class="ion-justify-content-center ion-align-items-center"
+  >
+    <ion-col size="11" sizeMd="8">
+      <app-get-started
+        *ngIf="!actual_user_status"
+        [form]="get_started_form"
+        (user_status)="getUserStatus($event)"
+      ></app-get-started>
+
+      <app-login-portal
+        *ngIf="
+          actual_user_status === 'checked_in_organization' ||
+          actual_user_status === 'checked_not_available'
+        "
+        [generate_sso_login]="generate_sso_login"
+        [full_form]="full_form"
+        [form]="login_form"
+        (cancel_login)="cancelForm()"
+        (login_response)="confirm($event)"
+        (open_reset)="openResetPassword($event)"
+      ></app-login-portal>
+
+      <app-reset-password
+        *ngIf="actual_user_status === 'reset_password'"
+        [full_form]="full_form"
+        [form]="login_form"
+        [idOrganization]="idOrganization"
+        (cancel_login)="getUserStatus($event)"
+      >
+        <!-- [currentUser]="currentUser" -->
+      </app-reset-password>
+
+      <app-create-account
+        *ngIf="actual_user_status === 'checked_ok'"
+        [full_form]="full_form"
+        [form]="register_form"
+        [idOrganization]="idOrganization"
+        [is_not_event]="true"
+        (cancel_login)="cancelRegister()"
+        (register_response)="confirm($event)"
+      ></app-create-account>
+      <!-- [currentUser]="currentUser" -->
+    </ion-col>
+  </ion-row>
+</ion-content>

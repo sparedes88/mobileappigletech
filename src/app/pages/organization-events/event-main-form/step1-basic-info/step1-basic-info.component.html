@@ -1,0 +1,1032 @@
+<ion-row class="ion-justify-content-center">
+  <ion-col size="12" sizeMd="10" sizeLg="9" sizeXl="8" class="ion-no-padding">
+    <ion-card>
+      <ion-card-content class="max-padding">
+        <div [formGroup]="form">
+          <ion-row>
+            <ion-col size="auto" class="ion-align-self-center">
+              <ion-text color="secondary">
+                <i class="far fa-calendar-check ion-size-xxx-large"></i>
+              </ion-text>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text color="dark">
+                <h1>Basic Info</h1>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              Nombre su evento y explique a los asistentes por qué deben acudir.
+              Añada detalles que destaquen lo que lo hace único.
+            </ion-col>
+          </ion-row>
+          <ion-input
+            mode="md"
+            label="Event title"
+            label-placement="stacked"
+            fill="outline"
+            placeholder="Be clear and descriptive"
+            [counter]="true"
+            maxlength="75"
+            [counterFormatter]="customCounterFormatter"
+            formControlName="title"
+          ></ion-input>
+
+          <!-- Date & Time -->
+          <ion-row>
+            <ion-col size="auto" class="ion-align-self-center">
+              <ion-text color="secondary">
+                <i class="far fa-clock ion-size-xxx-large"></i>
+              </ion-text>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text color="dark">
+                <h1>Date & Time</h1>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              Indique a los asistentes cuándo empieza y termina su evento para
+              que puedan planificar su asistencia.
+            </ion-col>
+          </ion-row>
+
+          <ion-segment
+            (ionChange)="handleRepeat($event)"
+            formControlName="repeat_frequency"
+            value="only_once"
+            mode="ios"
+          >
+            <ion-segment-button value="only_once">
+              <ion-label>Unique Event</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="recurrent">
+              <ion-label>Recurrent Event</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          <ion-list [formGroup]="frequency_form">
+            <ion-row>
+              <ion-col
+                class="ion-no-padding ion-padding-top"
+                size="12"
+                sizeMd="6"
+              >
+                <ion-datetime-button datetime="start_date">
+                  <ion-input
+                    class="ion-text-left"
+                    mode="md"
+                    label="Start date"
+                    label-placement="stacked"
+                    fill="outline"
+                    placeholder="Type your address"
+                    formControlName="start_date_text"
+                    slot="date-target"
+                    [readonly]="true"
+                  >
+                    <ion-icon
+                      slot="start"
+                      name="calendar-clear-outline"
+                      aria-hidden="true"
+                    ></ion-icon>
+                  </ion-input>
+                </ion-datetime-button>
+                <ion-modal #datetime_start_date [keepContentsMounted]="true">
+                  <ng-template>
+                    <ion-datetime
+                      id="start_date"
+                      presentation="date"
+                      formControlName="start_date"
+                      (ionChange)="
+                        setValueFormat(datetime_start_date, 'start_date')
+                      "
+                    ></ion-datetime>
+                  </ng-template>
+                </ion-modal>
+              </ion-col>
+              <ion-col
+                class="ion-no-padding ion-padding-top"
+                size="12"
+                sizeMd="6"
+              >
+                <ion-datetime-button datetime="start_time">
+                  <ion-input
+                    class="ion-text-left"
+                    mode="md"
+                    label="Start time"
+                    label-placement="stacked"
+                    fill="outline"
+                    placeholder="Type your address"
+                    formControlName="start_time_text"
+                    slot="time-target"
+                    [readonly]="true"
+                  >
+                    <ion-icon
+                      slot="start"
+                      name="time-outline"
+                      aria-hidden="true"
+                    ></ion-icon>
+                  </ion-input>
+                </ion-datetime-button>
+                <ion-modal #datetime_start_time [keepContentsMounted]="true">
+                  <ng-template>
+                    <ion-datetime
+                      #start_time_datetime
+                      id="start_time"
+                      presentation="time"
+                      formControlName="start_time"
+                      (ionChange)="
+                        setValueFormat(datetime_start_time, 'start_time')
+                      "
+                    >
+                      <ion-buttons slot="buttons">
+                        <ion-button
+                          color="primary"
+                          (click)="start_time_datetime.confirm()"
+                          >Confirm</ion-button
+                        >
+                      </ion-buttons>
+                    </ion-datetime>
+                  </ng-template>
+                </ion-modal>
+              </ion-col>
+              <ion-col
+                class="ion-no-padding ion-padding-top"
+                size="12"
+                sizeMd="6"
+              >
+                <ion-datetime-button datetime="end_date">
+                  <ion-input
+                    class="ion-text-left"
+                    mode="md"
+                    label="End date"
+                    label-placement="stacked"
+                    fill="outline"
+                    placeholder="Type your address"
+                    formControlName="end_date_text"
+                    slot="date-target"
+                    [readonly]="true"
+                  >
+                    <ion-icon
+                      slot="start"
+                      name="calendar-clear-outline"
+                      aria-hidden="true"
+                    ></ion-icon>
+                  </ion-input>
+                </ion-datetime-button>
+                <ion-modal #datetime_end_date [keepContentsMounted]="true">
+                  <ng-template>
+                    <ion-datetime
+                      id="end_date"
+                      presentation="date"
+                      formControlName="end_date"
+                      (ionChange)="
+                        setValueFormat(datetime_end_date, 'end_date')
+                      "
+                    ></ion-datetime>
+                  </ng-template>
+                </ion-modal>
+              </ion-col>
+              <ion-col
+                class="ion-no-padding ion-padding-top"
+                size="12"
+                sizeMd="6"
+              >
+                <ion-datetime-button datetime="end_time">
+                  <ion-input
+                    class="ion-text-left"
+                    mode="md"
+                    label="End time"
+                    label-placement="stacked"
+                    fill="outline"
+                    placeholder="Type your address"
+                    formControlName="end_time_text"
+                    slot="time-target"
+                    [readonly]="true"
+                  >
+                    <ion-icon
+                      slot="start"
+                      name="time-outline"
+                      aria-hidden="true"
+                    ></ion-icon>
+                  </ion-input>
+                </ion-datetime-button>
+                <ion-modal #datetime_end_time [keepContentsMounted]="true">
+                  <ng-template>
+                    <ion-datetime
+                      #end_time_datetime
+                      id="end_time"
+                      presentation="time"
+                      formControlName="end_time"
+                      [doneText]="'Confirm'"
+                      (ionChange)="
+                        setValueFormat(datetime_end_time, 'end_time')
+                      "
+                    >
+                      <ion-buttons slot="buttons">
+                        <ion-button
+                          color="primary"
+                          (click)="end_time_datetime.confirm()"
+                          >Confirm</ion-button
+                        >
+                      </ion-buttons>
+                    </ion-datetime>
+                  </ng-template>
+                </ion-modal>
+              </ion-col>
+              <ion-col size="12" sizeMd="6"></ion-col>
+              <ion-col size="12" sizeMd="6"></ion-col>
+            </ion-row>
+          </ion-list>
+
+          <div
+            style="
+              border-radius: 4px;
+              border-width: 1px;
+              border-style: solid;
+              padding: 4px;
+            "
+            [ngStyle]="{
+              'border-color':
+                events_to_generate > 50
+                  ? events_to_generate > 100
+                    ? events_to_generate > 150
+                      ? events_to_generate > 200
+                        ? 'var(--ion-color-danger)'
+                        : 'var(--ion-color-secondary)'
+                      : 'var(--ion-color-secondary)'
+                    : 'var(--ion-color-medium)'
+                  : 'var(--ion-color-success)'
+            }"
+            class="ion-text-center"
+            *ngIf="events_to_generate > 1"
+          >
+            <ion-text
+              [color]="
+                events_to_generate > 50
+                  ? events_to_generate > 100
+                    ? events_to_generate > 150
+                      ? events_to_generate > 200
+                        ? 'danger'
+                        : 'secondary'
+                      : 'secondary'
+                    : 'medium'
+                  : 'success'
+              "
+            >
+              This settings will generate {{ events_to_generate }} event<span
+                *ngIf="events_to_generate > 1"
+                >s</span
+              >
+            </ion-text>
+          </div>
+
+          <ion-list *ngIf="is_recurrent" [formGroup]="frequency_form">
+            <ion-segment
+              [scrollable]="true"
+              (ionChange)="handleFrequency()"
+              formControlName="frequency"
+              value="weekly"
+              mode="ios"
+            >
+              <ion-segment-button value="daily">
+                <ion-label>Daily</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="weekly">
+                <ion-label>Weekly</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="monthly">
+                <ion-label>Monthly</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="yearly">
+                <ion-label>Yearly</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="custom">
+                <ion-label>Custom</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+
+            <ion-list
+              formGroupName="custom"
+              *ngIf="frequency_form.get('frequency')?.value === 'custom'"
+            >
+              <ion-segment
+                (ionChange)="handleCustomFrequency()"
+                formControlName="frequency"
+                value="weekly"
+                mode="ios"
+                [scrollable]="true"
+              >
+                <ion-segment-button value="daily">
+                  <ion-label>Daily</ion-label>
+                </ion-segment-button>
+                <ion-segment-button value="weekly">
+                  <ion-label>Weekly</ion-label>
+                </ion-segment-button>
+                <ion-segment-button value="monthly">
+                  <ion-label>Monthly</ion-label>
+                </ion-segment-button>
+                <ion-segment-button value="yearly">
+                  <ion-label>Yearly</ion-label>
+                </ion-segment-button>
+                <ion-segment-button value="custom">
+                  <ion-label>Specific Dates</ion-label>
+                </ion-segment-button>
+              </ion-segment>
+
+              <!-- HERE comes the custom settings line 299 -->
+              <div
+                [hidden]="custom_form.get('frequency')?.value === 'yearly'"
+                *ngIf="custom_form.get('frequency')?.value !== 'custom'"
+              >
+                <ion-list class="form-group">
+                  <ion-input
+                    mode="md"
+                    type="number"
+                    [label]="
+                      'Every ' +
+                      custom_form.get('every')?.value +
+                      ' ' +
+                      granularity_name
+                    "
+                    [placeholder]="
+                      'Every ' +
+                      custom_form.get('every')?.value +
+                      ' ' +
+                      granularity_name
+                    "
+                    label-placement="stacked"
+                    fill="outline"
+                    formControlName="every"
+                    min="1"
+                    [class.is-invalid]="
+                      custom_form.get('every')?.touched &&
+                      custom_form.get('every')?.invalid
+                    "
+                    [errorText]="
+                      '* Between 1 and ' +
+                      custom_form.get('every')?.getError('max')?.max
+                    "
+                    (ionChange)="checkValid(custom_form.get('every')?.valid)"
+                  >
+                  </ion-input>
+                  <small
+                    class="text-danger"
+                    *ngIf="
+                      custom_form.get('every')?.hasError('min') ||
+                      custom_form.get('every')?.hasError('max')
+                    "
+                  >
+                    <ion-text color="danger">
+                      * Between 1 and
+                      {{ custom_form.get("every")?.getError("max")?.max }}
+                    </ion-text>
+                  </small>
+                </ion-list>
+              </div>
+
+              <div *ngIf="custom_form.get('frequency')?.value === 'weekly'">
+                <ion-row class="ion-justify-content-center">
+                  <ion-col class="ion-text-center" *ngFor="let day of days">
+                    <ion-button
+                      size="small"
+                      class="btn btn-sm btn-day type mx-1"
+                      color="light"
+                      [ngClass]="{
+                        active: isActiveItem(day.index, 'active_days')
+                      }"
+                      (click)="toggleItem(day.index, 'active_days')"
+                    >
+                      {{ day.name }}
+                    </ion-button>
+                  </ion-col>
+                </ion-row>
+              </div>
+
+              <ion-list
+                *ngIf="custom_form.get('frequency')?.value === 'monthly'"
+              >
+                <ion-select
+                  mode="md"
+                  label="Each..."
+                  label-placement="floating"
+                  fill="outline"
+                  formControlName="custom_every"
+                  (ionChange)="handleCustomEvery()"
+                >
+                  <ion-select-option value="each">
+                    Each {{ getDayForDate() }} of each month
+                  </ion-select-option>
+                  <ion-select-option value="on_date">On</ion-select-option>
+                </ion-select>
+              </ion-list>
+
+              <div *ngIf="custom_form.get('frequency')?.value === 'yearly'">
+                <ion-row class="ion-justify-content-center">
+                  <ion-col
+                    class="ion-text-center"
+                    size="auto"
+                    *ngFor="let month of months"
+                  >
+                    <ion-button
+                      size="small"
+                      class="btn btn-sm btn-day btn-month mt-1"
+                      color="light"
+                      [ngClass]="{
+                        active: isActiveItem(month.index, 'active_months')
+                      }"
+                      (click)="toggleItem(month.index, 'active_months')"
+                    >
+                      {{ month.name }}
+                    </ion-button>
+                  </ion-col>
+                </ion-row>
+
+                <div class="form-group">
+                  <ion-select
+                    mode="md"
+                    label="Each..."
+                    label-placement="floating"
+                    fill="outline"
+                    formControlName="custom_every"
+                    (ionChange)="handleCustomEvery()"
+                  >
+                    <ion-select-option value="each">
+                      The {{ getDateName() }} of the month
+                    </ion-select-option>
+                    <ion-select-option value="first">First</ion-select-option>
+                    <ion-select-option value="second">Second</ion-select-option>
+                    <ion-select-option value="third">Third</ion-select-option>
+                    <ion-select-option value="fourth">Fourth</ion-select-option>
+                    <ion-select-option value="fifth">Fifth</ion-select-option>
+                    <ion-select-option value="last">Last</ion-select-option>
+                  </ion-select>
+                </div>
+              </div>
+
+              <!-- Position and granularity -->
+              <div *ngIf="custom_form.get('custom_every')?.value !== 'each'">
+                <div
+                  [hidden]="custom_form.get('frequency')?.value === 'yearly'"
+                  *ngIf="custom_form.get('position')"
+                  class="form-group"
+                >
+                  <ion-list>
+                    <ion-select
+                      mode="md"
+                      fill="outline"
+                      label-placement="floating"
+                      label="On..."
+                      formControlName="position"
+                    >
+                      <ion-select-option value="first">First</ion-select-option>
+                      <ion-select-option value="second"
+                        >Second</ion-select-option
+                      >
+                      <ion-select-option value="third">Third</ion-select-option>
+                      <ion-select-option value="fourth"
+                        >Fourth</ion-select-option
+                      >
+                      <ion-select-option value="fifth">Fifth</ion-select-option>
+                      <ion-select-option value="last">Last</ion-select-option>
+                    </ion-select>
+                  </ion-list>
+                </div>
+                <div class="form-group" *ngIf="custom_form.get('granularity')">
+                  <ion-list>
+                    <ion-select
+                      label="Day..."
+                      label-placement="floating"
+                      mode="md"
+                      fill="outline"
+                      formControlName="granularity"
+                    >
+                      <ion-select-option value="day">Day</ion-select-option>
+                      <ion-select-option value="weekday"
+                        >Weekday</ion-select-option
+                      >
+                      <ion-select-option value="weekend_day">
+                        Weekend Day
+                      </ion-select-option>
+                      <ion-select-option value="sunday"
+                        >Sunday</ion-select-option
+                      >
+                      <ion-select-option value="monday"
+                        >Monday</ion-select-option
+                      >
+                      <ion-select-option value="tuesday"
+                        >Tuesday</ion-select-option
+                      >
+                      <ion-select-option value="wednesday">
+                        Wednesday
+                      </ion-select-option>
+                      <ion-select-option value="thursday">
+                        Thursday
+                      </ion-select-option>
+                      <ion-select-option value="friday"
+                        >Friday</ion-select-option
+                      >
+                      <ion-select-option value="saturday">
+                        Saturday
+                      </ion-select-option>
+                    </ion-select>
+                  </ion-list>
+                </div>
+              </div>
+
+              <!-- custom dates -->
+              <div *ngIf="custom_form.get('frequency')?.value === 'custom'">
+                <ion-list>
+                  <ion-checkbox
+                    mode="md"
+                    formControlName="each_date_has_time"
+                    label-placement="end"
+                  >
+                    Each date has it own time
+                  </ion-checkbox>
+                </ion-list>
+              </div>
+              <div
+                *ngIf="custom_form.get('frequency')?.value === 'custom'"
+                formArrayName="custom_dates"
+              >
+                <ion-row
+                  class="custom-justify-content"
+                  *ngFor="
+                    let input_control of custom_dates_array.controls;
+                    let i = index;
+                    let f = first;
+                    let l = last
+                  "
+                  [formGroupName]="i"
+                >
+                  <ion-col
+                    class="ion-no-padding"
+                    [size]="f ? 12 : 10"
+                    sizeMd="4"
+                  >
+                    <ion-datetime-button [datetime]="'custom_date_' + i">
+                      <ion-input
+                        class="ion-text-left"
+                        mode="md"
+                        [label]="getDateName(i + 1) + ' date'"
+                        label-placement="stacked"
+                        fill="outline"
+                        placeholder="Type your address"
+                        formControlName="date_text"
+                        slot="date-target"
+                        [readonly]="true"
+                      >
+                        <ion-icon
+                          slot="start"
+                          name="calendar-clear-outline"
+                          aria-hidden="true"
+                        ></ion-icon>
+                      </ion-input>
+                    </ion-datetime-button>
+                    <ion-modal
+                      #datetime_custom_start
+                      [keepContentsMounted]="true"
+                    >
+                      <ng-template>
+                        <ion-datetime
+                          [id]="'custom_date_' + i"
+                          presentation="date"
+                          formControlName="date"
+                          (ionChange)="
+                            setCustomValueFormat(
+                              input_control,
+                              datetime_custom_start,
+                              'date'
+                            )
+                          "
+                        ></ion-datetime>
+                      </ng-template>
+                    </ion-modal>
+                  </ion-col>
+
+                  <ion-col
+                    *ngIf="!f"
+                    class="ion-hide-sm-up ion-align-self-center"
+                    size="2"
+                  >
+                    <ion-button
+                      size="small"
+                      fill="clear"
+                      (click)="removeCustomDate(i)"
+                    >
+                      <ion-icon
+                        color="danger"
+                        slot="icon-only"
+                        name="trash-outline"
+                      ></ion-icon>
+                    </ion-button>
+                  </ion-col>
+
+                  <ion-col
+                    *ngIf="custom_form.get('each_date_has_time')?.value"
+                    class="ion-no-padding"
+                    size="6"
+                    sizeMd="3"
+                  >
+                    <ion-datetime-button [datetime]="'custom_start_time' + i">
+                      <ion-input
+                        class="ion-text-left"
+                        mode="md"
+                        label="Start time"
+                        label-placement="stacked"
+                        fill="outline"
+                        placeholder="Type your address"
+                        formControlName="start_time_text"
+                        slot="time-target"
+                        [readonly]="true"
+                      >
+                        <ion-icon
+                          slot="start"
+                          name="time-outline"
+                          aria-hidden="true"
+                        ></ion-icon>
+                      </ion-input>
+                    </ion-datetime-button>
+                    <ion-modal
+                      #datetime_custom_start_time
+                      [keepContentsMounted]="true"
+                    >
+                      <ng-template>
+                        <ion-datetime
+                          #custom_start_time_datetime
+                          [id]="'custom_start_time' + i"
+                          presentation="time"
+                          formControlName="start_time"
+                          (ionChange)="
+                            setCustomValueFormat(
+                              input_control,
+                              datetime_custom_start_time,
+                              'start_time'
+                            )
+                          "
+                        >
+                          <ion-buttons slot="buttons">
+                            <ion-button
+                              color="primary"
+                              (click)="custom_start_time_datetime.confirm()"
+                            >
+                              Confirm
+                            </ion-button>
+                          </ion-buttons>
+                        </ion-datetime>
+                      </ng-template>
+                    </ion-modal>
+                  </ion-col>
+
+                  <ion-col
+                    *ngIf="custom_form.get('each_date_has_time')?.value"
+                    class="ion-no-padding"
+                    size="6"
+                    sizeMd="3"
+                  >
+                    <ion-datetime-button [datetime]="'custom_end_time' + i">
+                      <ion-input
+                        class="ion-text-left"
+                        mode="md"
+                        label="End time"
+                        label-placement="stacked"
+                        fill="outline"
+                        placeholder="Type your address"
+                        formControlName="end_time_text"
+                        slot="time-target"
+                        [readonly]="true"
+                      >
+                        <ion-icon
+                          slot="start"
+                          name="time-outline"
+                          aria-hidden="true"
+                        ></ion-icon>
+                      </ion-input>
+                    </ion-datetime-button>
+                    <ion-modal
+                      #datetime_custom_end_time
+                      [keepContentsMounted]="true"
+                    >
+                      <ng-template>
+                        <ion-datetime
+                          #custom_end_time_datetime
+                          [id]="'custom_end_time' + i"
+                          presentation="time"
+                          formControlName="end_time"
+                          (ionChange)="
+                            setCustomValueFormat(
+                              input_control,
+                              datetime_custom_end_time,
+                              'end_time'
+                            )
+                          "
+                        >
+                          <ion-buttons slot="buttons">
+                            <ion-button
+                              color="primary"
+                              (click)="custom_end_time_datetime.confirm()"
+                            >
+                              Confirm
+                            </ion-button>
+                          </ion-buttons>
+                        </ion-datetime>
+                      </ng-template>
+                    </ion-modal>
+                  </ion-col>
+
+                  <ion-col
+                    *ngIf="!f"
+                    class="ion-hide-sm-down ion-align-self-center ion-text-center"
+                    size="2"
+                  >
+                    <ion-button
+                      size="small"
+                      fill="clear"
+                      (click)="removeCustomDate(i)"
+                    >
+                      <ion-icon
+                        color="danger"
+                        slot="icon-only"
+                        name="trash-outline"
+                      ></ion-icon>
+                    </ion-button>
+                  </ion-col>
+
+                  <ion-col class="ion-hide-sm-up" size="10">
+                    <hr />
+                  </ion-col>
+                </ion-row>
+                <ion-button
+                  size="small"
+                  color="medium"
+                  class="btn btn-sm btn-secondary"
+                  type="button"
+                  (click)="addCustomDate()"
+                >
+                  <i class="fa fa-plus"></i> Add date
+                </ion-button>
+              </div>
+            </ion-list>
+
+            <div
+              class="form-group"
+              [hidden]="
+                frequency_form.get('frequency')?.value === 'custom' &&
+                custom_form.get('frequency')?.value === 'custom'
+              "
+            >
+              <ion-list>
+                <ion-select
+                  mode="md"
+                  fill="outline"
+                  label="When will it stop repeating"
+                  label-placement="floating"
+                  class="form-control"
+                  formControlName="ends_on"
+                  (ionChange)="setEnding()"
+                >
+                  <ion-select-option value="never">Never</ion-select-option>
+                  <ion-select-option value="after">
+                    After <small>n</small> events
+                  </ion-select-option>
+                  <ion-select-option value="on_date">On date</ion-select-option>
+                </ion-select>
+                <small
+                  class="text-danger"
+                  *ngIf="frequency_form.get('ends_on')?.value === 'never'"
+                >
+                  <ion-text color="danger">
+                    * If you select 'never', events will be created for the next
+                    {{ never_setup }}. This may take a while.
+                  </ion-text>
+                </small>
+              </ion-list>
+            </div>
+            <div
+              *ngIf="frequency_form.get('ends_on')?.value === 'after'"
+              class="form-group"
+            >
+              <ion-input
+                mode="md"
+                fill="outline"
+                type="number"
+                [label]=""
+                label-placement="floating"
+                formControlName="repeat_count"
+                class="form-control"
+                min="1"
+                max="100"
+                placeholder="How many times this event will be repeated"
+                [class.is-invalid]="
+                  frequency_form.get('repeat_count')?.touched &&
+                  frequency_form.get('repeat_count')?.invalid
+                "
+                (ionChange)="
+                  checkValid(frequency_form.get('repeat_count')?.valid)
+                "
+              >
+                <div slot="label">Repeat for <small>n</small> times</div>
+              </ion-input>
+              <small
+                class="text-danger"
+                *ngIf="
+                  frequency_form.get('repeat_count')?.hasError('min') ||
+                  frequency_form.get('repeat_count')?.hasError('max')
+                "
+              >
+                <ion-text color="danger"> * Between 1 and 100. </ion-text>
+              </small>
+            </div>
+            <div
+              *ngIf="frequency_form.get('ends_on')?.value === 'on_date'"
+              class="form-group"
+            >
+              <!-- <label for="">Repeat until this date</label>
+              <input
+                type="date"
+                formControlName="repeat_until"
+                class="form-control"
+                [min]="settings_form.get('start_date').value"
+                [class.is-invalid]="
+                  settings_form.get('repeat_until').touched &&
+                  settings_form.get('repeat_until').invalid
+                "
+              /> -->
+
+              <ion-datetime-button datetime="repeat_until_date">
+                <ion-input
+                  class="ion-text-left"
+                  mode="md"
+                  label="Repeat until this date"
+                  label-placement="stacked"
+                  fill="outline"
+                  placeholder="Type your address"
+                  formControlName="repeat_until_text"
+                  slot="date-target"
+                  [readonly]="true"
+                >
+                  <ion-icon
+                    slot="start"
+                    name="calendar-clear-outline"
+                    aria-hidden="true"
+                  ></ion-icon>
+                </ion-input>
+              </ion-datetime-button>
+              <ion-modal #repeat_until_date [keepContentsMounted]="true">
+                <ng-template>
+                  <ion-datetime
+                    id="repeat_until_date"
+                    presentation="date"
+                    formControlName="repeat_until"
+                    (ionChange)="
+                      setCustomValueFormat(
+                        frequency_form,
+                        repeat_until_date,
+                        'repeat_until'
+                      )
+                    "
+                    [min]="frequency_form.get('start_date')?.value"
+                  ></ion-datetime>
+                </ng-template>
+              </ion-modal>
+            </div>
+          </ion-list>
+
+          <hr />
+          <ion-row>
+            <ion-col size="auto" class="ion-align-self-center">
+              <ion-text color="secondary">
+                <i class="far fa-map ion-size-xxx-large"></i>
+              </ion-text>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text color="dark">
+                <h1>Location</h1>
+              </ion-text>
+            </ion-col>
+            <ion-col size="12">
+              Ayude a la gente de la zona a descubrir su evento y haga que los
+              asistentes sepan a dónde acudir.
+            </ion-col>
+          </ion-row>
+
+          <ion-segment
+            (ionChange)="setLocationControls()"
+            formControlName="location_place"
+            value="address"
+            mode="ios"
+          >
+            <ion-segment-button value="address">
+              <ion-label>Address</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="virtual">
+              <ion-label>Virtual Event</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          <ion-list mode="md" *ngIf="is_in_address" [formGroup]="location_form">
+            <ion-input
+              mode="md"
+              label="Address"
+              label-placement="stacked"
+              fill="outline"
+              placeholder="Type your address"
+              formControlName="full_address"
+              appAddressInput
+              [text]="form.get('address')?.value"
+              (place_changed)="setAddress($event)"
+              [readonly]="location_form.get('same_as_church')?.value"
+              [ngClass]="{
+                'input-disabled': location_form.get('same_as_church')?.value
+              }"
+            ></ion-input>
+            <ion-checkbox
+              (ionChange)="setSameAddress()"
+              mode="md"
+              formControlName="same_as_church"
+              labelPlacement="end"
+              class="ion-margin-top"
+            >
+              Organization address
+            </ion-checkbox>
+          </ion-list>
+
+          <ion-list
+            mode="md"
+            *ngIf="!is_in_address"
+            [formGroup]="location_form"
+          >
+            <ion-segment
+              formControlName="site_type"
+              [value]="undefined"
+              mode="ios"
+              [color]="
+                location_form.get('site_type')?.touched &&
+                location_form.get('site_type')?.invalid
+                  ? 'danger'
+                  : ''
+              "
+            >
+              <ion-segment-button value="zoom">
+                <ion-label>Zoom</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="go_to_meetings">
+                <ion-label>Go To Meetings</ion-label>
+              </ion-segment-button>
+              <ion-segment-button value="other">
+                <ion-label>Other</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+
+            <ion-list>
+              <ion-input
+                [disabled]="!is_site_type_selected"
+                mode="md"
+                label="Link"
+                label-placement="stacked"
+                fill="outline"
+                placeholder="Type the meeting link here"
+                formControlName="link_site"
+                type="url"
+                [errorText]="
+                  location_form.get('link_site')?.getError('invalidUrl')
+                    ? 'Please enter a valid link'
+                    : 'Please enter a link meeting'
+                "
+              ></ion-input>
+
+              <ion-textarea
+                class="ion-padding-top"
+                [disabled]="!is_site_type_selected"
+                mode="md"
+                label="Instructions (optional)"
+                label-placement="stacked"
+                fill="outline"
+                placeholder="If your link need extra instructions, please add them here."
+                formControlName="instructions"
+                [counter]="true"
+                maxlength="1000"
+                [counterFormatter]="customCounterFormatter"
+              ></ion-textarea>
+            </ion-list>
+          </ion-list>
+
+          <hr />
+        </div>
+
+        <ion-row class="ion-justify-content-center">
+          <ion-col
+            size="8"
+            sizeMd="7"
+            sizeLg="6"
+            sizeXl="5"
+            class="ion-text-center"
+          >
+            <ion-button color="secondary" expand="block" (click)="submit()">
+              Continue
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-card-content>
+    </ion-card>
+  </ion-col>
+</ion-row>

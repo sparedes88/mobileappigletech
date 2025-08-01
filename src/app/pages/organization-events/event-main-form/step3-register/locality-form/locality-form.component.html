@@ -1,0 +1,143 @@
+<ion-card
+  [ngClass]="{ 'card-invalid': !form.get('name')?.value && form.invalid }"
+  class="card-margin"
+>
+  <ion-item #info_item [id]="id" lines="none" [button]="true">
+    <ion-label>
+      <ion-text
+        [color]="!form.get('name')?.value && form.invalid ? 'danger' : 'medium'"
+        [ngStyle]="{ 'font-style': form.get('name')?.value ? '' : 'italic' }"
+      >
+        {{ form.get("name")?.value || "Fill this locality" }}
+      </ion-text>
+    </ion-label>
+    <ion-note slot="end">
+      <ion-text [color]="form.invalid ? 'danger' : 'medium'">
+        {{ ticket_cost }}
+      </ion-text>
+    </ion-note>
+  </ion-item>
+</ion-card>
+
+<!-- [presentingElement]="presentingElement" -->
+<ion-modal
+  #modal
+  [trigger]="id"
+  [initialBreakpoint]="0.85"
+  [breakpoints]="[0, 0.75, 0.85, 0.95, 1]"
+  [canDismiss]="canDismiss"
+  (willPresent)="onWillPresent()"
+>
+  <ng-template>
+    <div [formGroup]="copy_form" class="ion-page">
+      <ion-header>
+        <ion-toolbar>
+          <ion-title></ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="modal.dismiss()">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-card class="ion-no-margin ion-margin-bottom">
+          <ion-card-content>
+            <ion-list>
+              <ion-input
+                mode="md"
+                fill="outline"
+                type="text"
+                label="Name"
+                label-placement="floating"
+                formControlName="name"
+                class="form-control"
+                placeholder="The name of this locality"
+                [class.is-invalid]="
+                  copy_form.get('name')?.touched &&
+                  copy_form.get('name')?.invalid
+                "
+                [counter]="true"
+                maxlength="75"
+                [counterFormatter]="customCounterFormatter"
+              >
+              </ion-input>
+              <ion-input
+                mode="md"
+                fill="outline"
+                type="number"
+                label="Ticket cost"
+                label-placement="floating"
+                formControlName="cost"
+                class="form-control ion-text-right"
+                min="0"
+                placeholder="How much this locality costs"
+                [class.is-invalid]="
+                  copy_form.get('cost')?.touched &&
+                  copy_form.get('cost')?.invalid
+                "
+                errorText="Add a valid cost."
+                helperText="Leave empty or 0 if this locality is Free"
+              >
+              </ion-input>
+              <ion-input
+                mode="md"
+                fill="outline"
+                type="number"
+                label="Max number of guests"
+                label-placement="floating"
+                formControlName="max_guests_allowed"
+                class="form-control ion-text-right"
+                min="0"
+                placeholder="What is the maximum number of guests?"
+                [class.is-invalid]="
+                  copy_form.get('max_guests_allowed')?.touched &&
+                  copy_form.get('max_guests_allowed')?.invalid
+                "
+                helperText="Leave empty or 0 if there is no maximum quantity"
+              >
+              </ion-input>
+
+              <!-- Leave at 0 if there is no maximum quantity -->
+              <ion-textarea
+                class="ion-padding-top"
+                mode="md"
+                label="Description (optional)"
+                label-placement="stacked"
+                fill="outline"
+                placeholder="(Optional) Provide a description for this locality. "
+                formControlName="description"
+                [counter]="true"
+                maxlength="1000"
+                [counterFormatter]="customCounterFormatter"
+              ></ion-textarea>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+        <ion-row class="ion-justify-content-center">
+          <ion-col
+            size="8"
+            sizeMd="7"
+            sizeLg="6"
+            sizeXl="5"
+            class="ion-text-center"
+          >
+            <ion-button expand="block" (click)="submit(); modal.dismiss()">
+              Save
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-content>
+      <!-- <ion-content>
+        <ion-list>
+          <ion-item>
+             <ion-checkbox (ionChange)="checkboxChanged($event)">
+              Override Dismiss<br />
+              <ion-note class="ion-text-wrap"
+                >Toggle the checkbox to allow immediately dismissing the modal without a prompt.</ion-note
+              >
+            </ion-checkbox> 
+          </ion-item>
+        </ion-list>
+      </ion-content> -->
+    </div>
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,106 @@
+<ion-card *ngIf="is_button" class="ion-no-margin">
+  <ion-item
+    [ngClass]="{ 'is-invalid': invalid }"
+    lines="none"
+    [id]="id"
+    [button]="hide_icon ? null : true"
+  >
+    <ion-label
+      class="ion-text-nowrap"
+      *ngIf="value"
+      [innerHTML]="sanitized_value"
+    >
+    </ion-label>
+    <ion-label class="ion-text-nowrap" *ngIf="!value">
+      <ion-text
+        [color]="invalid ? 'danger' : 'medium'"
+        style="font-style: italic"
+      >
+        Please add some text
+      </ion-text>
+    </ion-label>
+  </ion-item>
+</ion-card>
+
+<ion-list *ngIf="!is_button">
+  <quill-editor
+    #quill
+    [(ngModel)]="value"
+    (ngModelChange)="onChange(this.value)"
+    (onEditorCreated)="registerEvents(quill)"
+  ></quill-editor>
+</ion-list>
+
+<ion-modal
+  *ngIf="is_button"
+  #modal
+  [trigger]="id"
+  [canDismiss]="canDismiss"
+  [presentingElement]="presentingElement"
+  (willPresent)="onWillPresent()"
+>
+  <ng-template>
+    <!-- <app-child
+      [modal]="modal"
+      (dismissChange)="onDismissChange($event)"
+    ></app-child> -->
+    <div class="ion-page">
+      <ion-header>
+        <ion-toolbar>
+          <ion-title></ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="modal.dismiss()">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-row style="height: 100%">
+          <quill-editor
+            #quill
+            [(ngModel)]="value"
+            (ngModelChange)="onChange(this.value)"
+            (onEditorCreated)="registerEvents(quill)"
+            [ngStyle]="{
+              height: determine_height
+            }"
+          ></quill-editor>
+        </ion-row>
+      </ion-content>
+      <!-- <ion-content>
+        <ion-list>
+          <ion-item>
+             <ion-checkbox (ionChange)="checkboxChanged($event)">
+              Override Dismiss<br />
+              <ion-note class="ion-text-wrap"
+                >Toggle the checkbox to allow immediately dismissing the modal without a prompt.</ion-note
+              >
+            </ion-checkbox> 
+          </ion-item>
+        </ion-list>
+      </ion-content> -->
+    </div>
+  </ng-template>
+</ion-modal>
+
+<ion-modal [isOpen]="isModalOpen">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Modal</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="setOpen(false)">Close</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <p>
+        <quill-editor
+          #quill
+          [(ngModel)]="value"
+          (ngModelChange)="onChange(this.value)"
+          (onEditorCreated)="registerEvents(quill)"
+        ></quill-editor>
+      </p>
+    </ion-content>
+  </ng-template>
+</ion-modal>

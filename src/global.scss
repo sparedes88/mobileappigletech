@@ -1,0 +1,221 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/* Temporarily commented out for build fix
+@import "~quill/dist/quill.core.css";
+@import "~quill/dist/quill.bubble.css";
+@import "~quill/dist/quill.snow.css";
+*/
+
+:root {
+  --ion-color-secondary: #e65100;
+  --ion-color-secondary-rgb: 230, 81, 0;
+  --ion-color-secondary-contrast: #fff;
+  --ion-color-secondary-contrast-rgb: 0, 0, 0;
+  --ion-color-secondary-shade: #ca4700;
+  --ion-color-secondary-tint: #e9621a;
+
+  --ion-color-cyan: #57ffd5;
+  --ion-color-cyan-rgb: 87, 255, 213;
+  --ion-color-cyan-contrast: #000000;
+  --ion-color-cyan-contrast-rgb: 0, 0, 0;
+  --ion-color-cyan-shade: #4de0bb;
+  --ion-color-cyan-tint: #68ffd9;
+  .ql-align-center {
+    text-align: center !important;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    to right,
+    rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 8%,
+    rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.135) 18%,
+    rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 33%
+  );
+  background-size: 800px 104px;
+  -webkit-animation-duration: 1s;
+  animation-duration: 1s;
+  animation: skeleton-loading 1s linear infinite alternate;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: -400px 0;
+    //linear-gradient(to right, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 8%, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.135) 18%, rgba(var(--background-rgb, var(--ion-text-color-rgb, 0, 0, 0)), 0.065) 33%);
+  }
+  100% {
+    //background-color: hsl(200, 20%, 95%);
+    background-position: 400px 0;
+  }
+}
+
+.ion-color-cyan {
+  --ion-color-base: var(--ion-color-cyan);
+  --ion-color-base-rgb: var(--ion-color-cyan-rgb);
+  --ion-color-contrast: var(--ion-color-cyan-contrast);
+  --ion-color-contrast-rgb: var(--ion-color-cyan-contrast-rgb);
+  --ion-color-shade: var(--ion-color-cyan-shade);
+  --ion-color-tint: var(--ion-color-cyan-tint);
+}
+
+hr {
+  background: gainsboro;
+  height: 2px;
+  margin: 0.5em -1.5em;
+}
+
+ion-card {
+  ion-list {
+    padding: 8px 0;
+  }
+}
+
+.card-invalid {
+  border-width: 1px;
+  border-color: var(--ion-color-danger);
+  border-style: solid;
+}
+
+.no-clickable {
+  pointer-events: none !important;
+}
+
+.ion-size-small {
+  font-size: small !important;
+}
+.ion-size-large {
+  font-size: large !important;
+}
+.ion-size-larger {
+  font-size: larger !important;
+}
+.ion-size-x-large {
+  font-size: x-large !important;
+}
+.ion-size-xx-large {
+  font-size: xx-large !important;
+}
+.ion-size-xxx-large {
+  font-size: xxx-large;
+  font-size: -webkit-xxx-large;
+}
+
+.page {
+  max-width: 1200px;
+}
+.max-padding {
+  padding-inline-start: 50px;
+  padding-inline-end: 50px;
+}
+
+.ion-no-margin-top {
+  margin-top: 0 !important;
+}
+
+@media screen and (max-width: 767px) {
+  /* Your CSS rules for screens with a width lower than 768px */
+  ion-card-content.max-padding {
+    padding: 4px;
+  }
+}
+
+@media screen and (min-width: 1200px) {
+  .page {
+    margin: auto;
+  }
+}
+
+ion-alert.custom-confirm-alert {
+  --backdrop-opacity: 0.7;
+}
+
+.custom-confirm-alert .alert-button-group {
+  padding: 8px;
+}
+
+button.alert-button.alert-button-confirm {
+  background-color: var(--ion-color-danger);
+  color: var(--ion-color-danger-contrast);
+}
+
+.md button.alert-button.alert-button-confirm {
+  border-radius: 4px;
+}
+
+.ios .custom-confirm-alert button.alert-button {
+  border: 0.55px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.2);
+}
+
+.ios button.alert-button.alert-button-cancel {
+  border-right: 0;
+  border-bottom-left-radius: 13px;
+  border-top-left-radius: 13px;
+}
+
+.ios button.alert-button.alert-button-confirm {
+  border-bottom-right-radius: 13px;
+  border-top-right-radius: 13px;
+}
+
+.cropper-save-button {
+  position: absolute;
+  z-index: 2;
+  right: -2px;
+  top: -4px;
+  --background: white;
+  --border-radius: 0px 0px 0px 8px;
+  --border-style: dashed;
+  --border-width: 1px;
+  width: 80px;
+  height: 40px;
+}
+app-image-placeholder.ion-no-border {
+  .img-container {
+    border-width: 0 !important;
+  }
+}
+
+ion-input.input-disabled {
+  pointer-events: none !important;
+}
+
+ion-toast.error-toast {
+  --background: var(--ion-color-danger-tint);
+  --color: var(--ion-color-danger-contrast);
+  --border-color: white;
+  --border-width: 1px;
+  --border-style: solid;
+}
+
+ion-toast.toast-custom {
+  --background: #373737;
+  --color: #fff;
+  --border-color: gainsboro;
+  --border-width: 1px;
+  --border-style: solid;
+}

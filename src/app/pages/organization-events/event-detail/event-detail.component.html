@@ -1,0 +1,476 @@
+<ion-header [translucent]="true">
+  <ion-toolbar *ngIf="!is_preview">
+    <ion-buttons slot="start">
+      <ion-back-button
+        [defaultHref]="'/' + idOrganization + '/events'"
+      ></ion-back-button>
+    </ion-buttons>
+    <ion-title> </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="page" *ngIf="organization && event">
+    <ion-row>
+      <ion-col size="12" class="ion-no-padding">
+        <app-image-placeholder
+          class="ion-no-border"
+          [src]="picture_banner"
+          [alt]="event?.name"
+          [aspect_ratio]="0.5626"
+          [is_background]="true"
+          [local_path]="is_preview && is_local_path"
+          [position]="event?.file_info"
+          [force_production]="true"
+        ></app-image-placeholder>
+      </ion-col>
+      <ion-col size="12" class="ion-no-padding">
+        <div
+          #title_name
+          class="ion-no-padding ion-padding-top ion-padding-horizontal"
+        >
+          <ion-text class="ion-hide-lg-up">
+            <h3>
+              {{
+                event.start_date | momentDate: "dddd, LL . LT" : event.timezone
+              }}
+            </h3>
+          </ion-text>
+          <ion-text>
+            <h1 class="ion-no-margin ion-margin-top">
+              {{ event.name }}
+            </h1>
+          </ion-text>
+        </div>
+      </ion-col>
+      <ion-col class="ion-padding-horizontal" size="12" sizeLg="8">
+        <div class="ion-hide-lg-up">
+          <ng-container *ngTemplateOutlet="location_and_cost"></ng-container>
+        </div>
+        <ion-row class="ion-justify-content-center">
+          <ion-col size="11" class="ion-hide-lg-up">
+            <hr />
+          </ion-col>
+          <ion-col size="12">
+            <ion-text>
+              <h2 class="ion-no-margin">About this event</h2>
+            </ion-text>
+            <ion-text color="medium">
+              <p class="ion-no-margin ion-margin-bottom">
+                <span [innerHTML]="event.description | safe: 'html'"> </span>
+              </p>
+            </ion-text>
+            <ion-accordion-group
+              [value]="width > 991 ? ['first'] : []"
+              *ngIf="event.description_items.length > 0"
+            >
+              <ion-accordion value="first">
+                <ion-item class="ion-hide-lg-up" slot="header">
+                  <ion-label color="secondary">Read more...</ion-label>
+                </ion-item>
+                <div class="ion-no-padding" slot="content">
+                  <div *ngFor="let item of event.description_items">
+                    <div *ngIf="item.idDescriptionType === 1">
+                      <div [innerHTML]="item.description | safe: 'html'"></div>
+                    </div>
+                    <div *ngIf="item.idDescriptionType === 2">
+                      <app-image-placeholder
+                        class="is-bordered"
+                        [src]="item?.file_info.src_path"
+                        [alt]="event?.name"
+                        [force_ratio]="true"
+                        [local_path]="is_preview"
+                      ></app-image-placeholder>
+                    </div>
+                    <div *ngIf="item.idDescriptionType === 3">
+                      <span
+                        #span_element
+                        [ngStyle]="getPaddingRatio(span_element)"
+                        class="video-container"
+                        [innerHTML]="sanitizeFrame(item)"
+                      ></span>
+                    </div>
+                  </div>
+                </div>
+              </ion-accordion>
+            </ion-accordion-group>
+          </ion-col>
+
+          <ion-col size="11">
+            <hr />
+          </ion-col>
+
+          <ion-col
+            size="12"
+            *ngIf="
+              event.location_info.location_place === 'virtual' ||
+              event.location_info.full_address
+            "
+          >
+            <ion-text>
+              <h2 class="ion-no-margin">Location</h2>
+            </ion-text>
+          </ion-col>
+          <ion-col
+            *ngIf="
+              event.location_info.location_place === 'virtual' ||
+              event.location_info.full_address
+            "
+            size="auto"
+            class="ion-align-self-center"
+          >
+            <ion-text color="secondary">
+              <i
+                [ngClass]="
+                  event.location_info.location_place === 'virtual'
+                    ? 'fas fa-desktop'
+                    : 'fas fa-map-marker-alt'
+                "
+              ></i>
+            </ion-text>
+          </ion-col>
+          <ion-col
+            *ngIf="
+              event.location_info.location_place === 'virtual' ||
+              event.location_info.full_address
+            "
+            class="ion-align-self-center"
+          >
+            <ion-text color="dark">
+              <h6
+                class="ion-no-margin"
+                *ngIf="event.location_info.location_place !== 'virtual'"
+              >
+                {{ event.location_info.full_address }}
+              </h6>
+              <h6
+                class="ion-no-margin"
+                *ngIf="event.location_info.location_place === 'virtual'"
+              >
+                <a [href]="event.location_info.link_site"> Event link </a>
+              </h6>
+              <span
+                *ngIf="
+                  event.location_info.location_place === 'virtual' &&
+                  event.location_info.instructions
+                "
+              >
+                Instructions <br />
+                <ion-text color="medium">
+                  <small>
+                    {{ event.location_info.instructions }}
+                  </small>
+                </ion-text>
+              </span>
+            </ion-text>
+          </ion-col>
+          <ion-col
+            size="12"
+            *ngIf="
+              event.location_info.location_place !== 'virtual' &&
+              event.location_info.lat &&
+              event.location_info.lng
+            "
+          >
+            <app-map-view
+              [locations]="[
+                {
+                  lat: event.location_info.lat,
+                  lng: event.location_info.lng,
+                  title: event.location_info.full_address
+                }
+              ]"
+              [height]="250"
+              [allow_street_view]="false"
+              [disable_scroll]="true"
+              [url]="event.location_info.url"
+            ></app-map-view>
+          </ion-col>
+        </ion-row>
+      </ion-col>
+      <ion-col
+        class="ion-padding-horizontal ion-hide-lg-down"
+        sizeLg="4"
+        [ngStyle]="{ top: -title_name.clientHeight + 'px' }"
+      >
+        <ng-container *ngTemplateOutlet="location_and_cost"></ng-container>
+      </ion-col>
+    </ion-row>
+  </div>
+  <div class="page" *ngIf="!organization || !event">
+    <ion-skeleton-text
+      style="width: 100%; height: 250px"
+      [animated]="true"
+    ></ion-skeleton-text>
+
+    <div class="ion-padding">
+      <ion-text>
+        <h3>
+          <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+        </h3>
+      </ion-text>
+      <ion-text>
+        <h1>
+          <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+        </h1>
+      </ion-text>
+
+      <ion-card class="ion-no-margin ion-margin-vertical">
+        <ion-card-content class="ion-padding">
+          <ion-row>
+            <ion-col size="auto" class="ion-align-self-center">
+              <div class="logo-container">
+                <app-image-placeholder
+                  [src]="organization?.logo"
+                  [alt]="organization?.name"
+                ></app-image-placeholder>
+              </div>
+            </ion-col>
+            <ion-col class="ion-align-self-center">
+              <ion-text>
+                <small>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                </small>
+                <h2>
+                  <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+                </h2>
+              </ion-text>
+            </ion-col>
+          </ion-row>
+        </ion-card-content>
+      </ion-card>
+      <ion-row>
+        <ion-col size="auto" class="ion-align-self-center">
+          <ion-text color="secondary">
+            <i class="info-icon fas fa-map-marker-alt ion-size-xx-large"></i>
+          </ion-text>
+        </ion-col>
+        <ion-col class="ion-align-self-center">
+          <ion-text color="dark">
+            <h6 class="ion-no-margin">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </h6>
+          </ion-text>
+        </ion-col>
+        <ion-col size="12"></ion-col>
+        <ion-col size="auto" class="ion-align-self-center">
+          <ion-text color="secondary">
+            <i class="info-icon fas fa-dollar-sign ion-size-xx-large"></i>
+          </ion-text>
+        </ion-col>
+        <ion-col class="ion-align-self-center">
+          <ion-text color="dark">
+            <h6 class="ion-no-margin">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </h6>
+          </ion-text>
+        </ion-col>
+      </ion-row>
+      <ion-row class="ion-justify-content-center">
+        <ion-col size="11">
+          <hr />
+        </ion-col>
+
+        <ion-col size="12">
+          <ion-text>
+            <h2 class="ion-no-margin">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </h2>
+          </ion-text>
+          <ion-text color="medium">
+            <p class="ion-no-margin ion-margin-bottom">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </p>
+          </ion-text>
+        </ion-col>
+
+        <ion-col size="11">
+          <hr />
+        </ion-col>
+
+        <ion-col size="12">
+          <ion-text>
+            <h2 class="ion-no-margin">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </h2>
+          </ion-text>
+        </ion-col>
+        <ion-col size="auto" class="ion-align-self-center">
+          <ion-text color="secondary">
+            <i class="fas fa-map-marker-alt"></i>
+          </ion-text>
+        </ion-col>
+        <ion-col class="ion-align-self-center">
+          <ion-text color="dark">
+            <h6 class="ion-no-margin">
+              <ion-skeleton-text [animated]="true"></ion-skeleton-text>
+            </h6>
+          </ion-text>
+        </ion-col>
+        <ion-col size="12">
+          <ion-skeleton-text
+            style="width: 100%; height: 250px"
+            [animated]="true"
+          ></ion-skeleton-text>
+        </ion-col>
+      </ion-row>
+    </div>
+  </div>
+</ion-content>
+<ion-footer
+  class="ion-hide-lg-up"
+  collapse="fade"
+  *ngIf="event && organization && !is_preview"
+>
+  <ion-row class="ion-justify-content-center">
+    <ion-col size="8" sizeMd="7" sizeLg="6" sizeXl="5" class="ion-text-center">
+      <ion-button color="secondary" expand="block" (click)="goToRegister()">
+        <ion-text color="light"> Register </ion-text>
+      </ion-button>
+    </ion-col>
+  </ion-row>
+</ion-footer>
+
+<ng-template #location_and_cost>
+  <ion-card class="ion-no-margin ion-margin-vertical">
+    <ion-card-content class="ion-padding">
+      <ion-row>
+        <ion-col size="auto" class="ion-align-self-center">
+          <div class="logo-container">
+            <app-image-placeholder
+              [src]="organization?.logo"
+              [alt]="organization?.name"
+            ></app-image-placeholder>
+          </div>
+        </ion-col>
+        <ion-col class="ion-align-self-center">
+          <ion-text>
+            <small> This is an event from: </small>
+            <h2>
+              {{ organization?.name }}
+            </h2>
+          </ion-text>
+        </ion-col>
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+  <ion-row>
+    <ion-col size="auto" class="ion-hide-lg-down ion-align-self-center">
+      <ion-text color="secondary">
+        <i class="info-icon far fa-clock ion-size-xx-large"></i>
+      </ion-text>
+    </ion-col>
+    <ion-col class="ion-hide-lg-down ion-align-self-center">
+      <ion-text color="dark">
+        <h6 class="ion-no-margin">
+          <ion-text>
+            {{
+              event.start_date | momentDate: "dddd, LL . LT" : event.timezone
+            }}
+          </ion-text>
+        </h6>
+      </ion-text>
+    </ion-col>
+
+    <!-- Address -->
+    <ion-col
+      *ngIf="
+        event.location_info.location_place === 'virtual' ||
+        event.location_info.full_address
+      "
+      size="12"
+    ></ion-col>
+    <ion-col
+      *ngIf="
+        event.location_info.location_place === 'virtual' ||
+        event.location_info.full_address
+      "
+      size="auto"
+      class="ion-align-self-center"
+    >
+      <ion-text color="secondary">
+        <i
+          [ngClass]="
+            event.location_info.location_place === 'virtual'
+              ? 'fas fa-desktop'
+              : 'fas fa-map-marker-alt'
+          "
+          class="info-icon ion-size-xx-large"
+        ></i>
+      </ion-text>
+    </ion-col>
+    <ion-col
+      *ngIf="
+        event.location_info.location_place === 'virtual' ||
+        event.location_info.full_address
+      "
+      class="ion-align-self-center"
+    >
+      <ion-text color="dark">
+        <h6
+          class="ion-no-margin"
+          *ngIf="event.location_info.location_place !== 'virtual'"
+        >
+          {{ event.location_info.full_address }}
+        </h6>
+        <h6
+          class="ion-no-margin"
+          *ngIf="event.location_info.location_place === 'virtual'"
+        >
+          <a [href]="event.location_info.link_site"> Event link </a>
+        </h6>
+        <span
+          *ngIf="
+            event.location_info.location_place === 'virtual' &&
+            event.location_info.instructions
+          "
+        >
+          Instructions <br />
+          <ion-text color="medium">
+            <small>
+              {{ event.location_info.instructions }}
+            </small>
+          </ion-text>
+        </span>
+      </ion-text>
+    </ion-col>
+    <ion-col
+      *ngIf="
+        event.location_info.location_place === 'virtual' ||
+        event.location_info.full_address
+      "
+      size="12"
+    ></ion-col>
+
+    <!-- Location -->
+    <ion-col size="auto" class="ion-align-self-center">
+      <ion-text color="secondary">
+        <i class="info-icon fas fa-dollar-sign ion-size-xx-large"></i>
+      </ion-text>
+    </ion-col>
+    <ion-col class="ion-align-self-center">
+      <ion-text color="dark">
+        <h6 class="ion-no-margin">
+          {{ ticket_cost }}
+        </h6>
+      </ion-text>
+    </ion-col>
+  </ion-row>
+
+  <ion-row
+    *ngIf="!is_preview"
+    class="ion-hide-lg-down ion-justify-content-center"
+  >
+    <ion-col
+      size="12"
+      sizeMd="10"
+      sizeLg="9"
+      sizeXl="7"
+      class="ion-text-center"
+    >
+      <ion-button color="secondary" expand="block" (click)="goToRegister()">
+        <ion-text color="light"> Register </ion-text>
+      </ion-button>
+    </ion-col>
+  </ion-row>
+</ng-template>

@@ -1,0 +1,50 @@
+ion-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+ion-radio {
+  --border-radius: 4px;
+  --inner-border-radius: 4px;
+
+  --color: #ddd;
+  --color-checked: var(--ion-color-secondary);
+}
+
+ion-radio.ios::part(container) {
+  width: 20px;
+  height: 20px;
+
+  border: 2px solid #ddd;
+  border-radius: 4px;
+}
+
+.radio-checked.ios::part(container) {
+  border-color: var(--ion-color-secondary);
+}
+
+/* Less than Large devices (desktops) */
+@media (max-width: 991.98px) {
+  .preview-row-container {
+    height: 40px;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    bottom: -15px;
+    position: relative;
+  }
+}
+@media (min-width: 992px) {
+  /* CSS rules for large devices */
+  .custom-card {
+    display: flex;
+    app-image-placeholder {
+      width: 100%;
+    }
+    ion-card-content {
+      width: 100%;
+      .preview-row-container {
+        top: calc(100% - 26px - 57px);
+        position: relative;
+      }
+    }
+  }
+}
