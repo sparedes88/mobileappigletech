@@ -21,6 +21,13 @@
   }
 }
 
+.church-title-header {
+  --color: black;
+  font-weight: 600;
+  font-size: 1.2rem;
+  text-shadow: none;
+}
+
 .no-scroll-top {
   --padding-top: 0;
   --offset-top: 0;
@@ -67,7 +74,7 @@
 
 .church-banner {
   width: calc(100% - 32px);
-  height: 350px;
+  height: 250px;
   overflow: hidden;
   position: relative;
   margin: 16px;
@@ -84,37 +91,39 @@
   }
 }
 
+.church-logo-overlay {
+  display: flex;
+  justify-content: center;
+  margin-top: -45px;
+  position: relative;
+  z-index: 10;
+  
+  ion-avatar {
+    width: 90px;
+    height: 90px;
+    border: 4px solid white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+
 .church-header {
   display: flex;
+  flex-direction: column;
   align-items: center;
   padding: 1rem;
   gap: 1rem;
   background: transparent;
-  margin-top: 220px;
+  margin-top: 20px;
   position: relative;
-  z-index: 10;
-  border-radius: 20px 20px 0 0;
-  
-  .church-logo {
-    ion-avatar {
-      width: 80px;
-      height: 80px;
-      border: none;
-      background: transparent;
-      
-      &::part(native) {
-        background: transparent;
-      }
-      
-      img {
-        background: transparent;
-      }
-    }
-  }
+  text-align: center;
   
   .church-info {
-    flex: 1;
-    
     h1 {
       margin: 0 0 0.5rem 0;
       font-size: 1.5rem;

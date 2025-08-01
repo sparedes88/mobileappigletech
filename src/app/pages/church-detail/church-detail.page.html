@@ -5,6 +5,7 @@
         <ion-icon name="arrow-back"></ion-icon>
       </ion-button>
     </ion-buttons>
+    <ion-title class="church-title-header">{{ church?.nombre || 'Church' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -42,22 +43,20 @@
       />
     </div>
 
-    <br>
+    <!-- Church Logo Overlay -->
+    <div class="church-logo-overlay" *ngIf="getChurchLogoUrl()">
+      <ion-avatar>
+        <img 
+          [src]="getChurchLogoUrl()" 
+          [alt]="church.nombre + ' logo'"
+          (error)="onImageError($event, 'business-outline')"
+        />
+      </ion-avatar>
+    </div>
     
     <!-- Church Header -->
     <div class="church-header">
-      <div class="church-logo" *ngIf="getChurchLogoUrl()">
-        <ion-avatar>
-          <img 
-            [src]="getChurchLogoUrl()" 
-            [alt]="church.nombre + ' logo'"
-            (error)="onImageError($event, 'business-outline')"
-          />
-        </ion-avatar>
-      </div>
-      
       <div class="church-info">
-        <h1>{{ church.nombre }}</h1>
         <div class="church-details" *ngIf="church.city || church.state">
           <ion-icon name="location-outline"></ion-icon>
           <span>
