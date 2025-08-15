@@ -9,6 +9,10 @@ export const environment = {
   stripe_key: 'pk_test_1oZ34jJFJPKacd1IuoFccKJu',
   redirect_url: 'http://localhost:8100',
   site_url: 'http://localhost:8100',
+  // Church-specific configuration (disabled for development)
+  singleChurchMode: false,
+  churchId: '',
+  churchName: '',
   firebase: {
     apiKey: 'AIzaSyCY_XOuio1JgIW6EmUhmP7SCbUj8fXQJw0',
     authDomain: 'igletechv1.firebaseapp.com',

@@ -8,12 +8,18 @@
     "start": "ng serve",
     "build": "ng build",
     "build:prod": "ng build --configuration production",
+    "build:church": "ng build --configuration church",
+    "build:search": "ng build --configuration search",
     "build:vercel": "ng build --configuration production --output-path=dist",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
     "appflow:build": "if [ \"$CI_PLATFORM\" != \"web\" ]; then CI_BUILD_NUMBER=$(($CI_BUILD_NUMBER + 1)) npx trapeze run appflow.yml -y --$CI_PLATFORM; fi && npm run build",
-    "iphone_13": "ionic capacitor run ios --target=\"F7BE2B62-8B76-4295-8C26-830C908CADB5\""
+    "iphone_13": "ionic capacitor run ios --target=\"F7BE2B62-8B76-4295-8C26-830C908CADB5\"",
+    "build:church-android": "npm run build:church && npx cap sync android && npx cap build android",
+    "build:search-android": "npm run build:search && npx cap sync android --config capacitor.search.config.ts && npx cap build android",
+    "sync:church": "npm run build:church && npx cap sync android",
+    "sync:search": "npm run build:search && npx cap sync android --config capacitor.search.config.ts"
   },
   "private": true,
   "dependencies": {

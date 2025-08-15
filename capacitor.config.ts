@@ -1,18 +1,28 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.e2outlook.iglesiatechevents',
-  appName: 'Iglesia Tech Events',
+  appId: 'com.basedetados',
+  appName: 'Base de Datos',
   webDir: 'www',
   server: {
     androidScheme: 'https'
   },
   plugins: {
-    LiveUpdates: {
-      appId: 'bbad44ab',
-      channel: 'Production',
-      autoUpdateMethod: 'background',
-      maxVersions: 2,
+    SplashScreen: {
+      launchShowDuration: 3000,
+      launchAutoHide: true,
+      launchFadeOutDuration: 3000,
+      backgroundColor: "#ffffffff",
+      androidSplashResourceName: "splash",
+      androidScaleType: "CENTER_CROP",
+      showSpinner: true,
+      androidSpinnerStyle: "large",
+      iosSpinnerStyle: "small",
+      spinnerColor: "#999999",
+      splashFullScreen: true,
+      splashImmersive: true,
+      layoutName: "launch_screen",
+      useDialog: true,
     }
   }
 };

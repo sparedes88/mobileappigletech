@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Church APK Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+        .progress {
+            width: 100%;
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 25%;
+            transition: width 0.3s;
+        }
+        .instructions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏛️ Church APK Generator</h1>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Step 1: Church Information -->
+        <div class="step active" id="step1">
+            <h2>Step 1: Church Information</h2>
+            <div class="instructions">
+                <p>Enter your church's details to create a customized mobile app.</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="churchId">Church ID (from Firebase):</label>
+                <input type="text" id="churchId" placeholder="e.g., church-123 or Firebase document ID" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="churchName">Church Name:</label>
+                <input type="text" id="churchName" placeholder="e.g., First Baptist Church" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="appName">App Name:</label>
+                <input type="text" id="appName" placeholder="e.g., First Baptist Events" required>
+            </div>
+            
+            <button class="btn" onclick="nextStep()">Next →</button>
+        </div>
+
+        <!-- Step 2: App Configuration -->
+        <div class="step" id="step2">
+            <h2>Step 2: App Configuration</h2>
+            <div class="instructions">
+                <p>Configure technical settings for your app.</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="appId">App Package ID:</label>
+                <input type="text" id="appId" placeholder="com.yourchurch.events" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="theme">App Theme:</label>
+                <select id="theme">
+                    <option value="default">Default Theme</option>
+                    <option value="light">Light Theme</option>
+                    <option value="dark">Dark Theme</option>
+                </select>
+            </div>
+            
+            <button class="btn" onclick="prevStep()">← Previous</button>
+            <button class="btn" onclick="nextStep()">Next →</button>
+        </div>
+
+        <!-- Step 3: Build Options -->
+        <div class="step" id="step3">
+            <h2>Step 3: Build Options</h2>
+            <div class="instructions">
+                <p>Choose how you want to build your app.</p>
+            </div>
+            
+            <div class="form-group">
+                <label>Build Method:</label>
+                <div>
+                    <input type="radio" id="github" name="buildMethod" value="github" checked>
+                    <label for="github">GitHub Actions (Automatic)</label>
+                </div>
+                <div>
+                    <input type="radio" id="local" name="buildMethod" value="local">
+                    <label for="local">Local Build (Download Config)</label>
+                </div>
+                <div>
+                    <input type="radio" id="cloud" name="buildMethod" value="cloud">
+                    <label for="cloud">Cloud Build Service</label>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="prevStep()">← Previous</button>
+            <button class="btn" onclick="nextStep()">Next →</button>
+        </div>
+
+        <!-- Step 4: Generate -->
+        <div class="step" id="step4">
+            <h2>Step 4: Generate Your App</h2>
+            <div class="instructions">
+                <p>Review your configuration and generate your church-specific app.</p>
+            </div>
+            
+            <div id="summary"></div>
+            
+            <button class="btn" onclick="generateApp()">🚀 Generate Church App</button>
+            <button class="btn" onclick="prevStep()">← Previous</button>
+        </div>
+
+        <!-- Step 5: Download -->
+        <div class="step" id="step5">
+            <h2>🎉 Your App is Ready!</h2>
+            <div class="instructions">
+                <p>Your church-specific app has been configured. Choose your download option:</p>
+            </div>
+            
+            <div id="downloadOptions">
+                <button class="btn" onclick="downloadConfig()">📁 Download Configuration Files</button>
+                <button class="btn" onclick="viewInstructions()">📋 View Build Instructions</button>
+                <button class="btn" onclick="openGitHub()">🔗 Build on GitHub Actions</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            // Show current step
+            document.getElementById('step' + step).classList.add('active');
+            updateProgress();
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                if (currentStep === 3) {
+                    updateSummary();
+                }
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        function updateSummary() {
+            const churchName = document.getElementById('churchName').value;
+            const appName = document.getElementById('appName').value;
+            const churchId = document.getElementById('churchId').value;
+            const appId = document.getElementById('appId').value;
+            
+            document.getElementById('summary').innerHTML = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                    <h3>Configuration Summary:</h3>
+                    <p><strong>Church Name:</strong> ${churchName}</p>
+                    <p><strong>App Name:</strong> ${appName}</p>
+                    <p><strong>Church ID:</strong> ${churchId}</p>
+                    <p><strong>App Package:</strong> ${appId}</p>
+                </div>
+            `;
+        }
+
+        function generateApp() {
+            // Simulate generation process
+            setTimeout(() => {
+                currentStep = 5;
+                showStep(currentStep);
+            }, 1000);
+        }
+
+        function downloadConfig() {
+            const config = generateConfigFiles();
+            downloadFile('church-app-config.zip', config);
+        }
+
+        function generateConfigFiles() {
+            const churchId = document.getElementById('churchId').value;
+            const churchName = document.getElementById('churchName').value;
+            const appName = document.getElementById('appName').value;
+            const appId = document.getElementById('appId').value;
+
+            // Generate environment file content
+            const envContent = `export const environment = {
+  production: true,
+  base_url: 'https://iglesia-tech-api.e2api.com',
+  api_url: '',
+  stripe_key: 'pk_test_1oZ34jJFJPKacd1IuoFccKJu',
+  redirect_url: 'https://redirect.iglesiatech.app',
+  site_url: 'https://events.iglesiatech.app',
+  singleChurchMode: true,
+  churchId: '${churchId}',
+  churchName: '${churchName}',
+  firebase: {
+    apiKey: 'AIzaSyCY_XOuio1JgIW6EmUhmP7SCbUj8fXQJw0',
+    authDomain: 'igletechv1.firebaseapp.com',
+    projectId: 'igletechv1',
+    storageBucket: 'igletechv1.firebasestorage.app',
+    messagingSenderId: '656473490321',
+    appId: '1:656473490321:web:0ed1496532e9c6be8ad030',
+    measurementId: 'G-F6BKQ4VWQJ'
+  }
+};
+environment.api_url = \`\${environment.base_url}/api/iglesiaTechApp\`;`;
+
+            // Generate capacitor config
+            const capacitorConfig = `import { CapacitorConfig } from '@capacitor/cli';
+const config: CapacitorConfig = {
+  appId: '${appId}',
+  appName: '${appName}',
+  webDir: 'www',
+  bundledWebRuntime: false
+};
+export default config;`;
+
+            return { envContent, capacitorConfig };
+        }
+
+        function downloadFile(filename, content) {
+            // Create downloadable files
+            const instructions = `
+# ${document.getElementById('appName').value} - Build Instructions
+
+## 1. Replace Files
+- Copy environment.church.ts to src/environments/
+- Copy capacitor.config.ts to project root
+
+## 2. Build Commands
+\`\`\`bash
+npm run build:church
+npx cap sync android
+npx cap open android
+\`\`\`
+
+## 3. Build APK in Android Studio
+- Open Android Studio
+- Build > Build Bundle(s) / APK(s) > Build APK(s)
+- APK will be in android/app/build/outputs/apk/debug/
+
+Your church app will start directly at the church page!
+            `;
+            
+            const blob = new Blob([instructions], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'build-instructions.txt';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        function openGitHub() {
+            window.open('https://github.com/yourusername/yourrepo/actions/workflows/build-church-apk.yml', '_blank');
+        }
+
+        function viewInstructions() {
+            alert('Build instructions downloaded! Check your downloads folder.');
+        }
+    </script>
+</body>
+</html>

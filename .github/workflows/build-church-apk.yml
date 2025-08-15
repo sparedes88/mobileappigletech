@@ -1,0 +1,116 @@
+name: Build Church-Specific APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      church_id:
+        description: 'Church ID from Firebase'
+        required: true
+        type: string
+      church_name:
+        description: 'Church Name'
+        required: true
+        type: string
+      app_name:
+        description: 'App Name'
+        required: true
+        type: string
+      app_id:
+        description: 'App ID (com.yourchurch.events)'
+        required: true
+        type: string
+        default: 'com.church.events'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Setup Java
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Create church environment
+      run: |
+        cat > src/environments/environment.church.ts << EOF
+        export const environment = {
+          production: true,
+          base_url: 'https://iglesia-tech-api.e2api.com',
+          api_url: '',
+          stripe_key: 'pk_test_1oZ34jJFJPKacd1IuoFccKJu',
+          redirect_url: 'https://redirect.iglesiatech.app',
+          site_url: 'https://events.iglesiatech.app',
+          singleChurchMode: true,
+          churchId: '${{ github.event.inputs.church_id }}',
+          churchName: '${{ github.event.inputs.church_name }}',
+          firebase: {
+            apiKey: 'AIzaSyCY_XOuio1JgIW6EmUhmP7SCbUj8fXQJw0',
+            authDomain: 'igletechv1.firebaseapp.com',
+            projectId: 'igletechv1',
+            storageBucket: 'igletechv1.firebasestorage.app',
+            messagingSenderId: '656473490321',
+            appId: '1:656473490321:web:0ed1496532e9c6be8ad030',
+            measurementId: 'G-F6BKQ4VWQJ'
+          }
+        };
+        environment.api_url = \`\${environment.base_url}/api/iglesiaTechApp\`;
+        EOF
+        
+    - name: Update Capacitor config
+      run: |
+        cat > capacitor.config.ts << EOF
+        import { CapacitorConfig } from '@capacitor/cli';
+        const config: CapacitorConfig = {
+          appId: '${{ github.event.inputs.app_id }}',
+          appName: '${{ github.event.inputs.app_name }}',
+          webDir: 'www',
+          bundledWebRuntime: false
+        };
+        export default config;
+        EOF
+        
+    - name: Build web assets
+      run: npm run build:church
+      
+    - name: Add Android platform
+      run: npx cap add android
+      
+    - name: Sync to Android
+      run: npx cap sync android
+      
+    - name: Build APK
+      run: |
+        cd android
+        chmod +x ./gradlew
+        ./gradlew assembleDebug
+        
+    - name: Upload APK
+      uses: actions/upload-artifact@v3
+      with:
+        name: ${{ github.event.inputs.church_name }}-app.apk
+        path: android/app/build/outputs/apk/debug/app-debug.apk
+        
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        tag_name: ${{ github.event.inputs.church_id }}-v1.0
+        name: ${{ github.event.inputs.church_name }} App
+        files: android/app/build/outputs/apk/debug/app-debug.apk
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

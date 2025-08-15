@@ -1,11 +1,12 @@
 import { NgModule } from '@angular/core';
 import { ActivatedRouteSnapshot, PreloadAllModules, RouterModule, RouterStateSnapshot, Routes } from '@angular/router';
 import { AuthGuard, UserIsLoggedInGuard } from './guards/user-is-logged-in.guard';
+import { environment } from '../environments/environment';
 
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'search',
+    redirectTo: environment.production && environment.singleChurchMode ? `church/${environment.churchId}` : 'search',
     pathMatch: 'full'
   },
   {
