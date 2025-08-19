@@ -47,12 +47,6 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>We need access to your camera for the following options: adding your profile photo, adding banners and informational images to your events.</string>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>We need access to save photos to your gallery for the following options: adding your profile photo, adding banners and informational images to your events.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your gallery for the following options: adding your profile photo, adding banners and informational images to your events.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>
