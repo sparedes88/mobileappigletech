@@ -5,10 +5,10 @@ export const environment = {
   stripe_key: 'pk_test_1oZ34jJFJPKacd1IuoFccKJu',
   redirect_url: 'https://redirect.iglesiatech.app',
   site_url: 'https://events.iglesiatech.app',
-  // Church-specific configuration
+  // Church-specific configuration (ACM EL SHADDAI CHURCH)
   singleChurchMode: true,
-  churchId: 'YOUR_CHURCH_ID_HERE', // Replace with actual church ID
-  churchName: 'YOUR_CHURCH_NAME', // Replace with actual church name
+  churchId: '11665', // ACM EL SHADDAI CHURCH
+  churchName: 'ACM EL SHADDAI CHURCH', // Specific church app
   firebase: {
     apiKey: 'AIzaSyCY_XOuio1JgIW6EmUhmP7SCbUj8fXQJw0',
     authDomain: 'igletechv1.firebaseapp.com',
