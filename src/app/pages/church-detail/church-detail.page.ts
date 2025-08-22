@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
-import { FirebaseService, Church } from 'src/app/services/firebase.service';
+import { AlertController, ModalController } from '@ionic/angular';
+import { FirebaseService, Church, EventInstance } from 'src/app/services/firebase.service';
 import { AppSettingsService } from 'src/app/services/app-settings.service';
 
 export interface QuickCard {
@@ -362,6 +362,13 @@ export class ChurchDetailPage implements OnInit {
       return;
     }
 
+    // Handle Events type - show Firebase events
+    if (card.path === 'events') {
+      console.log('🎪 Loading events from Firebase...');
+      await this.showChurchEvents();
+      return;
+    }
+
     // For any other card types, show coming soon
     console.log(`🚀 Feature "${card.path}" coming soon`);
     await this.showComingSoonAlert(card.label, `The ${card.label} feature is coming soon!`);
@@ -375,6 +382,101 @@ export class ChurchDetailPage implements OnInit {
       header: `${title} - Coming Soon!`,
       message: message,
       buttons: ['OK']
+    });
+    await alert.present();
+  }
+
+  /**
+   * Show church events from Firebase
+   */
+  private async showChurchEvents() {
+    if (!this.church?.idIglesia) {
+      console.error('❌ No church ID available for events');
+      await this.showComingSoonAlert('Events', 'Unable to load events. Church information not available.');
+      return;
+    }
+
+    try {
+      // Show loading (we'll use a simpler approach since AlertController doesn't support spinners)
+      console.log('🔄 Loading events for church:', this.church.idIglesia);
+
+      // Fetch events from Firebase
+      const events = await this.firebaseService.getChurchEvents(this.church.idIglesia);
+
+      if (events.length === 0) {
+        await this.showNoEventsAlert();
+        return;
+      }
+
+      // Show events in an alert
+      await this.showEventsAlert(events);
+
+    } catch (error) {
+      console.error('❌ Error loading church events:', error);
+      await this.showComingSoonAlert('Events', 'Sorry, there was an error loading events. Please try again later.');
+    }
+  }
+
+  /**
+   * Show no events available alert
+   */
+  private async showNoEventsAlert() {
+    const alert = await this.alertCtrl.create({
+      header: 'No Upcoming Events',
+      message: `${this.church?.nombre} has no upcoming events scheduled at this time.`,
+      buttons: ['OK']
+    });
+    await alert.present();
+  }
+
+  /**
+   * Show events in a formatted alert
+   */
+  private async showEventsAlert(events: EventInstance[]) {
+    const eventsText = events.slice(0, 10).map((event, index) => {
+      // Format date from MM-DD-YYYY to readable format
+      const dateParts = event.startDate.split('-');
+      const eventDate = new Date(parseInt(dateParts[2]), parseInt(dateParts[0]) - 1, parseInt(dateParts[1]));
+      const formattedDate = eventDate.toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+      
+      // Format time
+      const timeFormat = event.startHour || '00:00';
+      const [hours, minutes] = timeFormat.split(':');
+      const eventTime = new Date();
+      eventTime.setHours(parseInt(hours), parseInt(minutes));
+      const formattedTime = eventTime.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit',
+        hour12: true 
+      });
+
+      return `${index + 1}. ${event.title}\n   📅 ${formattedDate} at ${formattedTime}`;
+    }).join('\n\n');
+
+    const message = events.length > 10 
+      ? `${eventsText}\n\n... and ${events.length - 10} more events`
+      : eventsText;
+
+    const alert = await this.alertCtrl.create({
+      header: `Upcoming Events (${events.length})`,
+      message: message,
+      buttons: [
+        {
+          text: 'View All Events',
+          handler: () => {
+            // Navigate to full events page
+            this.router.navigate(['/', this.church?.idIglesia, 'events']);
+          }
+        },
+        {
+          text: 'Close',
+          role: 'cancel'
+        }
+      ]
     });
     await alert.present();
   }

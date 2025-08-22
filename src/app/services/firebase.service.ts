@@ -18,6 +18,31 @@ export interface Church {
   description?: string;
 }
 
+export interface EventInstance {
+  id: string;
+  parentEventId: string;
+  categoryId?: string;
+  subcategoryId?: string;
+  churchId: string;
+  title: string;
+  startDate: string; // MM-DD-YYYY format
+  endDate: string; // MM-DD-YYYY format
+  startHour: string; // HH:MM format
+  endHour: string; // HH:MM format
+  imageUrl?: string;
+  useSubcategoryImage?: boolean;
+  instanceNumber: number;
+  isRecurring?: boolean;
+  recurrencePattern?: string; // daily, weekly, biweekly, monthly, yearly
+  isDeleted?: boolean;
+  removed?: boolean;
+  status?: string;
+  instanceTitle?: string;
+  order?: number;
+  description?: string;
+  location?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -382,6 +407,115 @@ export class FirebaseService {
     } catch (error) {
       console.error(`❌ Error getting card details for card ${card.id}:`, error);
       return card; // Return original card if there's an error
+    }
+  }
+
+  /**
+   * Fetch future events for a specific church from Firebase
+   * @param churchId - The church ID to filter events
+   * @returns Promise<EventInstance[]> - Array of future events
+   */
+  async getChurchEvents(churchId: string): Promise<EventInstance[]> {
+    try {
+      console.log(`🎪 Fetching events for church: ${churchId}`);
+      
+      // Get today's date in MM-DD-YYYY format (Firebase format)
+      const today = new Date();
+      const todayFormatted = String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                            String(today.getDate()).padStart(2, '0') + '-' + 
+                            today.getFullYear();
+      
+      console.log(`📅 Filtering events from date: ${todayFormatted}`);
+      
+      // Query eventInstances collection for future events of this church
+      const eventsCollection = collection(this.firestore, 'eventInstances');
+      const eventsQuery = query(
+        eventsCollection,
+        where('churchId', '==', churchId),
+        where('startDate', '>=', todayFormatted),
+        orderBy('startDate', 'asc'),
+        orderBy('startHour', 'asc')
+      );
+      
+      const querySnapshot = await getDocs(eventsQuery);
+      const events: EventInstance[] = querySnapshot.docs
+        .map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        } as EventInstance))
+        .filter(event => !event.isDeleted && !event.removed); // Filter out deleted events
+      
+      console.log(`✅ Found ${events.length} future events for church ${churchId}`);
+      
+      // Log first few events for debugging
+      if (events.length > 0) {
+        events.slice(0, 3).forEach((event, index) => {
+          console.log(`📋 Event ${index + 1}: "${event.title}" on ${event.startDate} at ${event.startHour}`);
+        });
+      }
+      
+      return events;
+    } catch (error) {
+      console.error(`❌ Error fetching events for church ${churchId}:`, error);
+      
+      // Fallback: try to get events from church subcollection
+      try {
+        console.log(`🔄 Trying fallback: church/${churchId}/events subcollection`);
+        const churchEventsCollection = collection(this.firestore, `churches/${churchId}/events`);
+        const fallbackQuery = query(churchEventsCollection, where('active', '==', true));
+        const fallbackSnapshot = await getDocs(fallbackQuery);
+        
+        const fallbackEvents: EventInstance[] = fallbackSnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            parentEventId: doc.id,
+            churchId: churchId,
+            title: data['title'] || 'Event',
+            startDate: data['date'] || '',
+            endDate: data['date'] || '',
+            startHour: data['time'] || '00:00',
+            endHour: data['endTime'] || '23:59',
+            description: data['description'] || '',
+            location: data['location'] || '',
+            imageUrl: data['image'] || '',
+            instanceNumber: 1,
+            order: 1
+          } as EventInstance;
+        });
+        
+        console.log(`✅ Fallback found ${fallbackEvents.length} events`);
+        return fallbackEvents;
+      } catch (fallbackError) {
+        console.error(`❌ Fallback also failed:`, fallbackError);
+        return [];
+      }
+    }
+  }
+
+  /**
+   * Get event details by ID
+   * @param eventId - The event instance ID
+   * @returns Promise<EventInstance | null>
+   */
+  async getEventDetails(eventId: string): Promise<EventInstance | null> {
+    try {
+      console.log(`🎪 Fetching event details for: ${eventId}`);
+      
+      // Try eventInstances collection first
+      const eventDoc = await getDoc(doc(this.firestore, 'eventInstances', eventId));
+      
+      if (eventDoc.exists()) {
+        const eventData = { id: eventDoc.id, ...eventDoc.data() } as EventInstance;
+        console.log(`✅ Found event: "${eventData.title}"`);
+        return eventData;
+      }
+      
+      console.log(`⚠️ Event ${eventId} not found in eventInstances`);
+      return null;
+    } catch (error) {
+      console.error(`❌ Error fetching event details for ${eventId}:`, error);
+      return null;
     }
   }
 }
