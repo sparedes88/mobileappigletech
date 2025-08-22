@@ -44,7 +44,7 @@
       <img 
         [src]="getChurchBannerUrl()" 
         [alt]="church.nombre + ' banner'"
-        (error)="onImageError($event, 'image-outline')"
+        (error)="hideElement($event)"
       />
     </div>
 
@@ -54,7 +54,7 @@
         <img 
           [src]="getChurchLogoUrl()" 
           [alt]="church.nombre + ' logo'"
-          (error)="onImageError($event, 'business-outline')"
+          (error)="hideElement($event)"
         />
       </ion-avatar>
     </div>
@@ -91,12 +91,19 @@
               [class.hide-text]="card.hideText"
               (click)="handleCardClick(card)"
             >
-              <div class="card-background" *ngIf="card.background">
+              <div class="card-background">
+                <!-- Show image only if card has background and image loads successfully -->
                 <img 
+                  *ngIf="card.background && !card.imageError"
                   [src]="getCardImageUrl(card)" 
                   [alt]="card.label"
-                  (error)="onImageError($event, 'apps-outline')"
+                  (error)="card.imageError = true"
+                  (load)="card.imageError = false"
                 />
+                <!-- Show gradient fallback if no background or image failed to load -->
+                <div *ngIf="!card.background || card.imageError" class="gradient-fallback">
+                  <div class="gradient-text">{{ card.label }}</div>
+                </div>
               </div>
               <div class="card-content">
                 <div class="card-overlay"></div>
@@ -116,12 +123,19 @@
                 [class.hide-text]="card.hideText"
                 (click)="handleCardClick(card)"
               >
-                <div class="card-background" *ngIf="card.background">
+                <div class="card-background">
+                  <!-- Show image only if card has background and image loads successfully -->
                   <img 
+                    *ngIf="card.background && !card.imageError"
                     [src]="getCardImageUrl(card)" 
                     [alt]="card.label"
-                    (error)="onImageError($event, 'apps-outline')"
+                    (error)="card.imageError = true"
+                    (load)="card.imageError = false"
                   />
+                  <!-- Show gradient fallback if no background or image failed to load -->
+                  <div *ngIf="!card.background || card.imageError" class="gradient-fallback">
+                    <div class="gradient-text">{{ card.label }}</div>
+                  </div>
                 </div>
                 <div class="card-content">
                   <div class="card-overlay"></div>

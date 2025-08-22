@@ -630,4 +630,333 @@ export class FirebaseService {
       return null;
     }
   }
+
+  /**
+   * Get gallery images for a church or specific category/subcategory
+   * @param churchId - The church ID
+   * @param categoryId - Optional category ID to filter gallery items
+   * @param subcategoryId - Optional subcategory ID to filter gallery items
+   * @returns Promise<any[]> - Array of gallery items
+   */
+  async getChurchGallery(churchId: string, categoryId?: string, subcategoryId?: string): Promise<any[]> {
+    try {
+      console.log(`🖼️ Fetching gallery images for church: ${churchId}${categoryId ? `, category: ${categoryId}` : ''}${subcategoryId ? `, subcategory: ${subcategoryId}` : ''}`);
+      
+      // Try church-specific gallery subcollection first
+      try {
+        const churchGalleryCollection = collection(this.firestore, `churches/${churchId}/gallery`);
+        console.log(`🔍 Trying collection path: churches/${churchId}/gallery`);
+        
+        let galleryQuery = query(
+          churchGalleryCollection,
+          orderBy('order', 'asc')
+        );
+        
+        // Add filters if provided
+        if (categoryId && subcategoryId) {
+          console.log(`🔍 Filtering by categoryId: ${categoryId} AND subcategoryId: ${subcategoryId}`);
+          galleryQuery = query(
+            churchGalleryCollection,
+            where('categoryId', '==', categoryId),
+            where('subcategoryId', '==', subcategoryId),
+            orderBy('order', 'asc')
+          );
+        } else if (categoryId) {
+          console.log(`🔍 Filtering by categoryId: ${categoryId}`);
+          galleryQuery = query(
+            churchGalleryCollection,
+            where('categoryId', '==', categoryId),
+            orderBy('order', 'asc')
+          );
+        }
+        
+        const churchGallerySnapshot = await getDocs(galleryQuery);
+        console.log(`📊 Query returned ${churchGallerySnapshot.docs.length} documents`);
+        
+        if (churchGallerySnapshot.docs.length > 0) {
+          console.log(`📄 Sample document data:`, churchGallerySnapshot.docs[0].data());
+        }
+        
+        const galleryItems = churchGallerySnapshot.docs.map(doc => {
+          const data = doc.data();
+          console.log(`📸 Processing gallery item:`, { id: doc.id, data });
+          return {
+            id: doc.id,
+            churchId: churchId,
+            categoryId: data['categoryId'],
+            subcategoryId: data['subcategoryId'],
+            imageUrl: this.getFullImageUrl(data['imageUrl'] || data['image']),
+            title: data['title'],
+            description: data['description'],
+            order: data['order'] || 0,
+            isActive: data['isActive'],
+            createdAt: data['createdAt'],
+            ...data
+          };
+        });
+        
+        console.log(`✅ Found ${galleryItems.length} gallery items`);
+        return galleryItems;
+      } catch (subCollectionError) {
+        console.log('🔍 Church gallery subcollection not accessible:', subCollectionError);
+        
+        // Try alternative: check if gallery exists in the subcategory document itself
+        if (categoryId && subcategoryId) {
+          console.log('🔍 Trying to find gallery in subcategory document...');
+          try {
+            const categoryDoc = await this.getCategoryById(categoryId);
+            if (categoryDoc && categoryDoc.subcategories) {
+              const subcategory = categoryDoc.subcategories.find((sub: any) => sub.id === subcategoryId);
+              console.log('📄 Found subcategory document:', subcategory);
+              
+              if (subcategory && subcategory.gallery && Array.isArray(subcategory.gallery)) {
+                console.log('📸 Found gallery array in subcategory:', subcategory.gallery);
+                const galleryItems = subcategory.gallery.map((item: any, index: number) => ({
+                  id: `gallery_${index}`,
+                  churchId: churchId,
+                  categoryId: categoryId,
+                  subcategoryId: subcategoryId,
+                  imageUrl: this.getFullImageUrl(item.imageUrl || item.image || item.url),
+                  title: item.title || item.name,
+                  description: item.description,
+                  order: item.order || index,
+                  isActive: true,
+                  createdAt: item.createdAt || new Date()
+                }));
+                
+                console.log(`✅ Found ${galleryItems.length} gallery items in subcategory document`);
+                return galleryItems;
+              }
+            }
+          } catch (docError) {
+            console.log('🔍 Could not check category document for gallery:', docError);
+          }
+        }
+        
+        console.log('ℹ️ No gallery items found - this may be normal if no gallery exists');
+        return [];
+      }
+    } catch (error) {
+      console.warn(`⚠️ Could not access gallery for church ${churchId}:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Get files for a specific category/subcategory
+   * @param churchId - The church ID
+   * @param categoryId - Optional category ID to filter files
+   * @param subcategoryId - Optional subcategory ID to filter files
+   * @returns Promise<any[]> - Array of file items
+   */
+  async getSubcategoryFiles(churchId: string, categoryId?: string, subcategoryId?: string): Promise<any[]> {
+    try {
+      console.log(`📄 Fetching files for church: ${churchId}${categoryId ? `, category: ${categoryId}` : ''}${subcategoryId ? `, subcategory: ${subcategoryId}` : ''}`);
+      
+      // Try church-specific files subcollection first
+      try {
+        const churchFilesCollection = collection(this.firestore, `churches/${churchId}/files`);
+        let filesQuery = query(
+          churchFilesCollection,
+          orderBy('order', 'asc')
+        );
+        
+        // Add filters if provided
+        if (categoryId && subcategoryId) {
+          filesQuery = query(
+            churchFilesCollection,
+            where('categoryId', '==', categoryId),
+            where('subcategoryId', '==', subcategoryId),
+            orderBy('order', 'asc')
+          );
+        } else if (categoryId) {
+          filesQuery = query(
+            churchFilesCollection,
+            where('categoryId', '==', categoryId),
+            orderBy('order', 'asc')
+          );
+        }
+        
+        const querySnapshot = await getDocs(filesQuery);
+        const files = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            churchId: churchId,
+            categoryId: data['categoryId'],
+            subcategoryId: data['subcategoryId'],
+            fileName: data['fileName'],
+            fileUrl: this.getFullImageUrl(data['fileUrl'] || data['url']),
+            fileType: data['fileType'],
+            fileSize: data['fileSize'],
+            title: data['title'],
+            description: data['description'],
+            order: data['order'] || 0,
+            isActive: data['isActive'],
+            createdAt: data['createdAt'],
+            ...data
+          };
+        });
+        
+        console.log(`✅ Found ${files.length} files`);
+        return files;
+      } catch (subCollectionError) {
+        console.log('🔍 Church files subcollection not accessible:', subCollectionError);
+        
+        // Try alternative: check if files exist in the subcategory document itself
+        if (categoryId && subcategoryId) {
+          console.log('🔍 Trying to find files in subcategory document...');
+          try {
+            const categoryDoc = await this.getCategoryById(categoryId);
+            if (categoryDoc && categoryDoc.subcategories) {
+              const subcategory = categoryDoc.subcategories.find((sub: any) => sub.id === subcategoryId);
+              console.log('📄 Found subcategory document:', subcategory);
+              
+              if (subcategory && subcategory.files && Array.isArray(subcategory.files)) {
+                console.log('📁 Found files array in subcategory:', subcategory.files);
+                const files = subcategory.files.map((item: any, index: number) => ({
+                  id: `file_${index}`,
+                  churchId: churchId,
+                  categoryId: categoryId,
+                  subcategoryId: subcategoryId,
+                  fileName: item.fileName || item.name,
+                  fileUrl: this.getFullImageUrl(item.fileUrl || item.url),
+                  fileType: item.fileType || item.type,
+                  fileSize: item.fileSize || item.size,
+                  title: item.title || item.name,
+                  description: item.description,
+                  order: item.order || index,
+                  isActive: item.isActive !== false,
+                  createdAt: item.createdAt || new Date()
+                }));
+                
+                console.log(`✅ Found ${files.length} files in subcategory document`);
+                return files;
+              }
+            }
+          } catch (docError) {
+            console.log('🔍 Could not check category document for files:', docError);
+          }
+        }
+        
+        console.log('ℹ️ No files found - this may be normal if no files exist');
+        return [];
+      }
+    } catch (error) {
+      console.warn(`⚠️ Could not access files for church ${churchId}:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Get forms for a specific category/subcategory
+   * @param churchId - The church ID
+   * @param categoryId - Optional category ID to filter forms
+   * @param subcategoryId - Optional subcategory ID to filter forms
+   * @returns Promise<any[]> - Array of form items
+   */
+  async getSubcategoryForms(churchId: string, categoryId?: string, subcategoryId?: string): Promise<any[]> {
+    try {
+      console.log(`📋 Fetching forms for church: ${churchId}${categoryId ? `, category: ${categoryId}` : ''}${subcategoryId ? `, subcategory: ${subcategoryId}` : ''}`);
+      
+      // Try church-specific forms subcollection first
+      try {
+        const formsCollection = collection(this.firestore, `churches/${churchId}/forms`);
+        
+        // Build query based on parameters
+        let formsQuery = query(
+          formsCollection,
+          where('isActive', '==', true),
+          orderBy('order', 'asc')
+        );
+        
+        // Add category filter if provided
+        if (categoryId) {
+          formsQuery = query(
+            formsCollection,
+            where('categoryId', '==', categoryId),
+            where('isActive', '==', true),
+            orderBy('order', 'asc')
+          );
+        }
+        
+        // Add subcategory filter if provided
+        if (subcategoryId) {
+          formsQuery = query(
+            formsCollection,
+            where('categoryId', '==', categoryId),
+            where('subcategoryId', '==', subcategoryId),
+            where('isActive', '==', true),
+            orderBy('order', 'asc')
+          );
+        }
+        
+        const querySnapshot = await getDocs(formsQuery);
+        const forms = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            churchId: churchId,
+            categoryId: data['categoryId'],
+            subcategoryId: data['subcategoryId'],
+            title: data['title'],
+            description: data['description'],
+            formUrl: data['formUrl'],
+            formType: data['formType'] || 'form',
+            isRequired: data['isRequired'] || false,
+            order: data['order'] || 0,
+            isActive: data['isActive'],
+            createdAt: data['createdAt'],
+            ...data
+          };
+        });
+        
+        console.log(`✅ Found ${forms.length} forms`);
+        return forms;
+      } catch (subCollectionError) {
+        console.log('🔍 Church forms subcollection not accessible:', subCollectionError);
+        
+        // Try alternative: check if forms exist in the subcategory document itself
+        if (categoryId && subcategoryId) {
+          console.log('🔍 Trying to find forms in subcategory document...');
+          try {
+            const categoryDoc = await this.getCategoryById(categoryId);
+            if (categoryDoc && categoryDoc.subcategories) {
+              const subcategory = categoryDoc.subcategories.find((sub: any) => sub.id === subcategoryId);
+              console.log('📄 Found subcategory document:', subcategory);
+              
+              if (subcategory && subcategory.forms && Array.isArray(subcategory.forms)) {
+                console.log('📋 Found forms array in subcategory:', subcategory.forms);
+                const forms = subcategory.forms.map((item: any, index: number) => ({
+                  id: `form_${index}`,
+                  churchId: churchId,
+                  categoryId: categoryId,
+                  subcategoryId: subcategoryId,
+                  title: item.title || item.name,
+                  description: item.description,
+                  formUrl: item.formUrl || item.url,
+                  formType: item.formType || item.type || 'form',
+                  isRequired: item.isRequired || false,
+                  order: item.order || index,
+                  isActive: item.isActive !== false,
+                  createdAt: item.createdAt || new Date()
+                }));
+                
+                console.log(`✅ Found ${forms.length} forms in subcategory document`);
+                return forms;
+              }
+            }
+          } catch (docError) {
+            console.log('🔍 Could not check category document for forms:', docError);
+          }
+        }
+        
+        console.log('ℹ️ No forms found - this may be normal if no forms exist');
+        return [];
+      }
+    } catch (error) {
+      console.error(`❌ Error fetching forms for church ${churchId}:`, error);
+      return [];
+    }
+  }
 }

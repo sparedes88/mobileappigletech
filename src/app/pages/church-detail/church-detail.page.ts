@@ -12,6 +12,9 @@ export interface QuickCard {
   order: number;
   hideText: boolean;
   
+  // Image loading state
+  imageError?: boolean;
+  
   // Horizontal scrolling
   horizontalScroll?: boolean;
   horizontalGroupId?: string;
@@ -184,16 +187,20 @@ export class ChurchDetailPage implements OnInit {
     });
 
     // Create final card groups array
-    this.cardGroups = [
-      // Add vertical cards as individual groups
-      ...verticalCards.map(card => ({
+    this.cardGroups = [];
+
+    // Add all vertical cards as one group if any exist
+    if (verticalCards.length > 0) {
+      verticalCards.sort((a, b) => a.order - b.order);
+      this.cardGroups.push({
         type: 'vertical' as const,
-        order: card.order,
-        cards: [card]
-      })),
-      // Add horizontal groups
-      ...Object.values(groups)
-    ];
+        order: Math.min(...verticalCards.map(card => card.order)),
+        cards: verticalCards
+      });
+    }
+
+    // Add horizontal groups
+    this.cardGroups.push(...Object.values(groups));
 
     // Sort all groups by order (lowest to highest)
     this.cardGroups.sort((a, b) => {
@@ -203,6 +210,8 @@ export class ChurchDetailPage implements OnInit {
     });
 
     console.log('📋 Organized cards into groups:', this.cardGroups);
+    console.log('📊 Total vertical cards:', verticalCards.length);
+    console.log('📊 Total horizontal groups:', Object.keys(groups).length);
   }
 
   /**
@@ -531,22 +540,12 @@ export class ChurchDetailPage implements OnInit {
   }
 
   /**
-   * Handle image loading errors
+   * Hide an element when image fails to load
    */
-  onImageError(event: any, fallbackIcon: string = 'business-outline') {
-    const img = event.target;
-    const parent = img.parentElement;
-    
-    // Hide the img and show an icon instead
-    img.style.display = 'none';
-    
-    // Create ion-icon element if it doesn't exist
-    if (!parent.querySelector('ion-icon')) {
-      const icon = document.createElement('ion-icon');
-      icon.name = fallbackIcon;
-      icon.style.fontSize = '48px';
-      icon.style.color = 'var(--ion-color-medium)';
-      parent.appendChild(icon);
+  hideElement(event: any) {
+    const element = event.target as HTMLElement;
+    if (element) {
+      element.style.display = 'none';
     }
   }
 

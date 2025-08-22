@@ -295,12 +295,63 @@
     }
   }
   
-  // Fallback styling when no background image
-  &:not(:has(.card-background)) {
-    background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+  // Gradient fallback for cards without images
+  .gradient-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, 
+      rgba(99, 102, 241, 0.8),
+      rgba(168, 85, 247, 0.8),
+      rgba(236, 72, 153, 0.8)
+    );
+    animation: gradientShift 6s ease infinite;
+    position: relative;
+    transition: all 0.3s ease;
     
-    .card-text h3 {
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.3), 
+        transparent
+      );
+      animation: shine 3s ease-in-out infinite;
+      transition: animation-duration 0.3s ease;
+    }
+    
+    .gradient-text {
       color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      text-align: center;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+      position: relative;
+      padding: 0 16px;
+      line-height: 1.2;
+      transition: transform 0.3s ease, font-size 0.3s ease;
+    }
+  }
+  
+  &:hover .gradient-fallback {
+    animation-duration: 3s;
+    transform: scale(1.02);
+    
+    &::before {
+      animation-duration: 1.5s;
+    }
+    
+    .gradient-text {
+      transform: scale(1.05);
+      font-size: 1.25rem;
     }
   }
 }
@@ -368,6 +419,47 @@
         font-size: 0.9rem;
       }
     }
+  }
+}
+
+// Gradient animations
+@keyframes gradientShift {
+  0%, 100% {
+    background: linear-gradient(135deg, 
+      rgba(99, 102, 241, 0.8),
+      rgba(168, 85, 247, 0.8),
+      rgba(236, 72, 153, 0.8)
+    );
+  }
+  25% {
+    background: linear-gradient(135deg, 
+      rgba(236, 72, 153, 0.8),
+      rgba(249, 115, 22, 0.8),
+      rgba(245, 158, 11, 0.8)
+    );
+  }
+  50% {
+    background: linear-gradient(135deg, 
+      rgba(245, 158, 11, 0.8),
+      rgba(34, 197, 94, 0.8),
+      rgba(59, 130, 246, 0.8)
+    );
+  }
+  75% {
+    background: linear-gradient(135deg, 
+      rgba(59, 130, 246, 0.8),
+      rgba(99, 102, 241, 0.8),
+      rgba(168, 85, 247, 0.8)
+    );
+  }
+}
+
+@keyframes shine {
+  0% {
+    left: -100%;
+  }
+  50%, 100% {
+    left: 100%;
   }
 }
 

@@ -46,13 +46,17 @@
     <!-- Subcategories -->
     <div *ngIf="subcategories.length > 0">
       <ion-card *ngFor="let subcategory of subcategories" class="subcategory-card">
-        <!-- Subcategory Image -->
-        <div class="subcategory-image-container" *ngIf="getSubcategoryImageUrl(subcategory)">
+        <!-- Subcategory Image with gradient fallback -->
+        <div class="subcategory-image-container">
           <img 
+            *ngIf="getSubcategoryImageUrl(subcategory)"
             [src]="getSubcategoryImageUrl(subcategory)" 
             [alt]="subcategory.name + ' image'"
             (error)="onImageError($event, 'image-outline')"
           />
+          <div *ngIf="!getSubcategoryImageUrl(subcategory)" class="gradient-fallback">
+            <div class="gradient-text">{{ subcategory.name }}</div>
+          </div>
         </div>
 
         <ion-card-header (click)="onSubcategoryClick(subcategory)" class="clickable-header">

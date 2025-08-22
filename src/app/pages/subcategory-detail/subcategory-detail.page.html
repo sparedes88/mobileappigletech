@@ -10,12 +10,6 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">{{ subcategory?.name || 'Subcategory Details' }}</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
   <!-- Loading State -->
   <div *ngIf="loading" class="ion-text-center ion-padding">
     <ion-spinner></ion-spinner>
@@ -34,37 +28,427 @@
   </div>
 
   <!-- Subcategory Details -->
-  <div *ngIf="!loading && !error && subcategory" class="subcategory-details">
+  <div *ngIf="!loading && !error" class="subcategory-container">
     
-    <!-- Subcategory Image -->
-    <div class="subcategory-image-container" *ngIf="getSubcategoryImageUrl()">
+    <!-- Church Banner -->
+    <div class="church-banner" *ngIf="getChurchBannerUrl()">
       <img 
-        [src]="getSubcategoryImageUrl()" 
-        [alt]="subcategory.name + ' image'"
+        [src]="getChurchBannerUrl()" 
+        [alt]="church?.nombre + ' banner'"
         (error)="onImageError($event, 'image-outline')"
       />
     </div>
 
-    <!-- Subcategory Info -->
-    <div class="subcategory-info ion-padding">
-      <h1>{{ subcategory.name }}</h1>
-      
-      <div *ngIf="subcategory.description" class="description-section">
-        <h3>Description</h3>
-        <p>{{ subcategory.description }}</p>
+    <!-- Church Logo Overlay -->
+    <div class="church-logo-overlay" *ngIf="getChurchLogoUrl()">
+      <ion-avatar>
+        <img 
+          [src]="getChurchLogoUrl()" 
+          [alt]="church?.nombre + ' logo'"
+          (error)="onImageError($event, 'business-outline')"
+        />
+      </ion-avatar>
+    </div>
+    
+    <!-- Church Header -->
+    <div class="church-header" *ngIf="church && (church.city || church.state || church.denomination)">
+      <div class="church-info">
+        <div class="church-details" *ngIf="church.city || church.state">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>
+            <span *ngIf="church.city">{{ church.city }}</span>
+            <span *ngIf="church.city && church.state">, </span>
+            <span *ngIf="church.state">{{ church.state }}</span>
+          </span>
+        </div>
+        <div class="church-details" *ngIf="church.denomination">
+          <ion-icon name="library-outline"></ion-icon>
+          <span>{{ church.denomination }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Breadcrumb Navigation -->
+    <div class="breadcrumb-nav">
+      <ion-chip color="medium" outline="true">
+        <ion-icon name="bookmark-outline"></ion-icon>
+        <ion-label>{{ categoryName || 'Category' }}</ion-label>
+      </ion-chip>
+      <ion-icon name="chevron-forward-outline" color="medium"></ion-icon>
+      <ion-chip color="primary">
+        <ion-icon name="document-outline"></ion-icon>
+        <ion-label>{{ subcategory?.name || 'Subcategory' }}</ion-label>
+      </ion-chip>
+    </div>
+
+    <!-- Subcategory Hero Section -->
+    <div class="subcategory-hero">
+      <!-- Subcategory Image -->
+      <div class="subcategory-image-container">
+        <img 
+          *ngIf="getSubcategoryImageUrl()"
+          [src]="getSubcategoryImageUrl()" 
+          [alt]="subcategory?.name + ' image'"
+          (error)="onImageError($event, 'image-outline')"
+          class="subcategory-image"
+        />
+        <div *ngIf="!getSubcategoryImageUrl()" class="gradient-fallback">
+          <div class="gradient-text">{{ subcategory?.name }}</div>
+        </div>
       </div>
 
-      <!-- Additional subcategory details can be added here -->
-      <div class="details-section">
-        <h3>Details</h3>
-        <ion-item lines="none">
-          <ion-icon name="bookmark-outline" slot="start" color="primary"></ion-icon>
-          <ion-label>
-            <h3>Category</h3>
-            <p>{{ categoryName || 'Unknown Category' }}</p>
-          </ion-label>
-        </ion-item>
+      <!-- Subcategory Title -->
+      <div class="subcategory-title-section">
+        <h1 class="subcategory-title">{{ subcategory?.name }}</h1>
+        <div class="subcategory-meta">
+          <ion-chip color="primary" fill="outline">
+            <ion-icon name="bookmark-outline"></ion-icon>
+            <ion-label>{{ categoryName }}</ion-label>
+          </ion-chip>
+        </div>
       </div>
+    </div>
+
+    <!-- Subcategory Content -->
+    <div class="subcategory-content">
+      
+      <!-- Description Card -->
+      <ion-card class="description-card" *ngIf="subcategory?.description">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="document-text-outline" color="primary"></ion-icon>
+            Description
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p class="description-text">{{ subcategory.description }}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Details Card -->
+      <ion-card class="details-card">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="information-circle-outline" color="primary"></ion-icon>
+            Details
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="detail-item">
+            <ion-icon name="bookmark-outline" color="primary"></ion-icon>
+            <div class="detail-content">
+              <h4>Category</h4>
+              <p>{{ categoryName || 'Unknown Category' }}</p>
+            </div>
+          </div>
+          
+          <div class="detail-item" *ngIf="subcategory?.id">
+            <ion-icon name="finger-print-outline" color="primary"></ion-icon>
+            <div class="detail-content">
+              <h4>ID</h4>
+              <p>{{ subcategory.id }}</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Action Card -->
+      <ion-card class="action-card">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="play-circle-outline" color="primary"></ion-icon>
+            Actions
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="action-buttons">
+            <ion-button expand="block" fill="outline" color="primary" (click)="goBack()">
+              <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
+              Back to Categories
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Media & Files Section -->
+      
+      <!-- Forms Section -->
+      <ion-card class="forms-card" *ngIf="forms && forms.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="document-attach-outline" color="warning"></ion-icon>
+            Forms ({{ forms.length }})
+          </ion-card-title>
+          <ion-card-subtitle>
+            Fill out and submit forms related to this subcategory
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="forms-list">
+            <div 
+              *ngFor="let form of forms" 
+              class="form-item"
+              (click)="openForm(form)"
+            >
+              <div class="form-icon-container">
+                <ion-icon name="document-attach" color="warning" class="form-icon"></ion-icon>
+              </div>
+              <div class="form-info">
+                <h4 class="form-title">{{ form.title || form.name || 'Untitled Form' }}</h4>
+                <p class="form-details">
+                  <span class="form-type">{{ form.type || 'Form' }}</span>
+                  <span class="form-status" *ngIf="form.isActive">• Active</span>
+                  <span class="form-status inactive" *ngIf="!form.isActive">• Inactive</span>
+                </p>
+                <p class="form-description" *ngIf="form.description">{{ form.description }}</p>
+                <div class="form-fields-info" *ngIf="form.fields && form.fields.length > 0">
+                  <ion-chip color="warning" fill="outline" size="small">
+                    <ion-icon name="list-outline"></ion-icon>
+                    <ion-label>{{ form.fields.length }} fields</ion-label>
+                  </ion-chip>
+                </div>
+              </div>
+              <div class="form-actions">
+                <ion-button fill="clear" color="warning" size="small">
+                  <ion-icon name="open-outline"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Form Creation Info -->
+          <div class="form-creation-info" *ngIf="forms.length > 0">
+            <ion-note color="medium">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              Click on any form to view details and submit an entry
+            </ion-note>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      
+      <!-- Videos Section -->
+      <ion-card class="media-card" *ngIf="videoFiles && videoFiles.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="videocam-outline" color="danger"></ion-icon>
+            Videos ({{ videoFiles.length }})
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="media-grid">
+            <div 
+              *ngFor="let video of videoFiles" 
+              class="media-item video-item"
+              (click)="openFile(video)"
+            >
+              <div class="media-thumbnail">
+                <ion-icon name="play-circle" class="play-icon"></ion-icon>
+                <img 
+                  *ngIf="video.thumbnailUrl"
+                  [src]="video.thumbnailUrl" 
+                  [alt]="video.title || 'Video thumbnail'"
+                  class="video-thumbnail"
+                />
+                <div *ngIf="!video.thumbnailUrl" class="gradient-fallback">
+                  <ion-icon name="videocam" class="fallback-icon"></ion-icon>
+                </div>
+              </div>
+              <div class="media-info">
+                <h4 class="media-title">{{ video.title || video.fileName || 'Untitled Video' }}</h4>
+                <p class="media-details">
+                  <span class="media-type">{{ video.fileType || 'Video' }}</span>
+                  <span class="media-size" *ngIf="video.fileSize"> • {{ formatFileSize(video.fileSize) }}</span>
+                </p>
+                <p class="media-description" *ngIf="video.description">{{ video.description }}</p>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Audio Section -->
+      <ion-card class="media-card" *ngIf="audioFiles && audioFiles.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="musical-notes-outline" color="secondary"></ion-icon>
+            Audio ({{ audioFiles.length }})
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="media-list">
+            <div 
+              *ngFor="let audio of audioFiles" 
+              class="media-item audio-item"
+              (click)="openFile(audio)"
+            >
+              <div class="media-icon-container">
+                <ion-icon name="musical-notes" color="secondary" class="media-icon"></ion-icon>
+              </div>
+              <div class="media-info">
+                <h4 class="media-title">{{ audio.title || audio.fileName || 'Untitled Audio' }}</h4>
+                <p class="media-details">
+                  <span class="media-type">{{ audio.fileType || 'Audio' }}</span>
+                  <span class="media-size" *ngIf="audio.fileSize"> • {{ formatFileSize(audio.fileSize) }}</span>
+                </p>
+                <p class="media-description" *ngIf="audio.description">{{ audio.description }}</p>
+              </div>
+              <div class="media-actions">
+                <ion-icon name="play-outline" color="secondary"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Documents Section -->
+      <ion-card class="media-card" *ngIf="documentFiles && documentFiles.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="document-text-outline" color="tertiary"></ion-icon>
+            Documents ({{ documentFiles.length }})
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="media-list">
+            <div 
+              *ngFor="let document of documentFiles" 
+              class="media-item document-item"
+              (click)="openFile(document)"
+            >
+              <div class="media-icon-container">
+                <ion-icon [name]="getFileIcon(document)" color="tertiary" class="media-icon"></ion-icon>
+              </div>
+              <div class="media-info">
+                <h4 class="media-title">{{ document.title || document.fileName || 'Untitled Document' }}</h4>
+                <p class="media-details">
+                  <span class="media-type">{{ document.fileType || 'Document' }}</span>
+                  <span class="media-size" *ngIf="document.fileSize"> • {{ formatFileSize(document.fileSize) }}</span>
+                </p>
+                <p class="media-description" *ngIf="document.description">{{ document.description }}</p>
+              </div>
+              <div class="media-actions">
+                <ion-icon name="download-outline" color="tertiary"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Gallery Section -->
+      <ion-card class="gallery-card" *ngIf="galleryItems && galleryItems.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="images-outline" color="primary"></ion-icon>
+            Gallery ({{ galleryItems.length }})
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="gallery-grid">
+            <div 
+              *ngFor="let item of galleryItems" 
+              class="gallery-item"
+              (click)="openGalleryItem(item)"
+            >
+              <img 
+                [src]="item.imageUrl" 
+                [alt]="item.title || 'Gallery image'"
+                (error)="onImageError($event, 'image-outline')"
+                class="gallery-image"
+              />
+              <div class="gallery-overlay" *ngIf="item.title">
+                <p class="gallery-title">{{ item.title }}</p>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Image Files Section -->
+      <ion-card class="media-card" *ngIf="imageFiles && imageFiles.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="image-outline" color="success"></ion-icon>
+            Images ({{ imageFiles.length }})
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="gallery-grid">
+            <div 
+              *ngFor="let image of imageFiles" 
+              class="gallery-item image-file-item"
+              (click)="openFile(image)"
+            >
+              <img 
+                [src]="image.fileUrl" 
+                [alt]="image.title || 'Image file'"
+                (error)="onImageError($event, 'image-outline')"
+                class="gallery-image"
+              />
+              <div class="gallery-overlay">
+                <p class="gallery-title">{{ image.title || image.fileName || 'Image' }}</p>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Other Files Section -->
+      <ion-card class="media-card" *ngIf="otherFiles && otherFiles.length > 0">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="folder-outline" color="medium"></ion-icon>
+            Other Files ({{ otherFiles.length }})
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="media-list">
+            <div 
+              *ngFor="let file of otherFiles" 
+              class="media-item other-item"
+              (click)="openFile(file)"
+            >
+              <div class="media-icon-container">
+                <ion-icon [name]="getFileIcon(file)" color="medium" class="media-icon"></ion-icon>
+              </div>
+              <div class="media-info">
+                <h4 class="media-title">{{ file.title || file.fileName || 'Untitled File' }}</h4>
+                <p class="media-details">
+                  <span class="media-type">{{ file.fileType || 'Unknown type' }}</span>
+                  <span class="media-size" *ngIf="file.fileSize"> • {{ formatFileSize(file.fileSize) }}</span>
+                </p>
+                <p class="media-description" *ngIf="file.description">{{ file.description }}</p>
+              </div>
+              <div class="media-actions">
+                <ion-icon name="download-outline" color="medium"></ion-icon>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Empty State for Gallery, Files, and Forms -->
+      <ion-card class="empty-state-card" *ngIf="(!galleryItems || galleryItems.length === 0) && (!files || files.length === 0) && (!forms || forms.length === 0) && !loading">
+        <ion-card-content class="ion-text-center">
+          <ion-icon name="folder-open-outline" size="large" color="medium"></ion-icon>
+          <h3>No Content Available</h3>
+          <p>No videos, audio, documents, images, gallery items, or forms are currently available for this subcategory.</p>
+          <div class="empty-state-chips">
+            <ion-chip color="light" *ngIf="files && files.length === 0">
+              <ion-icon name="document-outline"></ion-icon>
+              <ion-label>0 Files</ion-label>
+            </ion-chip>
+            <ion-chip color="light" *ngIf="galleryItems && galleryItems.length === 0">
+              <ion-icon name="images-outline"></ion-icon>
+              <ion-label>0 Gallery Items</ion-label>
+            </ion-chip>
+            <ion-chip color="light" *ngIf="forms && forms.length === 0">
+              <ion-icon name="document-attach-outline"></ion-icon>
+              <ion-label>0 Forms</ion-label>
+            </ion-chip>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
     </div>
   </div>
 </ion-content>

@@ -16,7 +16,15 @@ const routes: Routes = [
   },
   {
     path: 'church/:churchId',
+    loadChildren: () => import('./pages/course-categories/course-categories.module').then(m => m.CourseCategoriesPageModule)
+  },
+  {
+    path: 'church/:churchId/church-detail',
     loadChildren: () => import('./pages/church-detail/church-detail.module').then(m => m.ChurchDetailPageModule)
+  },
+  {
+    path: 'church/:churchId/card/:cardType/:categoryIds',
+    loadChildren: () => import('./pages/course-categories/course-categories.module').then(m => m.CourseCategoriesPageModule)
   },
   {
     path: 'church/:churchId/course-categories/:categoryIds',
