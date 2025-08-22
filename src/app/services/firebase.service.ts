@@ -319,6 +319,118 @@ export class FirebaseService {
   }
 
   /**
+   * Get course topics for a specific church from Firebase
+   * @param churchId The church ID to fetch topics for
+   * @returns Promise<any[]> Array of topic documents
+   */
+  async getTopics(churchId: string): Promise<any[]> {
+    try {
+      console.log(`🏷️ Fetching course topics for church: "${churchId}" (type: ${typeof churchId})`);
+      
+      // First try without orderBy in case some documents don't have order field
+      const topicsQuery = query(
+        collection(this.firestore, 'coursetopics'), 
+        where('churchId', '==', churchId)
+      );
+      
+      console.log('🔍 Executing topics query...');
+      const querySnapshot = await getDocs(topicsQuery);
+      console.log(`📊 Query returned ${querySnapshot.docs.length} documents`);
+      
+      // If no results with string, try with number
+      if (querySnapshot.docs.length === 0 && !isNaN(Number(churchId))) {
+        console.log('🔄 No results with string churchId, trying with number...');
+        const numericQuery = query(
+          collection(this.firestore, 'coursetopics'), 
+          where('churchId', '==', Number(churchId))
+        );
+        const numericSnapshot = await getDocs(numericQuery);
+        console.log(`📊 Numeric query returned ${numericSnapshot.docs.length} documents`);
+        
+        if (numericSnapshot.docs.length > 0) {
+          const topics = numericSnapshot.docs.map(doc => {
+            const data = doc.data();
+            console.log(`📄 Processing topic document ${doc.id}:`, {
+              name: data['name'],
+              churchId: data['churchId'],
+              categories: data['categories'],
+              order: data['order']
+            });
+            return {
+              id: doc.id,
+              ...data,
+              categories: data['categories'] || []
+            } as any;
+          });
+          
+          topics.sort((a, b) => {
+            const orderA = a.order || 999;
+            const orderB = b.order || 999;
+            return orderA - orderB;
+          });
+          
+          console.log(`✅ Found ${topics.length} course topics with numeric churchId`);
+          return topics;
+        }
+      }
+      
+      const topics = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        console.log(`📄 Processing topic document ${doc.id}:`, {
+          name: data['name'],
+          churchId: data['churchId'],
+          categories: data['categories'],
+          order: data['order']
+        });
+        return {
+          id: doc.id,
+          ...data,
+          // Ensure categories array exists
+          categories: data['categories'] || []
+        } as any;
+      });
+      
+      // Sort by order field if it exists, otherwise keep original order
+      topics.sort((a, b) => {
+        const orderA = a.order || 999;
+        const orderB = b.order || 999;
+        return orderA - orderB;
+      });
+      
+      console.log(`✅ Found ${topics.length} course topics for church ${churchId}`);
+      
+      // Log topics structure for debugging
+      if (topics.length > 0) {
+        topics.forEach(topic => {
+          console.log(`🏷️ Topic: ${topic.name || 'Unnamed'} (${topic.id}) - ${topic.categories?.length || 0} category IDs`);
+          if (topic.categories?.length > 0) {
+            console.log(`  ↳ Category IDs: ${topic.categories.join(', ')}`);
+          }
+        });
+      } else {
+        console.log(`⚠️ No topics found for church ${churchId}. Checking collection existence...`);
+        // Try to query the collection without where clause to see if it exists
+        const allTopicsQuery = query(collection(this.firestore, 'coursetopics'));
+        const allTopicsSnapshot = await getDocs(allTopicsQuery);
+        console.log(`📊 Total topics in collection: ${allTopicsSnapshot.docs.length}`);
+        if (allTopicsSnapshot.docs.length > 0) {
+          console.log('🔍 Sample topics in collection:');
+          allTopicsSnapshot.docs.slice(0, 3).forEach(doc => {
+            const data = doc.data();
+            console.log(`  📄 ${doc.id}: churchId="${data['churchId']}" (type: ${typeof data['churchId']}), name="${data['name']}"`);
+          });
+        }
+      }
+      
+      return topics;
+    } catch (error) {
+      console.error(`❌ Error fetching course topics for church ${churchId}:`, error);
+      console.error('❌ Error details:', error);
+      return [];
+    }
+  }
+
+  /**
    * Get a specific course category by ID
    */
   async getCategoryById(categoryId: string): Promise<any | null> {

@@ -11,7 +11,9 @@ import { FirebaseService } from '../../services/firebase.service';
 export class CourseCategoriesPage implements OnInit {
   churchId: string = '';
   categoryIds: string[] = [];
+  topics: any[] = [];
   categories: any[] = [];
+  church: any = null;
   loading = true;
   error = '';
   cardLabel: string = 'Course Categories'; // Default fallback
@@ -43,32 +45,110 @@ export class CourseCategoriesPage implements OnInit {
   async loadCategories() {
     try {
       this.loading = true;
-      console.log('🔄 Loading categories for church:', this.churchId);
+      console.log('🔄 Loading church data, topics and categories for church:', this.churchId);
+      console.log('🔍 Category IDs from URL:', this.categoryIds);
       
-      // Load all categories for the church
-      const allCategories = await this.firebaseService.getCourseCategories(this.churchId);
+      // Clear existing data
+      this.topics = [];
+      this.categories = [];
+      this.church = null;
       
-      // Filter categories based on categoryIds if provided
-      if (this.categoryIds.length > 0) {
-        this.categories = allCategories.filter(category => 
-          this.categoryIds.includes(category.id)
+      console.log('📡 Starting Firebase queries...');
+      
+      // Load church data, topics and categories
+      const [churchData, allTopics, allCategories] = await Promise.all([
+        this.firebaseService.getChurchById(this.churchId),
+        this.firebaseService.getTopics(this.churchId),
+        this.firebaseService.getCourseCategories(this.churchId)
+      ]);
+
+      this.church = churchData;
+      console.log('🏛️ Church data:', this.church);
+      console.log(`📊 Loaded ${allTopics.length} topics and ${allCategories.length} categories`);
+      console.log('🏷️ Topics:', allTopics);
+      console.log('📚 Categories:', allCategories);
+
+      // If we have topics, organize them regardless of category IDs
+      if (allTopics.length > 0) {
+        console.log('🏷️ Organizing categories under topics...');
+        
+        // Filter categories based on categoryIds if provided
+        let filteredCategories = allCategories;
+        if (this.categoryIds.length > 0) {
+          filteredCategories = allCategories.filter(category => 
+            this.categoryIds.includes(category.id)
+          );
+          console.log(`📋 Filtered ${filteredCategories.length} categories from ${allCategories.length} total`);
+        } else {
+          console.log(`📋 Using all ${filteredCategories.length} categories`);
+        }
+        
+        // Organize categories under topics
+        this.topics = allTopics.map(topic => {
+          // Find categories that belong to this topic
+          const topicCategories = filteredCategories.filter(category => 
+            topic.categories && topic.categories.includes(category.id)
+          );
+          
+          console.log(`🏷️ Topic "${topic.name}" has ${topicCategories.length} categories:`, topicCategories.map(c => c.name));
+          
+          return {
+            ...topic,
+            categoriesData: topicCategories // Store actual category data
+          };
+        });
+        
+        // Find categories that don't belong to any topic (orphaned categories)
+        const categoriesInTopics = this.topics.flatMap(topic => 
+          topic.categoriesData.map((cat: any) => cat.id)
         );
-        console.log(`📋 Filtered ${this.categories.length} categories from ${allCategories.length} total`);
+        const orphanedCategories = filteredCategories.filter(category => 
+          !categoriesInTopics.includes(category.id)
+        );
+        
+        console.log('🏷️ Orphaned categories (not in any topic):', orphanedCategories.length, orphanedCategories.map(c => c.name));
+        
+        // If there are orphaned categories, create a default topic for them
+        if (orphanedCategories.length > 0) {
+          this.topics.push({
+            id: 'orphaned',
+            name: 'Other Categories',
+            description: 'Categories not assigned to any topic',
+            categoriesData: orphanedCategories,
+            isOrphaned: true
+          });
+        }
+        
+        console.log(`📋 Final organization: ${this.topics.length} topics`);
+        this.topics.forEach(topic => {
+          console.log(`  📋 Topic "${topic.name}": ${topic.categoriesData.length} categories`);
+        });
+        
       } else {
-        this.categories = allCategories;
-        console.log(`📋 Loaded all ${this.categories.length} categories`);
+        console.log('📋 No topics found, showing categories directly');
+        console.log('🔍 Will check if categories should be filtered...');
+        
+        // Filter categories based on categoryIds if provided
+        if (this.categoryIds.length > 0) {
+          this.categories = allCategories.filter(category => 
+            this.categoryIds.includes(category.id)
+          );
+          console.log(`📋 Filtered categories: ${this.categories.length}/${allCategories.length}`);
+        } else {
+          this.categories = allCategories;
+          console.log(`📋 Using all categories: ${this.categories.length}`);
+        }
       }
-      
-      // Log category details
-      this.categories.forEach(category => {
-        console.log(`📚 Category: ${category.name} (${category.subcategories?.length || 0} subcategories)`);
-      });
       
     } catch (error) {
       console.error('❌ Error loading categories:', error);
+      console.error('❌ Error details:', error);
       this.error = 'Failed to load course categories. Please try again.';
     } finally {
       this.loading = false;
+      console.log('✅ Loading complete. Final state:');
+      console.log(`  Topics: ${this.topics.length}`);
+      console.log(`  Categories: ${this.categories.length}`);
     }
   }
 
@@ -84,8 +164,37 @@ export class CourseCategoriesPage implements OnInit {
     this.navCtrl.navigateForward(['/church', this.churchId, 'subcategory-detail', category.id, subcategory.id]);
   }
 
+  selectTopic(topic: any) {
+    console.log('🏷️ Topic selected:', topic.name);
+    // Instead of filtering to just one topic, we could scroll to it or highlight it
+    // For now, let's just log the selection - all topics and their categories remain visible
+    console.log('🏷️ Topic has', topic.categoriesData?.length || 0, 'categories');
+  }
+
   goBack() {
     this.navCtrl.back();
+  }
+
+  // Helper method for template
+  getCategoryNames(categories: any[]): string {
+    if (!categories || categories.length === 0) return '';
+    return categories.map(c => c.name).join(', ');
+  }
+
+  /**
+   * Get church banner URL
+   */
+  getChurchBannerUrl(): string {
+    if (!this.church?.banner) return '';
+    return this.firebaseService.getFullImageUrl(this.church.banner);
+  }
+
+  /**
+   * Get church logo URL
+   */
+  getChurchLogoUrl(): string {
+    if (!this.church?.logo) return '';
+    return this.firebaseService.getFullImageUrl(this.church.logo);
   }
 
   // Get category image URL
