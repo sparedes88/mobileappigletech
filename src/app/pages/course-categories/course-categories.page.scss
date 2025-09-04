@@ -8,13 +8,13 @@ ion-content {
   background: white; // White background
 }
 
-// Church banner styling (reduced height)
+// Church banner styling (increased height)
 .church-banner {
-  width: calc(100% - 32px);
-  height: 180px;
+  width: 100%;
+  height: 250px;
   overflow: hidden;
   position: relative;
-  margin: 16px;
+  margin: 0;
   padding-top: var(--ion-safe-area-top);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   border-radius: 12px;
@@ -39,6 +39,7 @@ ion-content {
     width: 90px;
     height: 90px;
     border: 4px solid white;
+    background: white;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
     
     img {
@@ -135,7 +136,7 @@ ion-content {
 
 .topics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   margin-bottom: 32px;
   
@@ -146,6 +147,7 @@ ion-content {
     cursor: pointer;
     transition: all 0.3s ease;
     overflow: hidden;
+    min-height: 350px;
     
     &:hover {
       transform: translateY(-4px);
@@ -153,7 +155,7 @@ ion-content {
     }
     
     .topic-image-container {
-      height: 180px;
+      height: 250px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -307,7 +309,7 @@ ion-content {
 
 .categories-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -318,6 +320,7 @@ ion-content {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: all 0.2s ease;
+  min-height: 350px;
   
   &:hover {
     transform: translateY(-2px);
@@ -327,7 +330,7 @@ ion-content {
 
 .category-image-container {
   width: 100%;
-  height: 160px;
+  height: 250px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -428,19 +431,10 @@ ion-content {
 }
 
 .subcategories-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 16px;
-  overflow-x: auto;
-  padding: 4px 0 16px 0;
-  scroll-snap-type: x mandatory;
-  
-  /* Hide scrollbar but keep functionality */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-  
-  &::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera */
-  }
+  margin-bottom: 16px;
 }
 
 .subcategory-card {
@@ -449,9 +443,8 @@ ion-content {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: all 0.3s ease;
-  flex: 0 0 280px; /* Fixed width for horizontal scrolling */
-  scroll-snap-align: start;
   overflow: hidden;
+  min-height: 350px;
   
   &:hover {
     transform: translateY(-4px) scale(1.02);
@@ -487,7 +480,7 @@ ion-content {
 
 .subcategory-image-container {
   width: 100%;
-  height: 140px;
+  height: 250px;
   overflow: hidden;
   display: flex;
   align-items: center;

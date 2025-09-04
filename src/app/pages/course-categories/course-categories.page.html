@@ -68,74 +68,79 @@
       </div>
     </div>
     
-    <!-- Topics Section (if we have topics) -->
+    <!-- Topics Section (show all topics) -->
     <div *ngIf="topics && topics.length > 0" class="topics-section">
-
-      <!-- Categories under each topic -->
-      <div *ngFor="let topic of topics" class="topic-categories">        
-        <div *ngFor="let category of topic.categoriesData" class="category-section">
-          
-          <!-- Topic Card above each category -->
-          <div class="topic-header-card">
-            <ion-card class="topic-header" (click)="onTopicClick(topic)">
-              <!-- Topic Image with fallback -->
-              <div class="topic-header-image-container">
-                <img 
-                  *ngIf="topic.imageUrl"
-                  [src]="topic.imageUrl" 
-                  [alt]="topic.name + ' image'"
-                  (error)="onImageError($event, 'bookmark-outline')"
-                />
-                <div *ngIf="!topic.imageUrl" class="gradient-fallback">
-                  <div class="gradient-text">{{ topic.name }}</div>
-                </div>
-              </div>
-
-              <ion-card-header>
-                <ion-card-title class="topic-header-title">
-                  <ion-icon name="bookmark-outline" class="topic-icon"></ion-icon>
-                  {{ topic.name }}
-                </ion-card-title>
-                <ion-card-subtitle *ngIf="topic.description" class="topic-header-description">
-                  {{ topic.description }}
-                </ion-card-subtitle>
-              </ion-card-header>
-            </ion-card>
-          </div>
-          
-          <!-- Subcategories as Full-Width Cards -->
-          <div *ngIf="category.subcategories && category.subcategories.length > 0" class="subcategories-section">
-            <div class="subcategories-grid">
-              <ion-card 
-                *ngFor="let subcategory of category.subcategories" 
-                class="subcategory-card"
-                (click)="onSubcategoryClick(category, subcategory)"
-              >
-                <!-- Subcategory Image with fallback -->
-                <div class="subcategory-image-container">
-                  <img 
-                    *ngIf="getSubcategoryImageUrl(subcategory)"
-                    [src]="getSubcategoryImageUrl(subcategory)" 
-                    [alt]="subcategory.name + ' image'"
-                    (error)="onImageError($event, 'bookmark-outline')"
-                  />
-                  <div *ngIf="!getSubcategoryImageUrl(subcategory)" class="gradient-fallback">
-                    <div class="gradient-text">{{ subcategory.name }}</div>
-                  </div>
-                </div>
-
-                <ion-card-header class="subcategory-header">
-                  <ion-card-title class="subcategory-title">
-                    <ion-icon name="bookmark-outline" class="subcategory-icon"></ion-icon>
-                    {{ subcategory.name }}
-                  </ion-card-title>
-                  <ion-card-subtitle *ngIf="subcategory.description" class="subcategory-description">
-                    {{ subcategory.description }}
-                  </ion-card-subtitle>
-                </ion-card-header>
-              </ion-card>
+      <div class="topics-grid">
+        <ion-card *ngFor="let topic of topics" class="topic-card">
+          <div class="topic-image-container">
+            <img 
+              *ngIf="getTopicImageUrl(topic)"
+              [src]="getTopicImageUrl(topic)" 
+              [alt]="topic.name + ' image'"
+              (error)="onImageError($event, 'bookmark-outline')"
+            />
+            <div *ngIf="!getTopicImageUrl(topic)" class="gradient-fallback">
+              <div class="gradient-text">{{ topic.name }}</div>
             </div>
           </div>
+          <ion-card-header>
+            <ion-card-title>{{ topic.name }}</ion-card-title>
+            <ion-badge color="primary">Topic</ion-badge>
+          </ion-card-header>
+          <ion-card-content>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <!-- Categories Section (show all categories) -->
+    <div *ngIf="categories && categories.length > 0" class="categories-section">
+      <div class="categories-grid">
+        <ion-card *ngFor="let category of categories" class="category-card">
+          <div class="category-image-container">
+            <img 
+              *ngIf="getCategoryImageUrl(category)"
+              [src]="getCategoryImageUrl(category)" 
+              [alt]="category.name + ' image'"
+              (error)="onImageError($event, 'image-outline')"
+            />
+            <div *ngIf="!getCategoryImageUrl(category)" class="gradient-fallback">
+              <div class="gradient-text">{{ category.name }}</div>
+            </div>
+          </div>
+          <ion-card-header>
+            <ion-card-title>{{ category.name }}</ion-card-title>
+            <ion-badge color="secondary">Category</ion-badge>
+          </ion-card-header>
+          <ion-card-content>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <!-- Subcategories Section (show all subcategories for each category) -->
+    <div *ngIf="categories && categories.length > 0" class="subcategories-section">
+      <div *ngFor="let category of categories">
+        <div *ngIf="category.subcategories && category.subcategories.length > 0" class="subcategories-grid">
+          <ion-card *ngFor="let subcategory of category.subcategories" class="subcategory-card">
+            <div class="subcategory-image-container">
+              <img 
+                *ngIf="getSubcategoryImageUrl(subcategory)"
+                [src]="getSubcategoryImageUrl(subcategory)" 
+                [alt]="subcategory.name + ' image'"
+                (error)="onImageError($event, 'bookmark-outline')"
+              />
+              <div *ngIf="!getSubcategoryImageUrl(subcategory)" class="gradient-fallback">
+                <div class="gradient-text">{{ subcategory.name }}</div>
+              </div>
+            </div>
+            <ion-card-header>
+              <ion-card-title>{{ subcategory.name }}</ion-card-title>
+              <ion-badge color="tertiary">Subcategory</ion-badge>
+            </ion-card-header>
+            <ion-card-content>
+            </ion-card-content>
+          </ion-card>
         </div>
       </div>
     </div>
@@ -154,12 +159,16 @@
         <div class="categories-grid">
           <ion-card class="category-card">
             <!-- Category Image -->
-            <div class="category-image-container" *ngIf="getCategoryImageUrl(category)" (click)="onCategoryClick(category)">
+            <div class="category-image-container" (click)="onCategoryClick(category)">
               <img 
+                *ngIf="getCategoryImageUrl(category)"
                 [src]="getCategoryImageUrl(category)" 
                 [alt]="category.name + ' image'"
                 (error)="onImageError($event, 'image-outline')"
               />
+              <div *ngIf="!getCategoryImageUrl(category)" class="gradient-fallback">
+                <div class="gradient-text">{{ category.name }}</div>
+              </div>
             </div>
 
             <ion-card-header (click)="onCategoryClick(category)" class="clickable-header">
@@ -167,9 +176,7 @@
                 <div class="icon-placeholder gradient-fallback"></div>
                 {{ category.name }}
               </ion-card-title>
-              <ion-card-subtitle *ngIf="category.description">
-                {{ category.description }}
-              </ion-card-subtitle>
+              <ion-badge color="secondary">Category</ion-badge>
               <ion-badge color="primary" *ngIf="category.subcategories?.length">
                 {{ category.subcategories.length }} subcategories
               </ion-badge>
@@ -204,9 +211,7 @@
                   <ion-icon name="bookmark-outline" class="subcategory-icon"></ion-icon>
                   {{ subcategory.name }}
                 </ion-card-title>
-                <ion-card-subtitle *ngIf="subcategory.description" class="subcategory-description">
-                  {{ subcategory.description }}
-                </ion-card-subtitle>
+                <ion-badge color="tertiary">Subcategory</ion-badge>
               </ion-card-header>
             </ion-card>
           </div>

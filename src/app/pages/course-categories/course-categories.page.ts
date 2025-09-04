@@ -62,33 +62,18 @@ export class CourseCategoriesPage implements OnInit {
   async loadCategories() {
     try {
       this.loading = true;
-      console.log('🔄 Loading data for card type:', this.cardType);
-      console.log('🔍 Category IDs from URL:', this.categoryIds);
-      
-      // Clear existing data
       this.topics = [];
       this.categories = [];
       this.church = null;
-      
-      console.log('📡 Starting Firebase queries...');
-      
+
       // Load church data first
       this.church = await this.firebaseService.getChurchById(this.churchId);
       console.log('🏛️ Church data:', this.church);
 
-      // Handle different card types
-      switch(this.cardType) {
-        case 'topic-categories':
-          await this.loadTopicCategories();
-          break;
-        case 'category-subcategories':
-          await this.loadCategorySubcategories();
-          break;
-        default:
-          await this.loadDefaultView();
-          break;
-      }
-      
+      // Load all topics and categories
+      this.topics = await this.firebaseService.getTopics(this.churchId);
+      this.categories = await this.firebaseService.getCourseCategories(this.churchId);
+
     } catch (error) {
       console.error('❌ Error loading data:', error);
       this.error = 'Failed to load data. Please try again.';
@@ -297,7 +282,17 @@ export class CourseCategoriesPage implements OnInit {
 
   // Helper method to get category image URL
   getCategoryImageUrl(category: any): string {
-    if (!category) return '';
+    if (!category) {
+      console.log('getCategoryImageUrl: category is null/undefined');
+      return '';
+    }
+    
+    console.log('getCategoryImageUrl for category:', category.name, {
+      hasImage: !!category.image,
+      hasImageUrl: !!category.imageUrl,
+      image: category.image,
+      imageUrl: category.imageUrl
+    });
     
     // Check for image in category data
     if (category.image) {
@@ -309,6 +304,7 @@ export class CourseCategoriesPage implements OnInit {
       return category.imageUrl;
     }
     
+    console.log('getCategoryImageUrl: no image found for category:', category.name);
     return '';
   }
 
@@ -326,6 +322,13 @@ export class CourseCategoriesPage implements OnInit {
       return subcategory.imageUrl;
     }
     
+    return '';
+  }
+
+  getTopicImageUrl(topic: any): string {
+    if (!topic) return '';
+    if (topic.image) return topic.image;
+    if (topic.imageUrl) return topic.imageUrl;
     return '';
   }
 }
