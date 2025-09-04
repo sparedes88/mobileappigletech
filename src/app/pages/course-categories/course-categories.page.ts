@@ -26,23 +26,39 @@ export class CourseCategoriesPage implements OnInit {
   ) {}
 
   ngOnInit() {
-    // Get route parameters
-    this.churchId = this.route.snapshot.paramMap.get('churchId') || '';
-    this.cardType = this.route.snapshot.paramMap.get('cardType') || '';
-    const categoryIdsParam = this.route.snapshot.paramMap.get('categoryIds') || '';
-    this.categoryIds = categoryIdsParam ? categoryIdsParam.split(',') : [];
+    console.log('🚀 Course Categories Page - Initializing...');
     
-    // Set card label based on cardType
-    switch(this.cardType) {
-      case 'topic-categories':
-        this.cardLabel = 'Topic Categories';
-        break;
-      case 'category-subcategories':
-        this.cardLabel = 'Subcategories';
-        break;
-      default:
-        this.cardLabel = 'Course Categories';
-    }
+    // Subscribe to route parameter changes (important for when component is reused)
+    this.route.paramMap.subscribe(params => {
+      console.log('🔄 Route parameters changed:', params);
+      
+      // Get route parameters
+      this.churchId = params.get('churchId') || '';
+      this.cardType = params.get('cardType') || '';
+      const categoryIdsParam = params.get('categoryIds') || '';
+      this.categoryIds = categoryIdsParam ? categoryIdsParam.split(',') : [];
+      
+      console.log('🏛️ Church ID:', this.churchId);
+      console.log('🏷️ Card Type:', this.cardType);
+      console.log('📋 Category IDs:', this.categoryIds);
+      console.log('📋 Category IDs param:', categoryIdsParam);
+      
+      // Set card label based on cardType
+      switch(this.cardType) {
+        case 'topic-categories':
+          this.cardLabel = 'Topic Categories';
+          break;
+        case 'category-subcategories':
+          this.cardLabel = 'Subcategories';
+          console.log('🔥 DEBUG: Card type is category-subcategories, expecting to show subcategories');
+          break;
+        default:
+          this.cardLabel = 'Course Categories';
+      }
+      
+      // Load data based on new parameters
+      this.loadCategories();
+    });
     
     // Get card label from query parameters (override if provided)
     this.route.queryParams.subscribe(params => {
@@ -51,12 +67,6 @@ export class CourseCategoriesPage implements OnInit {
       }
       console.log('📚 Card Label:', this.cardLabel);
     });
-    
-    console.log('📚 Course Categories Page - Church ID:', this.churchId);
-    console.log('📚 Course Categories Page - Card Type:', this.cardType);
-    console.log('📚 Course Categories Page - Category IDs:', this.categoryIds);
-    
-    this.loadCategories();
   }
 
   async loadCategories() {
@@ -70,9 +80,23 @@ export class CourseCategoriesPage implements OnInit {
       this.church = await this.firebaseService.getChurchById(this.churchId);
       console.log('🏛️ Church data:', this.church);
 
-      // Load all topics and categories
-      this.topics = await this.firebaseService.getTopics(this.churchId);
-      this.categories = await this.firebaseService.getCourseCategories(this.churchId);
+      // Handle different card types
+      switch(this.cardType) {
+        case 'topic-categories':
+          console.log('🏷️ Loading topic categories...');
+          await this.loadTopicCategories();
+          break;
+        case 'category-subcategories':
+          console.log('📚 Loading category subcategories...');
+          console.log('🔥 DEBUG: About to call loadCategorySubcategories with categoryIds:', this.categoryIds);
+          await this.loadCategorySubcategories();
+          console.log('🔥 DEBUG: loadCategorySubcategories completed');
+          break;
+        default:
+          console.log('📋 Loading default view...');
+          await this.loadDefaultView();
+          break;
+      }
 
     } catch (error) {
       console.error('❌ Error loading data:', error);
@@ -85,11 +109,16 @@ export class CourseCategoriesPage implements OnInit {
   // Load categories within a specific topic
   async loadTopicCategories() {
     console.log('🏷️ Loading categories for specific topic...');
+    console.log('🏷️ Card type:', this.cardType);
+    console.log('🏷️ Category IDs from route:', this.categoryIds);
     
     const [allTopics, allCategories] = await Promise.all([
       this.firebaseService.getTopics(this.churchId),
       this.firebaseService.getCourseCategories(this.churchId)
     ]);
+
+    console.log('🏷️ All topics loaded:', allTopics.length);
+    console.log('🏷️ All categories loaded:', allCategories.length);
 
     // Filter categories based on the provided category IDs
     let filteredCategories = allCategories;
@@ -97,11 +126,25 @@ export class CourseCategoriesPage implements OnInit {
       filteredCategories = allCategories.filter(category => 
         this.categoryIds.includes(category.id)
       );
+      console.log('🏷️ Filtered categories:', filteredCategories.length, filteredCategories.map(c => c.name));
+    } else {
+      console.log('🏷️ No category IDs provided, showing all categories');
     }
 
     // For topic-categories view, just show the filtered categories
     this.categories = filteredCategories;
     console.log(`📚 Showing ${this.categories.length} categories`);
+    
+    // Debug: Check each category's structure
+    this.categories.forEach((cat: any, index: number) => {
+      console.log(`🔍 DEBUG: Category ${index + 1}:`, {
+        id: cat.id,
+        name: cat.name,
+        hasSubcategories: !!cat.subcategories,
+        subcategoryCount: cat.subcategories?.length || 0,
+        subcategories: cat.subcategories?.map((sub: any) => ({ id: sub.id, name: sub.name })) || []
+      });
+    });
   }
 
   // Load subcategories within a specific category
@@ -117,7 +160,18 @@ export class CourseCategoriesPage implements OnInit {
       if (category) {
         this.categories = [category]; // Show just this category with its subcategories
         console.log(`📑 Showing category with ${category.subcategories?.length || 0} subcategories`);
+        console.log('🔥 DEBUG: Category details:', {
+          id: category.id,
+          name: category.name,
+          subcategoriesCount: category.subcategories?.length || 0,
+          subcategories: category.subcategories?.map((sub: any) => ({ id: sub.id, name: sub.name })) || []
+        });
+      } else {
+        console.log('❌ Category not found with ID:', categoryId);
+        console.log('🔥 DEBUG: Available categories:', allCategories.map(cat => ({ id: cat.id, name: cat.name, subCount: cat.subcategories?.length || 0 })));
       }
+    } else {
+      console.log('❌ No category IDs provided for subcategories view');
     }
   }
 
@@ -207,22 +261,103 @@ export class CourseCategoriesPage implements OnInit {
     console.log(`  Categories: ${this.categories.length}`);
   }
 
-  onTopicClick(topic: any) {
-    console.log('🏷️ Topic clicked:', topic.name);
+  onTopicClick(topic: any, event?: Event) {
+    console.log('🏷️ Topic clicked:', topic);
+    console.log('🏷️ Topic categoriesData:', topic.categoriesData);
+    console.log('🏷️ Topic has categories:', topic.categories);
+    
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    
     // Navigate to categories within this topic using the same template
     const topicCategoryIds = topic.categoriesData?.map((cat: any) => cat.id) || [];
+    console.log('🏷️ Topic category IDs:', topicCategoryIds);
+    
+    if (topicCategoryIds.length === 0) {
+      console.log('🏷️ No categories found for this topic');
+      return;
+    }
+    
+    console.log('🏷️ Navigating to topic categories:', topicCategoryIds.join(','));
     this.navCtrl.navigateForward(['/church', this.churchId, 'card', 'topic-categories', topicCategoryIds.join(',')]);
   }
 
-  onCategoryClick(category: any) {
-    console.log('📚 Category clicked:', category.name);
+  onCategoryClick(category: any, event?: Event) {
+    console.log('� DEBUG: onCategoryClick triggered!');
+    console.log('🔥 DEBUG: Event object:', event);
+    console.log('🔥 DEBUG: Category object:', category);
+    console.log('🔥 DEBUG: Category name:', category?.name);
+    console.log('🔥 DEBUG: Category ID:', category?.id);
+    console.log('🔥 DEBUG: Category has subcategories:', !!category?.subcategories);
+    console.log('🔥 DEBUG: Number of subcategories:', category?.subcategories?.length || 0);
+
+    if (event) {
+      console.log('🔥 DEBUG: Stopping event propagation and preventing default');
+      event.stopPropagation();
+      event.preventDefault();
+    } else {
+      console.log('🔥 DEBUG: No event object provided');
+    }
+
+    // Check if category has subcategories
+    if (!category?.subcategories || category.subcategories.length === 0) {
+      console.log('🔥 DEBUG: Category has no subcategories, cannot navigate');
+      return;
+    }
+
+    console.log('🔥 DEBUG: Category has subcategories, proceeding with navigation');
+
     // Navigate to subcategories within this category using the same template
-    this.navCtrl.navigateForward(['/church', this.churchId, 'card', 'category-subcategories', category.id]);
+    const navigationPath = ['/church', this.churchId, 'card', 'category-subcategories', category.id];
+    console.log('� DEBUG: Navigation path:', navigationPath);
+    console.log('🔥 DEBUG: Church ID:', this.churchId);
+    console.log('🔥 DEBUG: Category ID for navigation:', category.id);
+
+    try {
+      console.log('🔥 DEBUG: Attempting navigation...');
+      this.navCtrl.navigateForward(navigationPath);
+      console.log('🔥 DEBUG: Navigation method called successfully');
+    } catch (error) {
+      console.error('🔥 DEBUG: Navigation failed with error:', error);
+    }
   }
 
-  onSubcategoryClick(category: any, subcategory: any) {
+  // Debug method to log category rendering
+  debugCategoryRender() {
+    console.log('🔍 DEBUG: Rendering categories section with', this.categories?.length || 0, 'categories');
+    if (this.categories && this.categories.length > 0) {
+      this.categories.forEach((cat: any, index: number) => {
+        console.log(`🔍 DEBUG: Category ${index + 1} in template:`, {
+          id: cat.id,
+          name: cat.name,
+          hasSubcategories: !!cat.subcategories,
+          subcategoryCount: cat.subcategories?.length || 0
+        });
+      });
+    }
+  }
+
+  // Debug method to log subcategory rendering
+  debugSubcategoryRender(category: any) {
+    console.log('🔍 DEBUG: Rendering subcategories for category:', category.name, {
+      categoryId: category.id,
+      hasSubcategories: !!category.subcategories,
+      subcategoryCount: category.subcategories?.length || 0,
+      subcategories: category.subcategories?.map((sub: any) => ({ id: sub.id, name: sub.name })) || []
+    });
+  }
+
+  onSubcategoryClick(category: any, subcategory: any, event?: Event) {
     console.log('📑 Subcategory clicked:', `${category.name} > ${subcategory.name}`);
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    
     // Navigate to subcategory detail page
+    console.log('📑 Navigating to subcategory detail:', category.id, subcategory.id);
     this.navCtrl.navigateForward(['/church', this.churchId, 'subcategory-detail', category.id, subcategory.id]);
   }
 
@@ -283,16 +418,8 @@ export class CourseCategoriesPage implements OnInit {
   // Helper method to get category image URL
   getCategoryImageUrl(category: any): string {
     if (!category) {
-      console.log('getCategoryImageUrl: category is null/undefined');
       return '';
     }
-    
-    console.log('getCategoryImageUrl for category:', category.name, {
-      hasImage: !!category.image,
-      hasImageUrl: !!category.imageUrl,
-      image: category.image,
-      imageUrl: category.imageUrl
-    });
     
     // Check for image in category data
     if (category.image) {
@@ -304,7 +431,6 @@ export class CourseCategoriesPage implements OnInit {
       return category.imageUrl;
     }
     
-    console.log('getCategoryImageUrl: no image found for category:', category.name);
     return '';
   }
 

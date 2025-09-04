@@ -68,14 +68,14 @@
       </div>
     </div>
     
-    <!-- Topics Section (show all topics) -->
-    <div *ngIf="topics && topics.length > 0" class="topics-section">
+    <!-- Topics Section (show only when on main topics page and topics exist) -->
+    <div *ngIf="!cardType && topics && topics.length > 0" class="topics-section">
       <div class="topics-grid">
-        <ion-card *ngFor="let topic of topics" class="topic-card">
+        <ion-card *ngFor="let topic of topics" class="topic-card" (click)="onTopicClick(topic, $event)">
           <div class="topic-image-container">
-            <img 
+            <img
               *ngIf="getTopicImageUrl(topic)"
-              [src]="getTopicImageUrl(topic)" 
+              [src]="getTopicImageUrl(topic)"
               [alt]="topic.name + ' image'"
               (error)="onImageError($event, 'bookmark-outline')"
             />
@@ -93,14 +93,15 @@
       </div>
     </div>
 
-    <!-- Categories Section (show all categories) -->
-    <div *ngIf="categories && categories.length > 0" class="categories-section">
+    <!-- Categories Section (show on main page when no topics exist, or when viewing topic categories) -->
+    <div *ngIf="(!cardType && (!topics || topics.length === 0) && categories && categories.length > 0) ||
+                (cardType === 'topic-categories' && categories && categories.length > 0)" class="categories-section">
       <div class="categories-grid">
-        <ion-card *ngFor="let category of categories" class="category-card">
+        <ion-card *ngFor="let category of categories; let i = index" class="category-card" (click)="onCategoryClick(category, $event)">
           <div class="category-image-container">
-            <img 
+            <img
               *ngIf="getCategoryImageUrl(category)"
-              [src]="getCategoryImageUrl(category)" 
+              [src]="getCategoryImageUrl(category)"
               [alt]="category.name + ' image'"
               (error)="onImageError($event, 'image-outline')"
             />
@@ -116,17 +117,19 @@
           </ion-card-content>
         </ion-card>
       </div>
-    </div>
-
-    <!-- Subcategories Section (show all subcategories for each category) -->
-    <div *ngIf="categories && categories.length > 0" class="subcategories-section">
+    </div>    <!-- Subcategories Section (show only when viewing category subcategories) -->
+    <div *ngIf="cardType === 'category-subcategories' && categories && categories.length > 0" class="subcategories-section">
+      <!-- Debug: Check if subcategories section is rendering -->
+      <div *ngIf="debugCategoryRender(); false" style="display: none;"></div>
       <div *ngFor="let category of categories">
         <div *ngIf="category.subcategories && category.subcategories.length > 0" class="subcategories-grid">
-          <ion-card *ngFor="let subcategory of category.subcategories" class="subcategory-card">
+          <!-- Debug: Log subcategory rendering -->
+          <div *ngIf="debugSubcategoryRender(category); false" style="display: none;"></div>
+          <ion-card *ngFor="let subcategory of category.subcategories" class="subcategory-card" (click)="onSubcategoryClick(category, subcategory, $event)">
             <div class="subcategory-image-container">
-              <img 
+              <img
                 *ngIf="getSubcategoryImageUrl(subcategory)"
-                [src]="getSubcategoryImageUrl(subcategory)" 
+                [src]="getSubcategoryImageUrl(subcategory)"
                 [alt]="subcategory.name + ' image'"
                 (error)="onImageError($event, 'bookmark-outline')"
               />
@@ -146,77 +149,15 @@
     </div>
     
     <!-- Empty State -->
-    <div *ngIf="topics.length === 0 && categories.length === 0" class="ion-text-center ion-padding">
+    <div *ngIf="(!cardType && (!topics || topics.length === 0) && (!categories || categories.length === 0)) ||
+                (cardType === 'topic-categories' && (!categories || categories.length === 0)) ||
+                (cardType === 'category-subcategories' && (!categories || categories.length === 0 || !categories[0]?.subcategories || categories[0].subcategories.length === 0))"
+         class="ion-text-center ion-padding">
       <div class="icon-placeholder gradient-fallback large-icon"></div>
       <h3>No Content Found</h3>
-      <p>No topics or categories are available for this church.</p>
-    </div>
-
-    <!-- Direct Categories (when no topics exist) -->
-    <div *ngIf="(!topics || topics.length === 0) && categories.length > 0">
-      <div *ngFor="let category of categories" class="category-section">
-        <!-- Category Card with Grid Layout -->
-        <div class="categories-grid">
-          <ion-card class="category-card">
-            <!-- Category Image -->
-            <div class="category-image-container" (click)="onCategoryClick(category)">
-              <img 
-                *ngIf="getCategoryImageUrl(category)"
-                [src]="getCategoryImageUrl(category)" 
-                [alt]="category.name + ' image'"
-                (error)="onImageError($event, 'image-outline')"
-              />
-              <div *ngIf="!getCategoryImageUrl(category)" class="gradient-fallback">
-                <div class="gradient-text">{{ category.name }}</div>
-              </div>
-            </div>
-
-            <ion-card-header (click)="onCategoryClick(category)" class="clickable-header">
-              <ion-card-title>
-                <div class="icon-placeholder gradient-fallback"></div>
-                {{ category.name }}
-              </ion-card-title>
-              <ion-badge color="secondary">Category</ion-badge>
-              <ion-badge color="primary" *ngIf="category.subcategories?.length">
-                {{ category.subcategories.length }} subcategories
-              </ion-badge>
-            </ion-card-header>
-
-            <!-- No Subcategories Message -->
-            <ion-card-content *ngIf="!category.subcategories || category.subcategories.length === 0">
-              <p class="no-subcategories">No subcategories available for this category.</p>
-            </ion-card-content>
-          </ion-card>
-        </div>
-
-        <!-- Subcategories as Full-Width Cards -->
-        <div *ngIf="category.subcategories && category.subcategories.length > 0" class="subcategories-section">
-          <div class="subcategories-grid">
-            <ion-card 
-              *ngFor="let subcategory of category.subcategories" 
-              class="subcategory-card"
-              (click)="onSubcategoryClick(category, subcategory)"
-            >
-              <!-- Subcategory Image -->
-              <div class="subcategory-image-container" *ngIf="getSubcategoryImageUrl(subcategory)">
-                <img 
-                  [src]="getSubcategoryImageUrl(subcategory)" 
-                  [alt]="subcategory.name + ' image'"
-                  (error)="onImageError($event, 'bookmark-outline')"
-                />
-              </div>
-
-              <ion-card-header class="subcategory-header">
-                <ion-card-title class="subcategory-title">
-                  <ion-icon name="bookmark-outline" class="subcategory-icon"></ion-icon>
-                  {{ subcategory.name }}
-                </ion-card-title>
-                <ion-badge color="tertiary">Subcategory</ion-badge>
-              </ion-card-header>
-            </ion-card>
-          </div>
-        </div>
-      </div>
+      <p *ngIf="!cardType">No topics or categories are available for this church.</p>
+      <p *ngIf="cardType === 'topic-categories'">No categories are available for this topic.</p>
+      <p *ngIf="cardType === 'category-subcategories'">No subcategories are available for this category.</p>
     </div>
   </div>
 </ion-content>
