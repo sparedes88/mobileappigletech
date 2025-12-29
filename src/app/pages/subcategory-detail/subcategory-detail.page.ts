@@ -653,15 +653,18 @@ export class SubcategoryDetailPage implements OnInit {
   isFormExpanded(formId: string): boolean {
     return this.expandedFormId === formId;
   }
-  }
 
   // Submit form entry
   async submitFormEntry(form: any, formData: any) {
     try {
       console.log('📋 Submitting form entry for:', form.title || form.name);
-      // Call Firebase service to submit form entry
-      // This would depend on your form submission structure
       console.log('Form data:', formData);
+      // TODO: Implement form submission to Firebase
+    } catch (error) {
+      console.error('❌ Error submitting form:', error);
+    }
+  }
+}
       // TODO: Implement actual form submission
     } catch (error) {
       console.error('❌ Error submitting form:', error);

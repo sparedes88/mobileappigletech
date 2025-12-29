@@ -191,7 +191,6 @@
                       <ion-input 
                         [type]="field.type || 'text'" 
                         [placeholder]="field.placeholder"
-                        [required]="field.required"
                       ></ion-input>
                     </ion-item>
 
@@ -200,7 +199,6 @@
                       <ion-label position="floating">{{ field.label || field.name }}</ion-label>
                       <ion-textarea 
                         [placeholder]="field.placeholder"
-                        [required]="field.required"
                         rows="4"
                       ></ion-textarea>
                     </ion-item>
@@ -208,7 +206,7 @@
                     <!-- Select/Dropdown -->
                     <ion-item *ngIf="field.type === 'select' || field.type === 'dropdown'" lines="inset">
                       <ion-label position="floating">{{ field.label || field.name }}</ion-label>
-                      <ion-select [required]="field.required">
+                      <ion-select>
                         <ion-select-option 
                           *ngFor="let option of field.options"
                           [value]="option"
@@ -220,9 +218,7 @@
 
                     <!-- Checkbox -->
                     <ion-item *ngIf="field.type === 'checkbox'" lines="none">
-                      <ion-checkbox 
-                        [required]="field.required"
-                      ></ion-checkbox>
+                      <ion-checkbox></ion-checkbox>
                       <ion-label>{{ field.label || field.name }}</ion-label>
                     </ion-item>
 
@@ -242,7 +238,6 @@
                       <ion-label position="floating">{{ field.label || field.name }}</ion-label>
                       <ion-datetime 
                         presentation="date"
-                        [required]="field.required"
                       ></ion-datetime>
                     </ion-item>
 
