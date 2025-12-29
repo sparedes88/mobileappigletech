@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Firestore, collection, getDocs, query, where, orderBy, CollectionReference, DocumentData, doc, getDoc } from '@angular/fire/firestore';
+import { Firestore, collection, getDocs, query, where, orderBy, CollectionReference, DocumentData, doc, getDoc, addDoc } from '@angular/fire/firestore';
 import { Observable, from } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -1222,6 +1222,20 @@ export class FirebaseService {
     } catch (error) {
       console.error(`❌ Error fetching form by ID ${formId}:`, error);
       return null;
+    }
+  }
+
+  // Save form submission to Firebase
+  async addFormSubmission(submission: any): Promise<string> {
+    try {
+      console.log('📤 Saving form submission to Firebase:', submission);
+      const submissionsRef = collection(this.firestore, 'formSubmissions');
+      const docRef = await addDoc(submissionsRef, submission);
+      console.log(`✅ Form submission saved with ID: ${docRef.id}`);
+      return docRef.id;
+    } catch (error) {
+      console.error('❌ Error saving form submission:', error);
+      throw error;
     }
   }
 }

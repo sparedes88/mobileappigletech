@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { NavController } from '@ionic/angular';
+import { NavController, ToastController } from '@ionic/angular';
 import { FirebaseService } from '../../services/firebase.service';
 
 @Component({
@@ -28,12 +28,14 @@ export class SubcategoryDetailPage implements OnInit {
   imageFiles: any[] = [];
   otherFiles: any[] = [];
   forms: any[] = [];
-  expandedFormId: string | null = null;  // Track which form is expanded
+  formSubmitting: { [key: string]: boolean } = {};  // Track form submission state
+  formData: { [key: string]: any } = {};  // Store form data by form ID
 
   constructor(
     private route: ActivatedRoute,
     private navCtrl: NavController,
-    private firebaseService: FirebaseService
+    private firebaseService: FirebaseService,
+    private toastCtrl: ToastController
   ) {}
 
   ngOnInit() {
@@ -637,31 +639,86 @@ export class SubcategoryDetailPage implements OnInit {
     }
   }
 
-  // Open/toggle form expansion
-  openForm(form: any) {
-    console.log('📋 Toggling form:', form.title || form.name);
-    
-    // Toggle expansion
-    if (this.expandedFormId === form.id) {
-      this.expandedFormId = null;  // Collapse if already expanded
-    } else {
-      this.expandedFormId = form.id;  // Expand this form
-    }
-  }
-
-  // Check if form is expanded
+  // Forms are always open - no toggle needed
   isFormExpanded(formId: string): boolean {
-    return this.expandedFormId === formId;
+    return true;  // Always expanded
   }
 
   // Submit form entry
-  async submitFormEntry(form: any, formData: any) {
+  async submitFormEntry(form: any) {
     try {
+      if (this.formSubmitting[form.id]) return;  // Prevent double submission
+      
+      this.formSubmitting[form.id] = true;
       console.log('📋 Submitting form entry for:', form.title || form.name);
-      console.log('Form data:', formData);
-      // TODO: Implement form submission to Firebase
+      
+      // Collect form data from template bindings
+      const collectedData = this.formData[form.id] || {};
+      console.log('Form data:', collectedData);
+      
+      // Validate required fields
+      const requiredFields = form.fields?.filter((f: any) => f.required) || [];
+      for (const field of requiredFields) {
+        if (!collectedData[field.name] && collectedData[field.name] !== 0) {
+          throw new Error(`Required field missing: ${field.label || field.name}`);
+        }
+      }
+      
+      // Create form submission object
+      const submission = {
+        formId: form.id,
+        formTitle: form.title || form.name,
+        churchId: this.churchId,
+        categoryId: this.categoryId,
+        subcategoryId: this.subcategoryId,
+        categoryName: this.categoryName,
+        subcategoryName: this.subcategory?.name,
+        submittedAt: new Date().toISOString(),
+        submittedBy: this.church?.name || 'Anonymous',
+        data: collectedData,
+        status: 'submitted'
+      };
+      
+      // Save to Firebase - form submissions collection
+      await this.firebaseService.addFormSubmission(submission);
+      
+      // Show success message
+      const toast = await this.toastCtrl.create({
+        message: `✅ "${form.title || form.name}" submitted successfully!`,
+        duration: 3000,
+        position: 'top',
+        color: 'success',
+        buttons: [
+          {
+            text: 'Close',
+            role: 'cancel',
+          }
+        ]
+      });
+      await toast.present();
+      
+      // Reset form data
+      this.formData[form.id] = {};
+      console.log('✅ Form submission saved to Firebase');
+      
     } catch (error) {
       console.error('❌ Error submitting form:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to submit form';
+      const toast = await this.toastCtrl.create({
+        message: `❌ ${errorMessage}`,
+        duration: 4000,
+        position: 'top',
+        color: 'danger',
+        buttons: [
+          {
+            text: 'Close',
+            role: 'cancel',
+          }
+        ]
+      });
+      await toast.present();
+    } finally {
+      this.formSubmitting[form.id] = false;
     }
   }
 }

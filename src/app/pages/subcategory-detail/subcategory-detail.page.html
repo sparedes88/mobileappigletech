@@ -153,7 +153,6 @@
               <!-- Form Header/Summary -->
               <div 
                 class="form-item"
-                (click)="openForm(form)"
               >
                 <div class="form-icon-container">
                   <ion-icon name="document-attach" color="warning" class="form-icon"></ion-icon>
@@ -173,12 +172,6 @@
                     </ion-chip>
                   </div>
                 </div>
-                <div class="form-actions">
-                  <ion-icon 
-                    [name]="isFormExpanded(form.id) ? 'chevron-up' : 'chevron-down'" 
-                    color="warning"
-                  ></ion-icon>
-                </div>
               </div>
 
               <!-- Expanded Form Fields -->
@@ -191,6 +184,7 @@
                       <ion-input 
                         [type]="field.type || 'text'" 
                         [placeholder]="field.placeholder"
+                        [(ngModel)]="formData[form.id][field.name]"
                       ></ion-input>
                     </ion-item>
 
@@ -200,13 +194,14 @@
                       <ion-textarea 
                         [placeholder]="field.placeholder"
                         rows="4"
+                        [(ngModel)]="formData[form.id][field.name]"
                       ></ion-textarea>
                     </ion-item>
 
                     <!-- Select/Dropdown -->
                     <ion-item *ngIf="field.type === 'select' || field.type === 'dropdown'" lines="inset">
                       <ion-label position="floating">{{ field.label || field.name }}</ion-label>
-                      <ion-select>
+                      <ion-select [(ngModel)]="formData[form.id][field.name]">
                         <ion-select-option 
                           *ngFor="let option of field.options"
                           [value]="option"
@@ -218,14 +213,14 @@
 
                     <!-- Checkbox -->
                     <ion-item *ngIf="field.type === 'checkbox'" lines="none">
-                      <ion-checkbox></ion-checkbox>
+                      <ion-checkbox [(ngModel)]="formData[form.id][field.name]"></ion-checkbox>
                       <ion-label>{{ field.label || field.name }}</ion-label>
                     </ion-item>
 
                     <!-- Radio -->
                     <ion-item *ngIf="field.type === 'radio'" lines="none">
                       <ion-label>{{ field.label || field.name }}</ion-label>
-                      <ion-radio-group>
+                      <ion-radio-group [(ngModel)]="formData[form.id][field.name]">
                         <ion-item *ngFor="let option of field.options" lines="none">
                           <ion-label>{{ option }}</ion-label>
                           <ion-radio [value]="option"></ion-radio>
@@ -238,6 +233,7 @@
                       <ion-label position="floating">{{ field.label || field.name }}</ion-label>
                       <ion-datetime 
                         presentation="date"
+                        [(ngModel)]="formData[form.id][field.name]"
                       ></ion-datetime>
                     </ion-item>
 
@@ -250,9 +246,14 @@
 
                   <!-- Submit Button -->
                   <div class="form-submit-section" *ngIf="form.fields && form.fields.length > 0">
-                    <ion-button expand="block" color="warning">
+                    <ion-button 
+                      expand="block" 
+                      color="warning"
+                      (click)="submitFormEntry(form)"
+                      [disabled]="formSubmitting[form.id]"
+                    >
                       <ion-icon name="send" slot="start"></ion-icon>
-                      Submit Form
+                      {{ formSubmitting[form.id] ? 'Submitting...' : 'Submit Form' }}
                     </ion-button>
                   </div>
                 </ion-list>
