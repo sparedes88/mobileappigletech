@@ -201,8 +201,8 @@ export class SubcategoryDetailPage implements OnInit {
         }
       }
       
-      // If materials were found, still need to load gallery and forms separately
-      if (this.files.length > 0 && !this.galleryItems) {
+      // If materials were found (and we skipped legacy fetch), still load gallery and forms
+      if (this.files.length > 0 && (this.galleryItems.length === 0 || this.forms.length === 0)) {
         const [galleryItems, forms] = await Promise.allSettled([
           this.firebaseService.getChurchGallery(this.churchId, this.categoryId, this.subcategoryId),
           this.firebaseService.getSubcategoryForms(this.churchId, this.categoryId, this.subcategoryId)
