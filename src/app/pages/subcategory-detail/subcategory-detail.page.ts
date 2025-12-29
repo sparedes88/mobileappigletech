@@ -226,6 +226,41 @@ export class SubcategoryDetailPage implements OnInit {
       console.log(`📸 Gallery items: ${this.galleryItems.length}`);
       console.log(`📄 Total files: ${this.files.length}`);
       console.log(`🎥 Videos: ${this.videoFiles.length}, 🔊 Audio: ${this.audioFiles.length}, 📄 Documents: ${this.documentFiles.length}, 🖼️ Images: ${this.imageFiles.length}, 📋 Forms: ${this.forms.length}`);
+
+      // Secondary fallback: if we have files but no videos, try fetching videos via index
+      if (this.videoFiles.length === 0 && this.subIndex >= 0) {
+        console.log('🔄 No videos classified; trying secondary video fallback via index...');
+        try {
+          const videos = await this.firebaseService.getSubcategoryVideosByIndex(this.categoryId, this.subIndex);
+          if (videos && videos.length > 0) {
+            const existingUrls = new Set((this.files || []).map(f => (f.fileUrl || '').toLowerCase()));
+            const newFiles = videos
+              .filter(v => v.url && !existingUrls.has(v.url.toLowerCase()))
+              .map((v: any, i: number) => ({
+                id: v.name || v.url || `video_${Date.now()}_${i}`,
+                fileName: v.name || v.url || 'Untitled Video',
+                fileUrl: v.url,
+                fileType: v.type || 'video',
+                title: v.name || 'Untitled Video',
+                description: v.description || '',
+                source: v.source,
+                uploadedAt: v.addedAt,
+                order: (this.files?.length || 0) + i,
+                isActive: true
+              }));
+            if (newFiles.length > 0) {
+              console.log(`✅ Added ${newFiles.length} video files from secondary fallback`);
+              this.files = [...this.files, ...newFiles];
+              this.organizeFilesByType();
+              console.log(`🎥 Videos after fallback: ${this.videoFiles.length}`);
+            }
+          } else {
+            console.log('ℹ️ Secondary fallback did not find videos');
+          }
+        } catch (secondaryError) {
+          console.warn('❌ Secondary video fallback failed:', secondaryError);
+        }
+      }
     } catch (error) {
       console.error('❌ Error loading subcategory content:', error);
       // Don't set error here as we still want to show the subcategory details
