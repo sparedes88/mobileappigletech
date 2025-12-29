@@ -224,6 +224,22 @@ export class SubcategoryDetailPage implements OnInit {
           console.warn('❌ Additional forms failed:', forms.reason);
           this.forms = [];
         }
+
+        // If still no forms, try fetching by formId from subcategory
+        if (this.forms.length === 0 && this.subcategory?.formId) {
+          console.log('🔄 No forms found via query; trying formId from subcategory:', this.subcategory.formId);
+          try {
+            const formByIdResult = await this.firebaseService.getFormById(this.churchId, this.subcategory.formId);
+            if (formByIdResult) {
+              this.forms = [formByIdResult];
+              console.log('✅ Form loaded by formId:', this.subcategory.formId);
+            } else {
+              console.log('ℹ️ Form by formId not found:', this.subcategory.formId);
+            }
+          } catch (formIdError) {
+            console.warn('❌ Error fetching form by formId:', formIdError);
+          }
+        }
       } else if (this.files.length === 0) {
         console.log('ℹ️ Guard condition not met: no files yet (waiting for fallbacks or no materials)');
       }

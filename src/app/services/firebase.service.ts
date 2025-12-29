@@ -1147,4 +1147,81 @@ export class FirebaseService {
       return [];
     }
   }
+
+  /**
+   * Get a single form by formId
+   * @param churchId - The church ID
+   * @param formId - The form document ID
+   * @returns Promise<any | null> - The form object or null if not found
+   */
+  async getFormById(churchId: string, formId: string): Promise<any | null> {
+    try {
+      console.log(`📋 Fetching form by ID: ${formId} for church: ${churchId}`);
+      
+      if (!formId) {
+        console.warn('⚠️ No formId provided');
+        return null;
+      }
+      
+      // Try church-specific forms subcollection first
+      try {
+        const formDoc = await getDoc(doc(this.firestore, `churches/${churchId}/forms`, formId));
+        if (formDoc.exists()) {
+          const data = formDoc.data();
+          const form = {
+            id: formDoc.id,
+            churchId: churchId,
+            categoryId: data['categoryId'],
+            subcategoryId: data['subcategoryId'],
+            title: data['title'],
+            description: data['description'],
+            formUrl: data['formUrl'],
+            formType: data['formType'] || 'form',
+            isRequired: data['isRequired'] || false,
+            order: data['order'] || 0,
+            isActive: data['isActive'],
+            createdAt: data['createdAt'],
+            ...data
+          };
+          console.log(`✅ Found form by ID: ${formId}`);
+          return form;
+        }
+      } catch (subCollectionError) {
+        console.log(`🔍 Form subcollection not accessible for ID ${formId}:`, subCollectionError);
+      }
+      
+      // Fallback: try global forms collection if church-specific fails
+      try {
+        const formDoc = await getDoc(doc(this.firestore, 'forms', formId));
+        if (formDoc.exists()) {
+          const data = formDoc.data();
+          const form = {
+            id: formDoc.id,
+            churchId: churchId,
+            categoryId: data['categoryId'],
+            subcategoryId: data['subcategoryId'],
+            title: data['title'],
+            description: data['description'],
+            formUrl: data['formUrl'],
+            formType: data['formType'] || 'form',
+            isRequired: data['isRequired'] || false,
+            order: data['order'] || 0,
+            isActive: data['isActive'],
+            createdAt: data['createdAt'],
+            ...data
+          };
+          console.log(`✅ Found form in global collection by ID: ${formId}`);
+          return form;
+        }
+      } catch (globalError) {
+        console.log(`🔍 Form not found in global collection for ID ${formId}:`, globalError);
+      }
+      
+      console.log(`ℹ️ Form with ID ${formId} not found`);
+      return null;
+    } catch (error) {
+      console.error(`❌ Error fetching form by ID ${formId}:`, error);
+      return null;
+    }
+  }
 }
