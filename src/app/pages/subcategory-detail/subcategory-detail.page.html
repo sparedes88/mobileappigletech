@@ -195,13 +195,28 @@
           </ion-card-title>
         </ion-card-header>
         <ion-card-content>
-          <div class="media-grid">
+          <div class="videos-list">
             <div 
               *ngFor="let video of videoFiles" 
-              class="media-item video-item"
-              (click)="openFile(video)"
+              class="video-item-container"
             >
-              <div class="media-thumbnail">
+              <!-- YouTube Embedded Player -->
+              <div class="video-player" *ngIf="getYouTubeEmbedUrl(video.fileUrl)">
+                <iframe 
+                  [src]="getYouTubeEmbedUrl(video.fileUrl) | safe: 'resourceUrl'"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  class="youtube-iframe"
+                ></iframe>
+              </div>
+              
+              <!-- Non-YouTube Video Thumbnail (clickable) -->
+              <div 
+                *ngIf="!getYouTubeEmbedUrl(video.fileUrl)"
+                class="media-thumbnail"
+                (click)="openFile(video)"
+              >
                 <ion-icon name="play-circle" class="play-icon"></ion-icon>
                 <img 
                   *ngIf="video.thumbnailUrl"
@@ -213,13 +228,27 @@
                   <ion-icon name="videocam" class="fallback-icon"></ion-icon>
                 </div>
               </div>
-              <div class="media-info">
-                <h4 class="media-title">{{ video.title || video.fileName || 'Untitled Video' }}</h4>
-                <p class="media-details">
-                  <span class="media-type">{{ video.fileType || 'Video' }}</span>
-                  <span class="media-size" *ngIf="video.fileSize"> • {{ formatFileSize(video.fileSize) }}</span>
+              
+              <!-- Video Info -->
+              <div class="video-info">
+                <h4 class="video-title">{{ video.title || video.fileName || 'Untitled Video' }}</h4>
+                <p class="video-details">
+                  <ion-chip color="danger" outline="true" size="small">
+                    <ion-icon name="videocam-outline"></ion-icon>
+                    <ion-label>{{ video.source || 'Video' }}</ion-label>
+                  </ion-chip>
+                  <span *ngIf="video.fileSize" class="video-size"> • {{ formatFileSize(video.fileSize) }}</span>
                 </p>
-                <p class="media-description" *ngIf="video.description">{{ video.description }}</p>
+                <p class="video-description" *ngIf="video.description">{{ video.description }}</p>
+                <ion-button 
+                  *ngIf="!getYouTubeEmbedUrl(video.fileUrl)"
+                  fill="clear" 
+                  size="small" 
+                  (click)="openFile(video)"
+                >
+                  <ion-icon name="open-outline" slot="start"></ion-icon>
+                  Open Video
+                </ion-button>
               </div>
             </div>
           </div>

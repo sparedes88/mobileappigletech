@@ -114,18 +114,20 @@ export class SubcategoryDetailPage implements OnInit {
       // Check if subcategory has materials array in Firestore
       if (this.subcategory?.materials && Array.isArray(this.subcategory.materials)) {
         console.log('✅ Found materials in subcategory object:', this.subcategory.materials.length);
-        this.files = this.subcategory.materials.map((material: any) => ({
-          id: material.name || `material_${Date.now()}`,
-          fileName: material.name,
+        this.files = this.subcategory.materials.map((material: any, index: number) => ({
+          id: material.name || material.url || `material_${Date.now()}_${index}`,
+          fileName: material.name || material.url || 'Unnamed Material',
           fileUrl: material.url,
-          fileType: material.type,
+          fileType: material.type || 'unknown',
           fileSize: material.size,
           filePath: material.path,
-          uploadedAt: material.uploadedAt,
-          title: material.name,
-          description: '',
-          order: 0,
-          isActive: true
+          uploadedAt: material.uploadedAt || material.addedAt,
+          title: material.title || material.name || 'Untitled',
+          description: material.description || '',
+          source: material.source, // youtube, external, etc.
+          thumbnailUrl: material.thumbnailUrl,
+          order: material.order || 0,
+          isActive: material.isActive !== false
         }));
         console.log('📄 Loaded materials from subcategory:', this.files);
       } else {
@@ -225,10 +227,25 @@ export class SubcategoryDetailPage implements OnInit {
   }
 
   isVideoFile(fileType: string, fileName: string): boolean {
-    return fileType.includes('video') || 
-           fileName.includes('.mp4') || fileName.includes('.webm') || 
-           fileName.includes('.ogg') || fileName.includes('.avi') || 
-           fileName.includes('.mov') || fileName.includes('.wmv');
+    // Check if it's explicitly marked as video type
+    if (fileType && fileType.toLowerCase().includes('video')) {
+      return true;
+    }
+    
+    // Check for video file extensions
+    const videoExtensions = ['.mp4', '.webm', '.ogg', '.avi', '.mov', '.wmv', '.flv', '.mkv'];
+    const lowerFileName = fileName.toLowerCase();
+    if (videoExtensions.some(ext => lowerFileName.includes(ext))) {
+      return true;
+    }
+    
+    // Check for YouTube or video platform URLs
+    const videoUrlPatterns = ['youtube.com', 'youtu.be', 'vimeo.com', 'dailymotion.com', 'wistia.com'];
+    if (videoUrlPatterns.some(pattern => lowerFileName.includes(pattern))) {
+      return true;
+    }
+    
+    return false;
   }
 
   isAudioFile(fileType: string, fileName: string): boolean {
@@ -375,10 +392,53 @@ export class SubcategoryDetailPage implements OnInit {
     return `${(size / (1024 * 1024 * 1024)).toFixed(1)} GB`;
   }
 
-  // Open file in new tab/download
+  // Extract YouTube video ID from URL
+  getYouTubeVideoId(url: string): string | null {
+    if (!url) return null;
+    
+    const patterns = [
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+      /youtube\.com\/watch\?.*v=([^&\n?#]+)/
+    ];
+    
+    for (const pattern of patterns) {
+      const match = url.match(pattern);
+      if (match && match[1]) {
+        return match[1];
+      }
+    }
+    return null;
+  }
+
+  // Get YouTube embed URL
+  getYouTubeEmbedUrl(url: string): string | null {
+    const videoId = this.getYouTubeVideoId(url);
+    if (videoId) {
+      return `https://www.youtube.com/embed/${videoId}`;
+    }
+    return null;
+  }
+
+  // Check if URL is a YouTube video
+  isYouTubeVideo(url: string): boolean {
+    return url && (url.includes('youtube.com') || url.includes('youtu.be'));
+  }
+
+  // Open file in new tab/download or embed video
   openFile(file: any) {
     if (file.fileUrl) {
-      window.open(file.fileUrl, '_blank');
+      // For YouTube videos, try to embed them
+      if (this.isYouTubeVideo(file.fileUrl)) {
+        const embedUrl = this.getYouTubeEmbedUrl(file.fileUrl);
+        if (embedUrl) {
+          // Open in a modal or iframe (for now, open in new tab but with embed URL)
+          window.open(embedUrl, '_blank');
+        } else {
+          window.open(file.fileUrl, '_blank');
+        }
+      } else {
+        window.open(file.fileUrl, '_blank');
+      }
     }
   }
 
