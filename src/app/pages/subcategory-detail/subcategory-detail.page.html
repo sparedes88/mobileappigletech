@@ -147,31 +147,130 @@
           <div class="forms-list">
             <div 
               *ngFor="let form of forms" 
-              class="form-item"
-              (click)="openForm(form)"
+              class="form-item-wrapper"
+              [class.expanded]="isFormExpanded(form.id)"
             >
-              <div class="form-icon-container">
-                <ion-icon name="document-attach" color="warning" class="form-icon"></ion-icon>
-              </div>
-              <div class="form-info">
-                <h4 class="form-title">{{ form.title || form.name || 'Untitled Form' }}</h4>
-                <p class="form-details">
-                  <span class="form-type">{{ form.type || 'Form' }}</span>
-                  <span class="form-status" *ngIf="form.isActive">• Active</span>
-                  <span class="form-status inactive" *ngIf="!form.isActive">• Inactive</span>
-                </p>
-                <p class="form-description" *ngIf="form.description">{{ form.description }}</p>
-                <div class="form-fields-info" *ngIf="form.fields && form.fields.length > 0">
-                  <ion-chip color="warning" fill="outline" size="small">
-                    <ion-icon name="list-outline"></ion-icon>
-                    <ion-label>{{ form.fields.length }} fields</ion-label>
-                  </ion-chip>
+              <!-- Form Header/Summary -->
+              <div 
+                class="form-item"
+                (click)="openForm(form)"
+              >
+                <div class="form-icon-container">
+                  <ion-icon name="document-attach" color="warning" class="form-icon"></ion-icon>
+                </div>
+                <div class="form-info">
+                  <h4 class="form-title">{{ form.title || form.name || 'Untitled Form' }}</h4>
+                  <p class="form-details">
+                    <span class="form-type">{{ form.type || 'Form' }}</span>
+                    <span class="form-status" *ngIf="form.isActive">• Active</span>
+                    <span class="form-status inactive" *ngIf="!form.isActive">• Inactive</span>
+                  </p>
+                  <p class="form-description" *ngIf="form.description">{{ form.description }}</p>
+                  <div class="form-fields-info" *ngIf="form.fields && form.fields.length > 0">
+                    <ion-chip color="warning" fill="outline" size="small">
+                      <ion-icon name="list-outline"></ion-icon>
+                      <ion-label>{{ form.fields.length }} fields</ion-label>
+                    </ion-chip>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <ion-icon 
+                    [name]="isFormExpanded(form.id) ? 'chevron-up' : 'chevron-down'" 
+                    color="warning"
+                  ></ion-icon>
                 </div>
               </div>
-              <div class="form-actions">
-                <ion-button fill="clear" color="warning" size="small">
-                  <ion-icon name="open-outline"></ion-icon>
-                </ion-button>
+
+              <!-- Expanded Form Fields -->
+              <div class="form-fields-container" *ngIf="isFormExpanded(form.id) && form.fields && form.fields.length > 0">
+                <ion-list lines="none">
+                  <div *ngFor="let field of form.fields" class="form-field-item">
+                    <!-- Text Input -->
+                    <ion-item *ngIf="field.type === 'text' || field.type === 'email' || field.type === 'tel'" lines="inset">
+                      <ion-label position="floating">{{ field.label || field.name }}</ion-label>
+                      <ion-input 
+                        [type]="field.type || 'text'" 
+                        [placeholder]="field.placeholder"
+                        [required]="field.required"
+                      ></ion-input>
+                    </ion-item>
+
+                    <!-- Textarea -->
+                    <ion-item *ngIf="field.type === 'textarea'" lines="inset">
+                      <ion-label position="floating">{{ field.label || field.name }}</ion-label>
+                      <ion-textarea 
+                        [placeholder]="field.placeholder"
+                        [required]="field.required"
+                        rows="4"
+                      ></ion-textarea>
+                    </ion-item>
+
+                    <!-- Select/Dropdown -->
+                    <ion-item *ngIf="field.type === 'select' || field.type === 'dropdown'" lines="inset">
+                      <ion-label position="floating">{{ field.label || field.name }}</ion-label>
+                      <ion-select [required]="field.required">
+                        <ion-select-option 
+                          *ngFor="let option of field.options"
+                          [value]="option"
+                        >
+                          {{ option }}
+                        </ion-select-option>
+                      </ion-select>
+                    </ion-item>
+
+                    <!-- Checkbox -->
+                    <ion-item *ngIf="field.type === 'checkbox'" lines="none">
+                      <ion-checkbox 
+                        [required]="field.required"
+                      ></ion-checkbox>
+                      <ion-label>{{ field.label || field.name }}</ion-label>
+                    </ion-item>
+
+                    <!-- Radio -->
+                    <ion-item *ngIf="field.type === 'radio'" lines="none">
+                      <ion-label>{{ field.label || field.name }}</ion-label>
+                      <ion-radio-group>
+                        <ion-item *ngFor="let option of field.options" lines="none">
+                          <ion-label>{{ option }}</ion-label>
+                          <ion-radio [value]="option"></ion-radio>
+                        </ion-item>
+                      </ion-radio-group>
+                    </ion-item>
+
+                    <!-- Date -->
+                    <ion-item *ngIf="field.type === 'date'" lines="inset">
+                      <ion-label position="floating">{{ field.label || field.name }}</ion-label>
+                      <ion-datetime 
+                        presentation="date"
+                        [required]="field.required"
+                      ></ion-datetime>
+                    </ion-item>
+
+                    <!-- Required indicator -->
+                    <p class="field-required-note" *ngIf="field.required">
+                      <ion-icon name="alert-circle-outline" size="small"></ion-icon>
+                      Required field
+                    </p>
+                  </div>
+
+                  <!-- Submit Button -->
+                  <div class="form-submit-section" *ngIf="form.fields && form.fields.length > 0">
+                    <ion-button expand="block" color="warning">
+                      <ion-icon name="send" slot="start"></ion-icon>
+                      Submit Form
+                    </ion-button>
+                  </div>
+                </ion-list>
+              </div>
+
+              <!-- No Fields Message -->
+              <div class="no-fields-message" *ngIf="isFormExpanded(form.id) && (!form.fields || form.fields.length === 0)">
+                <ion-text color="medium">
+                  <p>
+                    <ion-icon name="information-circle-outline"></ion-icon>
+                    No fields configured for this form
+                  </p>
+                </ion-text>
               </div>
             </div>
           </div>
@@ -180,7 +279,7 @@
           <div class="form-creation-info" *ngIf="forms.length > 0">
             <ion-note color="medium">
               <ion-icon name="information-circle-outline"></ion-icon>
-              Click on any form to view details and submit an entry
+              Click on any form to expand and fill out the fields
             </ion-note>
           </div>
         </ion-card-content>

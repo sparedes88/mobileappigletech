@@ -906,6 +906,119 @@ ion-content {
     }
   }
   
+  // Expanded form container
+  .form-item-wrapper {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--ion-color-warning-tint);
+    
+    &.expanded {
+      background: #fafafa;
+      box-shadow: 0 4px 12px rgba(255, 193, 7, 0.15);
+    }
+    
+    .form-item {
+      border-radius: 0;
+      border: none;
+      padding: 16px;
+      margin: 0;
+      background: linear-gradient(135deg, #fff9e6, #fff4d6);
+      
+      &:hover {
+        background: linear-gradient(135deg, #fff4d6, #ffebcd);
+      }
+    }
+  }
+
+  // Form fields container
+  .form-fields-container {
+    padding: 24px 16px 16px 16px;
+    background: white;
+    
+    ion-list {
+      padding: 0;
+      background: transparent;
+    }
+    
+    .form-field-item {
+      margin-bottom: 16px;
+      
+      ion-item {
+        --padding-start: 0;
+        --padding-end: 0;
+        --inner-padding-end: 0;
+        --background: transparent;
+        margin-bottom: 8px;
+      }
+      
+      ion-label {
+        color: var(--ion-color-dark);
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      
+      ion-input,
+      ion-textarea,
+      ion-select {
+        --padding-start: 12px;
+        --padding-end: 12px;
+        --padding-top: 8px;
+        --padding-bottom: 8px;
+      }
+      
+      ion-checkbox,
+      ion-radio {
+        margin-right: 12px;
+      }
+      
+      ion-radio-group {
+        width: 100%;
+      }
+      
+      .field-required-note {
+        margin: 6px 0 0 0;
+        font-size: 0.75rem;
+        color: var(--ion-color-danger);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        
+        ion-icon {
+          font-size: 0.9rem;
+        }
+      }
+    }
+    
+    .form-submit-section {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--ion-color-light);
+    }
+  }
+
+  // No fields message
+  .no-fields-message {
+    padding: 24px 16px;
+    text-align: center;
+    background: var(--ion-color-light);
+    
+    ion-text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      
+      p {
+        margin: 0;
+        font-size: 0.9rem;
+      }
+      
+      ion-icon {
+        font-size: 1.2rem;
+      }
+    }
+  }
+  
   .form-creation-info {
     padding: 12px 16px;
     background: var(--ion-color-warning-tint);

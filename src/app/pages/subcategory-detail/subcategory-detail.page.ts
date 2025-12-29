@@ -28,6 +28,7 @@ export class SubcategoryDetailPage implements OnInit {
   imageFiles: any[] = [];
   otherFiles: any[] = [];
   forms: any[] = [];
+  expandedFormId: string | null = null;  // Track which form is expanded
 
   constructor(
     private route: ActivatedRoute,
@@ -636,15 +637,22 @@ export class SubcategoryDetailPage implements OnInit {
     }
   }
 
-  // Open form for submission
+  // Open/toggle form expansion
   openForm(form: any) {
-    // TODO: Implement form modal or navigation to form page
-    console.log('📋 Opening form:', form.title || form.name);
-    // For now, we can show an alert or navigate to a form component
-    // This would be expanded based on your form structure
-    if (form.formUrl) {
-      window.open(form.formUrl, '_blank');
+    console.log('📋 Toggling form:', form.title || form.name);
+    
+    // Toggle expansion
+    if (this.expandedFormId === form.id) {
+      this.expandedFormId = null;  // Collapse if already expanded
+    } else {
+      this.expandedFormId = form.id;  // Expand this form
     }
+  }
+
+  // Check if form is expanded
+  isFormExpanded(formId: string): boolean {
+    return this.expandedFormId === formId;
+  }
   }
 
   // Submit form entry
