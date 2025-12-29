@@ -302,10 +302,13 @@ export class FirebaseService {
       // Log category structure for debugging
       if (categories.length > 0) {
         categories.forEach(category => {
-          console.log(`📖 Category: ${category.name || 'Unnamed'} (${category.id}) - ${category.subcategories?.length || 0} subcategories`);
+          console.log(`📖 Category: ${category.name || 'Unnamed'} (${category.id})`);
+          console.log(`   📸 Image URLs:`, category.imageUrls || []);
+          console.log(`   📄 Subcategories: ${category.subcategories?.length || 0}`);
           if (category.subcategories?.length > 0) {
-            category.subcategories.forEach((sub: any) => {
-              console.log(`  ↳ Subcategory: ${sub.name || 'Unnamed'} (${sub.id})`);
+            category.subcategories.forEach((sub: any, index: number) => {
+              console.log(`     ↳ [${index}] ${sub.name || 'Unnamed'} (${sub.id})`);
+              console.log(`        📸 Image URLs:`, sub.imageUrls || []);
             });
           }
         });
@@ -402,9 +405,11 @@ export class FirebaseService {
       // Log topics structure for debugging
       if (topics.length > 0) {
         topics.forEach(topic => {
-          console.log(`🏷️ Topic: ${topic.name || 'Unnamed'} (${topic.id}) - ${topic.categories?.length || 0} category IDs`);
+          console.log(`🏷️ Topic: ${topic.name || 'Unnamed'} (${topic.id})`);
+          console.log(`   📸 Image URLs:`, topic.imageUrls || []);
+          console.log(`   📋 Category IDs: ${topic.categories?.length || 0}`);
           if (topic.categories?.length > 0) {
-            console.log(`  ↳ Category IDs: ${topic.categories.join(', ')}`);
+            console.log(`     ↳ ${topic.categories.join(', ')}`);
           }
         });
       } else {

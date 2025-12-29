@@ -70,8 +70,13 @@
 
     <!-- Breadcrumb Navigation -->
     <div class="breadcrumb-nav">
-      <ion-chip color="medium" outline="true">
+      <ion-chip color="medium" outline="true" (click)="navigateToCategories()" class="breadcrumb-chip">
         <ion-icon name="bookmark-outline"></ion-icon>
+        <ion-label>Categories</ion-label>
+      </ion-chip>
+      <ion-icon name="chevron-forward-outline" color="medium"></ion-icon>
+      <ion-chip color="tertiary" outline="true" (click)="navigateToCategory()" class="breadcrumb-chip">
+        <ion-icon name="folder-outline"></ion-icon>
         <ion-label>{{ categoryName || 'Category' }}</ion-label>
       </ion-chip>
       <ion-icon name="chevron-forward-outline" color="medium"></ion-icon>
@@ -122,51 +127,6 @@
         </ion-card-header>
         <ion-card-content>
           <p class="description-text">{{ subcategory.description }}</p>
-        </ion-card-content>
-      </ion-card>
-
-      <!-- Details Card -->
-      <ion-card class="details-card">
-        <ion-card-header>
-          <ion-card-title>
-            <ion-icon name="information-circle-outline" color="primary"></ion-icon>
-            Details
-          </ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="detail-item">
-            <ion-icon name="bookmark-outline" color="primary"></ion-icon>
-            <div class="detail-content">
-              <h4>Category</h4>
-              <p>{{ categoryName || 'Unknown Category' }}</p>
-            </div>
-          </div>
-          
-          <div class="detail-item" *ngIf="subcategory?.id">
-            <ion-icon name="finger-print-outline" color="primary"></ion-icon>
-            <div class="detail-content">
-              <h4>ID</h4>
-              <p>{{ subcategory.id }}</p>
-            </div>
-          </div>
-        </ion-card-content>
-      </ion-card>
-
-      <!-- Action Card -->
-      <ion-card class="action-card">
-        <ion-card-header>
-          <ion-card-title>
-            <ion-icon name="play-circle-outline" color="primary"></ion-icon>
-            Actions
-          </ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="action-buttons">
-            <ion-button expand="block" fill="outline" color="primary" (click)="goBack()">
-              <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
-              Back to Categories
-            </ion-button>
-          </div>
         </ion-card-content>
       </ion-card>
 

@@ -6,15 +6,17 @@ ion-content {
 .subcategory-container {
   padding: 0;
   background: white;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 // Church banner styling (identical to course-categories)
 .church-banner {
-  width: calc(100% - 32px);
-  height: 180px;
+  width: 100%;
+  height: 250px;
   overflow: hidden;
   position: relative;
-  margin: 16px;
+  margin: 0;
   padding-top: var(--ion-safe-area-top);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   border-radius: 12px;
@@ -53,7 +55,7 @@ ion-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1rem;
+  padding: 1rem 16px;
   gap: 1rem;
   background: transparent;
   margin-top: 20px;
@@ -83,13 +85,28 @@ ion-content {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 16px;
-  padding: 12px;
+  margin: 16px 16px;
+  padding: 12px 12px;
   background: var(--ion-color-light);
   border-radius: 12px;
+  flex-wrap: wrap;
   
   ion-chip {
     margin: 0;
+    
+    &.breadcrumb-chip {
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      &:active {
+        transform: translateY(0);
+      }
+    }
   }
   
   ion-icon {
@@ -100,16 +117,30 @@ ion-content {
 // Subcategory hero section
 .subcategory-hero {
   margin: 0 16px;
+  padding: 0;
 }
 
 .subcategory-image-container {
   width: 100%;
-  height: 200px;
+  height: auto;
+  max-height: 500px;
   overflow: hidden;
-  border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 20px;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  padding: 0;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
   
   .subcategory-image {
     width: 100%;
@@ -197,7 +228,8 @@ ion-content {
 
 // Content cards
 .subcategory-content {
-  padding: 0 16px 32px 16px;
+  margin: 0 16px;
+  padding: 0;
 }
 
 .description-card,
@@ -297,7 +329,7 @@ ion-content {
 
 // Gallery Section Styles
 .gallery-card {
-  margin: 16px;
+  margin: 16px 16px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   
@@ -361,7 +393,7 @@ ion-content {
 
 // Files Section Styles
 .files-card {
-  margin: 16px;
+  margin: 16px 16px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   
@@ -462,7 +494,7 @@ ion-content {
 
 // Empty State Styles
 .empty-state-card {
-  margin: 16px;
+  margin: 16px 16px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   
@@ -499,7 +531,7 @@ ion-content {
 
 // Enhanced Media Cards Styling
 .media-card {
-  margin: 16px;
+  margin: 16px 16px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   

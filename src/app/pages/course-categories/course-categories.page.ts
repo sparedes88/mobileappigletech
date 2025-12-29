@@ -98,6 +98,24 @@ export class CourseCategoriesPage implements OnInit {
           break;
       }
 
+      // Log the final data that will be rendered
+      console.log('📊 ===== FINAL DATA READY FOR RENDERING =====');
+      console.log(`📊 Topics: ${this.topics.length}`);
+      console.log(`📊 Categories: ${this.categories.length}`);
+      if (this.categories.length > 0) {
+        this.categories.forEach((cat, index) => {
+          const imageUrl = this.getCategoryImageUrl(cat);
+          console.log(`  [${index + 1}] ${cat.name} - Image: ${imageUrl ? '✅ ' + imageUrl : '❌ NO IMAGE'}`);
+          if (cat.subcategories?.length > 0) {
+            cat.subcategories.forEach((sub: any, subIndex: number) => {
+              const subImageUrl = this.getSubcategoryImageUrl(sub);
+              console.log(`      [${subIndex + 1}] ${sub.name} - Image: ${subImageUrl ? '✅ ' + subImageUrl : '❌ NO IMAGE'}`);
+            });
+          }
+        });
+      }
+      console.log('📊 ==========================================');
+
     } catch (error) {
       console.error('❌ Error loading data:', error);
       this.error = 'Failed to load data. Please try again.';
@@ -175,90 +193,32 @@ export class CourseCategoriesPage implements OnInit {
     }
   }
 
-  // Load default view (topics organized view)
+  // Load default view (show all categories on first page)
   async loadDefaultView() {
-    const [allTopics, allCategories] = await Promise.all([
-      this.firebaseService.getTopics(this.churchId),
-      this.firebaseService.getCourseCategories(this.churchId)
-    ]);
+    const allCategories = await this.firebaseService.getCourseCategories(this.churchId);
 
-    console.log(`📊 Loaded ${allTopics.length} topics and ${allCategories.length} categories`);
-
-    // If we have topics, organize them regardless of category IDs
-    if (allTopics.length > 0) {
-      console.log('🏷️ Organizing categories under topics...');
-        
-      // Filter categories based on categoryIds if provided
-      let filteredCategories = allCategories;
-      if (this.categoryIds.length > 0) {
-        filteredCategories = allCategories.filter(category => 
-          this.categoryIds.includes(category.id)
-        );
-        console.log(`📋 Filtered ${filteredCategories.length} categories from ${allCategories.length} total`);
-      } else {
-        console.log(`📋 Using all ${filteredCategories.length} categories`);
-      }
-      
-      // Organize categories under topics
-      this.topics = allTopics.map(topic => {
-        // Find categories that belong to this topic
-        const topicCategories = filteredCategories.filter(category => 
-          topic.categories && topic.categories.includes(category.id)
-        );
-        
-        console.log(`🏷️ Topic "${topic.name}" has ${topicCategories.length} categories:`, topicCategories.map(c => c.name));
-        
-        return {
-          ...topic,
-          categoriesData: topicCategories // Store actual category data
-        };
-      });
-      
-      // Find categories that don't belong to any topic (orphaned categories)
-      const categoriesInTopics = this.topics.flatMap(topic => 
-        topic.categoriesData.map((cat: any) => cat.id)
+    console.log(`📊 Loaded ${allCategories.length} categories`);
+    console.log('📋 Displaying all categories directly on first page');
+    
+    // Filter categories based on categoryIds if provided
+    if (this.categoryIds.length > 0) {
+      this.categories = allCategories.filter(category => 
+        this.categoryIds.includes(category.id)
       );
-      const orphanedCategories = filteredCategories.filter(category => 
-        !categoriesInTopics.includes(category.id)
-      );
-      
-      console.log('🏷️ Orphaned categories (not in any topic):', orphanedCategories.length, orphanedCategories.map(c => c.name));
-      
-      // If there are orphaned categories, create a default topic for them
-      if (orphanedCategories.length > 0) {
-        this.topics.push({
-          id: 'orphaned',
-          name: 'Other Categories',
-          description: 'Categories not assigned to any topic',
-          categoriesData: orphanedCategories,
-          isOrphaned: true
-        });
-      }
-      
-      console.log(`📋 Final organization: ${this.topics.length} topics`);
-      this.topics.forEach(topic => {
-        console.log(`  📋 Topic "${topic.name}": ${topic.categoriesData.length} categories`);
-      });
-      
+      console.log(`📋 Filtered categories: ${this.categories.length}/${allCategories.length}`);
     } else {
-      console.log('📋 No topics found, showing categories directly');
-      console.log('🔍 Will check if categories should be filtered...');
-      
-      // Filter categories based on categoryIds if provided
-      if (this.categoryIds.length > 0) {
-        this.categories = allCategories.filter(category => 
-          this.categoryIds.includes(category.id)
-        );
-        console.log(`📋 Filtered categories: ${this.categories.length}/${allCategories.length}`);
-      } else {
-        this.categories = allCategories;
-        console.log(`📋 Using all categories: ${this.categories.length}`);
-      }
+      this.categories = allCategories;
+      console.log(`📋 Using all categories: ${this.categories.length}`);
     }
     
+    // Sort categories by order if they have an order property
+    this.categories.sort((a, b) => (a.order || 0) - (b.order || 0));
+    
     console.log('📊 Final Data Summary:');
-    console.log(`  Topics: ${this.topics.length}`);
     console.log(`  Categories: ${this.categories.length}`);
+    this.categories.forEach((cat, index) => {
+      console.log(`  ${index + 1}. ${cat.name} (order: ${cat.order || 'not set'})`);
+    });
   }
 
   onTopicClick(topic: any, event?: Event) {
@@ -400,8 +360,16 @@ export class CourseCategoriesPage implements OnInit {
   }
 
   onImageError(event: any, fallbackIcon: string) {
-    console.log('Image failed to load, hiding image');
     const img = event.target;
+    const imgSrc = img.src;
+    console.error(`❌ Image failed to load: ${imgSrc}`);
+    
+    // Mark the card as having an image error so the gradient shows
+    const card = img.closest('ion-card');
+    if (card) {
+      card.classList.add('image-error');
+    }
+    
     img.style.display = 'none';
     
     // Show fallback icon
@@ -421,16 +389,25 @@ export class CourseCategoriesPage implements OnInit {
       return '';
     }
     
-    // Check for image in category data
+    // Check for imageUrls array (Firebase structure)
+    if (category.imageUrls && Array.isArray(category.imageUrls) && category.imageUrls.length > 0) {
+      console.log('📸 Category image URL (from imageUrls array):', category.imageUrls[0]);
+      return category.imageUrls[0];
+    }
+    
+    // Fallback: Check for single image property
     if (category.image) {
+      console.log('📸 Category image URL (from image property):', category.image);
       return category.image;
     }
     
-    // Check for imageUrl in category data
+    // Fallback: Check for imageUrl property
     if (category.imageUrl) {
+      console.log('📸 Category image URL (from imageUrl property):', category.imageUrl);
       return category.imageUrl;
     }
     
+    console.warn('⚠️ No image URL found for category:', category.name);
     return '';
   }
 
@@ -438,23 +415,50 @@ export class CourseCategoriesPage implements OnInit {
   getSubcategoryImageUrl(subcategory: any): string {
     if (!subcategory) return '';
     
-    // Check for image in subcategory data
+    // Check for imageUrls array (Firebase structure)
+    if (subcategory.imageUrls && Array.isArray(subcategory.imageUrls) && subcategory.imageUrls.length > 0) {
+      console.log('📸 Subcategory image URL (from imageUrls array):', subcategory.imageUrls[0]);
+      return subcategory.imageUrls[0];
+    }
+    
+    // Fallback: Check for single image property
     if (subcategory.image) {
+      console.log('📸 Subcategory image URL (from image property):', subcategory.image);
       return subcategory.image;
     }
     
-    // Check for imageUrl in subcategory data
+    // Fallback: Check for imageUrl property
     if (subcategory.imageUrl) {
+      console.log('📸 Subcategory image URL (from imageUrl property):', subcategory.imageUrl);
       return subcategory.imageUrl;
     }
     
+    console.warn('⚠️ No image URL found for subcategory:', subcategory.name);
     return '';
   }
 
   getTopicImageUrl(topic: any): string {
     if (!topic) return '';
-    if (topic.image) return topic.image;
-    if (topic.imageUrl) return topic.imageUrl;
+    
+    // Check for imageUrls array (Firebase structure)
+    if (topic.imageUrls && Array.isArray(topic.imageUrls) && topic.imageUrls.length > 0) {
+      console.log('📸 Topic image URL (from imageUrls array):', topic.imageUrls[0]);
+      return topic.imageUrls[0];
+    }
+    
+    // Fallback: Check for single image property
+    if (topic.image) {
+      console.log('📸 Topic image URL (from image property):', topic.image);
+      return topic.image;
+    }
+    
+    // Fallback: Check for imageUrl property
+    if (topic.imageUrl) {
+      console.log('📸 Topic image URL (from imageUrl property):', topic.imageUrl);
+      return topic.imageUrl;
+    }
+    
+    console.warn('⚠️ No image URL found for topic:', topic.name);
     return '';
   }
 }

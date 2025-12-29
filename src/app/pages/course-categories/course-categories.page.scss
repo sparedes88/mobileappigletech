@@ -148,6 +148,18 @@ ion-content {
     transition: all 0.3s ease;
     overflow: hidden;
     min-height: 350px;
+    --padding-start: 0;
+    --padding-end: 0;
+    --padding-top: 0;
+    --padding-bottom: 0;
+    
+    ion-card-header {
+      padding: 16px;
+    }
+    
+    ion-card-content {
+      padding: 0;
+    }
     
     &:hover {
       transform: translateY(-4px);
@@ -161,6 +173,12 @@ ion-content {
       align-items: center;
       justify-content: center;
       background: transparent;
+      padding: 0;
+      box-sizing: border-box;
+      margin: 0;
+      border-radius: 12px 12px 0 0;
+      margin: 0;
+      border-radius: 12px 12px 0 0;
       
       img {
         width: 100%;
@@ -321,6 +339,19 @@ ion-content {
   cursor: pointer;
   transition: all 0.2s ease;
   min-height: 350px;
+  overflow: hidden;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  
+  ion-card-header {
+    padding: 12px 16px;
+  }
+  
+  ion-card-content {
+    padding: 0;
+  }
   
   &:hover {
     transform: translateY(-2px);
@@ -335,7 +366,11 @@ ion-content {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(61, 194, 255, 0.12), rgba(61, 194, 255, 0.08));
+  background: transparent;
+  padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 12px 12px 0 0;
   
   img {
     width: 100%;
@@ -445,6 +480,18 @@ ion-content {
   transition: all 0.3s ease;
   overflow: hidden;
   min-height: 350px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  
+  ion-card-header {
+    padding: 16px;
+  }
+  
+  ion-card-content {
+    padding: 0;
+  }
   
   &:hover {
     transform: translateY(-4px) scale(1.02);
@@ -485,8 +532,10 @@ ion-content {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(82, 96, 255, 0.12), rgba(82, 96, 255, 0.08));
+  background: transparent;
   border-radius: 12px 12px 0 0;
+  padding: 0;
+  box-sizing: border-box;
   
   img {
     width: 100%;

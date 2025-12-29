@@ -73,6 +73,20 @@ export class SubcategoryDetailPage implements OnInit {
         }
         
         console.log('📄 Loaded subcategory:', this.subcategory.name);
+        console.log('📄 Subcategory data:', {
+          id: this.subcategory.id,
+          name: this.subcategory.name,
+          description: this.subcategory.description,
+          imageUrls: this.subcategory.imageUrls,
+          imageUrl: this.subcategory.imageUrl,
+          image: this.subcategory.image,
+          background: this.subcategory.background,
+          allKeys: Object.keys(this.subcategory)
+        });
+        
+        // Log the image URL that will be used
+        const imageUrl = this.getSubcategoryImageUrl();
+        console.log(`📸 Final image URL to display: ${imageUrl ? '✅ ' + imageUrl : '❌ NO IMAGE'}`);
         
         // Load gallery items and files for this subcategory
         await this.loadSubcategoryContent();
@@ -97,38 +111,79 @@ export class SubcategoryDetailPage implements OnInit {
         subcategoryId: this.subcategoryId
       });
       
-      // Load gallery items, files, and forms in parallel with proper error handling
-      const [galleryItems, files, forms] = await Promise.allSettled([
-        this.firebaseService.getChurchGallery(this.churchId, this.categoryId, this.subcategoryId),
-        this.firebaseService.getSubcategoryFiles(this.churchId, this.categoryId, this.subcategoryId),
-        this.firebaseService.getSubcategoryForms(this.churchId, this.categoryId, this.subcategoryId)
-      ]);
-      
-      // Handle gallery results
-      if (galleryItems.status === 'fulfilled') {
-        this.galleryItems = galleryItems.value;
-        console.log('✅ Gallery items loaded:', this.galleryItems);
+      // Check if subcategory has materials array in Firestore
+      if (this.subcategory?.materials && Array.isArray(this.subcategory.materials)) {
+        console.log('✅ Found materials in subcategory object:', this.subcategory.materials.length);
+        this.files = this.subcategory.materials.map((material: any) => ({
+          id: material.name || `material_${Date.now()}`,
+          fileName: material.name,
+          fileUrl: material.url,
+          fileType: material.type,
+          fileSize: material.size,
+          filePath: material.path,
+          uploadedAt: material.uploadedAt,
+          title: material.name,
+          description: '',
+          order: 0,
+          isActive: true
+        }));
+        console.log('📄 Loaded materials from subcategory:', this.files);
       } else {
-        console.warn('❌ Gallery loading failed:', galleryItems.reason);
-        this.galleryItems = [];
+        console.log('⚠️ No materials array found in subcategory, checking legacy files collection...');
+        
+        // Fallback: Load gallery items, files, and forms in parallel with proper error handling
+        const [galleryItems, files, forms] = await Promise.allSettled([
+          this.firebaseService.getChurchGallery(this.churchId, this.categoryId, this.subcategoryId),
+          this.firebaseService.getSubcategoryFiles(this.churchId, this.categoryId, this.subcategoryId),
+          this.firebaseService.getSubcategoryForms(this.churchId, this.categoryId, this.subcategoryId)
+        ]);
+        
+        // Handle files results
+        if (files.status === 'fulfilled') {
+          this.files = files.value;
+          console.log('✅ Files loaded:', this.files);
+        } else {
+          console.warn('❌ Files loading failed:', files.reason);
+          this.files = [];
+        }
+        
+        // Handle gallery results
+        if (galleryItems.status === 'fulfilled') {
+          this.galleryItems = galleryItems.value;
+          console.log('✅ Gallery items loaded:', this.galleryItems);
+        } else {
+          console.warn('❌ Gallery loading failed:', galleryItems.reason);
+          this.galleryItems = [];
+        }
+        
+        // Handle forms results
+        if (forms.status === 'fulfilled') {
+          this.forms = forms.value;
+          console.log('✅ Forms loaded:', this.forms);
+        } else {
+          console.warn('❌ Forms loading failed:', forms.reason);
+          this.forms = [];
+        }
       }
       
-      // Handle files results
-      if (files.status === 'fulfilled') {
-        this.files = files.value;
-        console.log('✅ Files loaded:', this.files);
-      } else {
-        console.warn('❌ Files loading failed:', files.reason);
-        this.files = [];
-      }
-      
-      // Handle forms results
-      if (forms.status === 'fulfilled') {
-        this.forms = forms.value;
-        console.log('✅ Forms loaded:', this.forms);
-      } else {
-        console.warn('❌ Forms loading failed:', forms.reason);
-        this.forms = [];
+      // If materials were found, still need to load gallery and forms separately
+      if (this.files.length > 0 && !this.galleryItems) {
+        const [galleryItems, forms] = await Promise.allSettled([
+          this.firebaseService.getChurchGallery(this.churchId, this.categoryId, this.subcategoryId),
+          this.firebaseService.getSubcategoryForms(this.churchId, this.categoryId, this.subcategoryId)
+        ]);
+        
+        if (galleryItems.status === 'fulfilled') {
+          this.galleryItems = galleryItems.value;
+        } else {
+          this.galleryItems = [];
+        }
+        
+        if (forms.status === 'fulfilled') {
+          this.forms = forms.value;
+        } else {
+          this.forms = [];
+        }
       }
       
       // Organize files by type
@@ -203,19 +258,51 @@ export class SubcategoryDetailPage implements OnInit {
     this.navCtrl.back();
   }
 
+  // Navigate back to course categories page
+  navigateToCategories() {
+    console.log('🔙 Navigating back to church detail page');
+    this.navCtrl.navigateBack(['/church', this.churchId]);
+  }
+
+  // Navigate to category detail page
+  navigateToCategory() {
+    console.log('🔙 Navigating to category detail with ID:', this.categoryId);
+    // Navigate to category subcategories view
+    this.navCtrl.navigateForward(['/church', this.churchId, 'card', 'category-subcategories', this.categoryId]);
+  }
+
   // Get subcategory image URL
   getSubcategoryImageUrl(): string {
-    if (!this.subcategory) return '';
-    
-    // Check multiple possible field names for subcategory images
-    const possibleImageFields = ['image', 'background', 'imageUrl', 'picture', 'photo'];
-    
-    for (const field of possibleImageFields) {
-      if (this.subcategory[field]) {
-        return this.firebaseService.getFullImageUrl(this.subcategory[field]);
-      }
+    if (!this.subcategory) {
+      console.warn('⚠️ No subcategory data available');
+      return '';
     }
     
+    // Check for imageUrls array (Firebase structure - primary)
+    if (this.subcategory.imageUrls && Array.isArray(this.subcategory.imageUrls) && this.subcategory.imageUrls.length > 0) {
+      console.log('📸 Subcategory image URL (from imageUrls array):', this.subcategory.imageUrls[0]);
+      return this.subcategory.imageUrls[0];
+    }
+    
+    // Check for single imageUrl property
+    if (this.subcategory.imageUrl) {
+      console.log('📸 Subcategory image URL (from imageUrl property):', this.subcategory.imageUrl);
+      return this.subcategory.imageUrl;
+    }
+    
+    // Check for image property
+    if (this.subcategory.image) {
+      console.log('📸 Subcategory image URL (from image property):', this.subcategory.image);
+      return this.subcategory.image;
+    }
+    
+    // Check for background property
+    if (this.subcategory.background) {
+      console.log('📸 Subcategory image URL (from background property):', this.subcategory.background);
+      return this.subcategory.background;
+    }
+    
+    console.warn('⚠️ No image URL found for subcategory:', this.subcategory.name);
     return '';
   }
 

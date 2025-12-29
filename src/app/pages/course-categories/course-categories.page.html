@@ -68,8 +68,8 @@
       </div>
     </div>
     
-    <!-- Topics Section (show only when on main topics page and topics exist) -->
-    <div *ngIf="!cardType && topics && topics.length > 0" class="topics-section">
+    <!-- Topics Section (show only when on topic-categories page and topics exist) -->
+    <div *ngIf="cardType === 'topic-categories' && topics && topics.length > 0" class="topics-section">
       <div class="topics-grid">
         <ion-card *ngFor="let topic of topics" class="topic-card" (click)="onTopicClick(topic, $event)">
           <div class="topic-image-container">
@@ -93,8 +93,8 @@
       </div>
     </div>
 
-    <!-- Categories Section (show on main page when no topics exist, or when viewing topic categories) -->
-    <div *ngIf="(!cardType && (!topics || topics.length === 0) && categories && categories.length > 0) ||
+    <!-- Categories Section (show on main page or when viewing topic categories) -->
+    <div *ngIf="(!cardType && categories && categories.length > 0) ||
                 (cardType === 'topic-categories' && categories && categories.length > 0)" class="categories-section">
       <div class="categories-grid">
         <ion-card *ngFor="let category of categories; let i = index" class="category-card" (click)="onCategoryClick(category, $event)">
@@ -117,7 +117,9 @@
           </ion-card-content>
         </ion-card>
       </div>
-    </div>    <!-- Subcategories Section (show only when viewing category subcategories) -->
+    </div>
+
+    <!-- Subcategories Section (show only when viewing category subcategories) -->
     <div *ngIf="cardType === 'category-subcategories' && categories && categories.length > 0" class="subcategories-section">
       <!-- Debug: Check if subcategories section is rendering -->
       <div *ngIf="debugCategoryRender(); false" style="display: none;"></div>
@@ -149,13 +151,13 @@
     </div>
     
     <!-- Empty State -->
-    <div *ngIf="(!cardType && (!topics || topics.length === 0) && (!categories || categories.length === 0)) ||
+    <div *ngIf="(!cardType && (!categories || categories.length === 0)) ||
                 (cardType === 'topic-categories' && (!categories || categories.length === 0)) ||
                 (cardType === 'category-subcategories' && (!categories || categories.length === 0 || !categories[0]?.subcategories || categories[0].subcategories.length === 0))"
          class="ion-text-center ion-padding">
       <div class="icon-placeholder gradient-fallback large-icon"></div>
       <h3>No Content Found</h3>
-      <p *ngIf="!cardType">No topics or categories are available for this church.</p>
+      <p *ngIf="!cardType">No categories are available for this church.</p>
       <p *ngIf="cardType === 'topic-categories'">No categories are available for this topic.</p>
       <p *ngIf="cardType === 'category-subcategories'">No subcategories are available for this category.</p>
     </div>
