@@ -421,7 +421,8 @@ export class SubcategoryDetailPage implements OnInit {
 
   // Check if URL is a YouTube video
   isYouTubeVideo(url: string): boolean {
-    return url && (url.includes('youtube.com') || url.includes('youtu.be'));
+    if (!url) return false;
+    return url.includes('youtube.com') || url.includes('youtu.be');
   }
 
   // Open file in new tab/download or embed video
