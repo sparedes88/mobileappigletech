@@ -237,6 +237,10 @@
                     <ion-icon name="videocam-outline"></ion-icon>
                     <ion-label>{{ video.source || 'Video' }}</ion-label>
                   </ion-chip>
+                  <ion-chip color="medium" outline="true" size="small" *ngIf="video.origin">
+                    <ion-icon name="layers-outline"></ion-icon>
+                    <ion-label>{{ video.origin }}</ion-label>
+                  </ion-chip>
                   <span *ngIf="video.fileSize" class="video-size"> • {{ formatFileSize(video.fileSize) }}</span>
                 </p>
                 <p class="video-description" *ngIf="video.description">{{ video.description }}</p>

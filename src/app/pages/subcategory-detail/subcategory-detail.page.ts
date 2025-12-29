@@ -130,7 +130,8 @@ export class SubcategoryDetailPage implements OnInit {
           source: material.source, // youtube, external, etc.
           thumbnailUrl: material.thumbnailUrl,
           order: material.order || 0,
-          isActive: material.isActive !== false
+          isActive: material.isActive !== false,
+          origin: 'subcategory'
         }));
         console.log('📄 Loaded materials from subcategory:', this.files);
       } else {
@@ -145,7 +146,7 @@ export class SubcategoryDetailPage implements OnInit {
         
         // Handle files results
         if (files.status === 'fulfilled') {
-          this.files = files.value;
+          this.files = files.value.map((f: any) => ({ ...f, origin: f.origin || 'legacy-files' }));
           console.log('✅ Files loaded:', this.files);
         } else {
           console.warn('❌ Files loading failed:', files.reason);
@@ -187,7 +188,8 @@ export class SubcategoryDetailPage implements OnInit {
                 source: v.source,
                 uploadedAt: v.addedAt,
                 order: i,
-                isActive: true
+                isActive: true,
+                origin: 'subcategory-index'
               }));
               console.log('📄 Files populated from video fallback:', this.files);
             } else {
@@ -281,7 +283,8 @@ export class SubcategoryDetailPage implements OnInit {
                 source: v.source,
                 uploadedAt: v.addedAt,
                 order: (this.files?.length || 0) + i,
-                isActive: true
+                isActive: true,
+                origin: 'subcategory-id'
               }));
             if (newFiles.length > 0) {
               console.log(`✅ Added ${newFiles.length} video files from ID-based fallback`);
@@ -316,7 +319,8 @@ export class SubcategoryDetailPage implements OnInit {
                 source: v.source,
                 uploadedAt: v.addedAt,
                 order: (this.files?.length || 0) + i,
-                isActive: true
+                isActive: true,
+                origin: 'category'
               }));
             if (newFiles.length > 0) {
               console.log(`✅ Added ${newFiles.length} video files from category-level fallback`);
