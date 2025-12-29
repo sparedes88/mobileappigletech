@@ -156,18 +156,18 @@ export class SubcategoryDetailPage implements OnInit {
         // Handle gallery results
         if (galleryItems.status === 'fulfilled') {
           this.galleryItems = galleryItems.value;
-          console.log('✅ Gallery items loaded:', this.galleryItems);
+          console.log('✅ Gallery items loaded from service:', this.galleryItems.length, 'items', this.galleryItems);
         } else {
-          console.warn('❌ Gallery loading failed:', galleryItems.reason);
+          console.warn('❌ Gallery loading failed:', galleryItems.status, galleryItems.reason);
           this.galleryItems = [];
         }
         
         // Handle forms results
         if (forms.status === 'fulfilled') {
           this.forms = forms.value;
-          console.log('✅ Forms loaded:', this.forms);
+          console.log('✅ Forms loaded from service:', this.forms.length, 'items', this.forms);
         } else {
-          console.warn('❌ Forms loading failed:', forms.reason);
+          console.warn('❌ Forms loading failed:', forms.status, forms.reason);
           this.forms = [];
         }
         
@@ -203,22 +203,29 @@ export class SubcategoryDetailPage implements OnInit {
       
       // If materials were found (and we skipped legacy fetch), still load gallery and forms
       if (this.files.length > 0 && (this.galleryItems.length === 0 || this.forms.length === 0)) {
+        console.log('🔄 Guard condition met: loading additional gallery/forms (files exist but gallery/forms empty)');
         const [galleryItems, forms] = await Promise.allSettled([
           this.firebaseService.getChurchGallery(this.churchId, this.categoryId, this.subcategoryId),
           this.firebaseService.getSubcategoryForms(this.churchId, this.categoryId, this.subcategoryId)
         ]);
         
         if (galleryItems.status === 'fulfilled') {
+          console.log('✅ Additional gallery loaded:', galleryItems.value.length, 'items');
           this.galleryItems = galleryItems.value;
         } else {
+          console.warn('❌ Additional gallery failed:', galleryItems.reason);
           this.galleryItems = [];
         }
         
         if (forms.status === 'fulfilled') {
+          console.log('✅ Additional forms loaded:', forms.value.length, 'items');
           this.forms = forms.value;
         } else {
+          console.warn('❌ Additional forms failed:', forms.reason);
           this.forms = [];
         }
+      } else if (this.files.length === 0) {
+        console.log('ℹ️ Guard condition not met: no files yet (waiting for fallbacks or no materials)');
       }
       
       // Organize files by type
@@ -227,8 +234,8 @@ export class SubcategoryDetailPage implements OnInit {
       console.log(`� FINAL COUNTS:`);
       console.log(`📸 Gallery items: ${this.galleryItems.length}`);
       console.log(`📄 Total files: ${this.files.length}`);
-      console.log(`🎥 Videos: ${this.videoFiles.length}, 🔊 Audio: ${this.audioFiles.length}, 📄 Documents: ${this.documentFiles.length}, 🖼️ Images: ${this.imageFiles.length}, 📋 Forms: ${this.forms.length}`);
-
+      console.log(`🎥 Videos: ${this.videoFiles.length}, 🔊 Audio: ${this.audioFiles.length}, 📄 Documents: ${this.documentFiles.length}, 🖼️ Images: ${this.imageFiles.length}, 📋 Forms: ${this.forms.length}`);      if (this.forms.length === 0) console.log('⚠️ No forms loaded:', this.forms);
+      if (this.galleryItems.length === 0) console.log('⚠️ No gallery items loaded:', this.galleryItems);
       // Secondary fallback: if we have files but no videos, try fetching videos via index
       if (this.videoFiles.length === 0 && this.subIndex >= 0) {
         console.log('🔄 No videos classified; trying secondary video fallback via index...');
