@@ -243,6 +243,9 @@ export class SubcategoryDetailPage implements OnInit {
             console.warn('❌ Error fetching form by formId:', formIdError);
           }
         }
+        
+        // Initialize form data objects for each form
+        this.initializeFormData();
       } else if (this.files.length === 0) {
         console.log('ℹ️ Guard condition not met: no files yet (waiting for fallbacks or no materials)');
       }
@@ -642,6 +645,16 @@ export class SubcategoryDetailPage implements OnInit {
   // Forms are always open - no toggle needed
   isFormExpanded(formId: string): boolean {
     return true;  // Always expanded
+  }
+
+  // Initialize form data objects for each form
+  initializeFormData() {
+    this.forms.forEach((form: any) => {
+      if (!this.formData[form.id]) {
+        this.formData[form.id] = {};
+        console.log(`📋 Initialized formData for form: ${form.id}`);
+      }
+    });
   }
 
   // Submit form entry
