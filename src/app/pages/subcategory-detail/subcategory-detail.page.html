@@ -201,9 +201,9 @@
               class="video-item-container"
             >
               <!-- YouTube Embedded Player -->
-              <div class="video-player" *ngIf="getYouTubeEmbedUrl(video.fileUrl)">
+              <div class="video-player" *ngIf="getYouTubeEmbedUrl(video.fileUrl) as embedUrl">
                 <iframe 
-                  [src]="getYouTubeEmbedUrl(video.fileUrl) | safe: 'resourceUrl'"
+                  [src]="embedUrl | safe: 'resourceUrl'"
                   frameborder="0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowfullscreen

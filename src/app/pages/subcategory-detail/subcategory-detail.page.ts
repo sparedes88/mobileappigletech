@@ -579,13 +579,14 @@ export class SubcategoryDetailPage implements OnInit {
     return null;
   }
 
-  // Get YouTube embed URL (returns empty string if not a YouTube URL)
-  getYouTubeEmbedUrl(url: string): string {
+  // Get YouTube embed URL (returns null if not a YouTube URL or URL is null)
+  getYouTubeEmbedUrl(url: string | null): string | null {
+    if (!url) return null;
     const videoId = this.getYouTubeVideoId(url);
     if (videoId) {
       return `https://www.youtube.com/embed/${videoId}`;
     }
-    return '';
+    return null;
   }
 
   // Check if URL is a YouTube video
