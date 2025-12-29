@@ -1233,8 +1233,18 @@ export class FirebaseService {
       const docRef = await addDoc(submissionsRef, submission);
       console.log(`✅ Form submission saved with ID: ${docRef.id}`);
       return docRef.id;
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Error saving form submission:', error);
+      
+      // Provide helpful error messages
+      if (error?.code === 'permission-denied') {
+        throw new Error('Permission denied. Check your Firestore Security Rules for the "formSubmissions" collection.');
+      } else if (error?.code === 'failed-precondition') {
+        throw new Error('Firestore is not initialized. Please check your configuration.');
+      } else if (error?.message?.includes('Failed to get document') || error?.message?.includes('Load failed')) {
+        throw new Error('Network error. Please check your connection and try again.');
+      }
+      
       throw error;
     }
   }
