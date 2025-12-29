@@ -665,9 +665,3 @@ export class SubcategoryDetailPage implements OnInit {
     }
   }
 }
-      // TODO: Implement actual form submission
-    } catch (error) {
-      console.error('❌ Error submitting form:', error);
-    }
-  }
-}
