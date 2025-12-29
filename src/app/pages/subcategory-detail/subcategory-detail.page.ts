@@ -12,6 +12,7 @@ export class SubcategoryDetailPage implements OnInit {
   churchId: string = '';
   categoryId: string = '';
   subcategoryId: string = '';
+  subIndex: number = -1;
   categoryName: string = '';
   subcategory: any = null;
   church: any = null;
@@ -67,6 +68,7 @@ export class SubcategoryDetailPage implements OnInit {
         
         // Find the specific subcategory
         this.subcategory = category.subcategories?.find((sub: any) => sub.id === this.subcategoryId);
+        this.subIndex = Array.isArray(category.subcategories) ? category.subcategories.findIndex((sub: any) => sub.id === this.subcategoryId) : -1;
         
         if (!this.subcategory) {
           throw new Error('Subcategory not found');
@@ -108,7 +110,8 @@ export class SubcategoryDetailPage implements OnInit {
       console.log('📍 Current params:', {
         churchId: this.churchId,
         categoryId: this.categoryId,
-        subcategoryId: this.subcategoryId
+        subcategoryId: this.subcategoryId,
+        subIndex: this.subIndex
       });
       
       // Check if subcategory has materials array in Firestore
@@ -166,6 +169,34 @@ export class SubcategoryDetailPage implements OnInit {
           console.warn('❌ Forms loading failed:', forms.reason);
           this.forms = [];
         }
+        
+        // Additional fallback: try fetching videos from subcategory materials via index if we still have no files
+        if ((!this.files || this.files.length === 0) && this.subIndex >= 0) {
+          console.log('🔄 Trying video fallback via getSubcategoryVideosByIndex...');
+          try {
+            const videos = await this.firebaseService.getSubcategoryVideosByIndex(this.categoryId, this.subIndex);
+            if (videos && videos.length > 0) {
+              console.log(`✅ Video fallback found ${videos.length} videos`);
+              this.files = videos.map((v: any, i: number) => ({
+                id: v.name || v.url || `video_${Date.now()}_${i}`,
+                fileName: v.name || v.url || 'Untitled Video',
+                fileUrl: v.url,
+                fileType: v.type || 'video',
+                title: v.name || 'Untitled Video',
+                description: v.description || '',
+                source: v.source,
+                uploadedAt: v.addedAt,
+                order: i,
+                isActive: true
+              }));
+              console.log('📄 Files populated from video fallback:', this.files);
+            } else {
+              console.log('ℹ️ No videos found via fallback');
+            }
+          } catch (videoFallbackError) {
+            console.warn('❌ Video fallback failed:', videoFallbackError);
+          }
+        }
       }
       
       // If materials were found, still need to load gallery and forms separately
@@ -208,25 +239,39 @@ export class SubcategoryDetailPage implements OnInit {
     this.imageFiles = [];
     this.otherFiles = [];
 
-    this.files.forEach(file => {
+    console.log('🔍 Organizing files by type. Total files:', this.files.length);
+    this.files.forEach((file, index) => {
       const fileType = (file.fileType || '').toLowerCase();
       const fileName = (file.fileName || '').toLowerCase();
+      const fileUrl = (file.fileUrl || '').toLowerCase();
       
-      if (this.isVideoFile(fileType, fileName)) {
+      console.log(`📁 File ${index + 1}:`, {
+        fileName,
+        fileType,
+        fileUrl: file.fileUrl,
+        isVideo: this.isVideoFile(fileType, fileName, file.fileUrl)
+      });
+      
+      if (this.isVideoFile(fileType, fileName, file.fileUrl)) {
+        console.log('✅ Classified as VIDEO');
         this.videoFiles.push(file);
       } else if (this.isAudioFile(fileType, fileName)) {
+        console.log('✅ Classified as AUDIO');
         this.audioFiles.push(file);
       } else if (this.isImageFile(fileType, fileName)) {
+        console.log('✅ Classified as IMAGE');
         this.imageFiles.push(file);
       } else if (this.isDocumentFile(fileType, fileName)) {
+        console.log('✅ Classified as DOCUMENT');
         this.documentFiles.push(file);
       } else {
+        console.log('⚠️ Classified as OTHER');
         this.otherFiles.push(file);
       }
     });
   }
 
-  isVideoFile(fileType: string, fileName: string): boolean {
+  isVideoFile(fileType: string, fileName: string, fileUrl?: string): boolean {
     // Check if it's explicitly marked as video type
     if (fileType && fileType.toLowerCase().includes('video')) {
       return true;
@@ -239,10 +284,18 @@ export class SubcategoryDetailPage implements OnInit {
       return true;
     }
     
-    // Check for YouTube or video platform URLs
+    // Check for YouTube or video platform URLs in fileName
     const videoUrlPatterns = ['youtube.com', 'youtu.be', 'vimeo.com', 'dailymotion.com', 'wistia.com'];
     if (videoUrlPatterns.some(pattern => lowerFileName.includes(pattern))) {
       return true;
+    }
+    
+    // Check for YouTube or video platform URLs in fileUrl
+    if (fileUrl) {
+      const lowerFileUrl = fileUrl.toLowerCase();
+      if (videoUrlPatterns.some(pattern => lowerFileUrl.includes(pattern))) {
+        return true;
+      }
     }
     
     return false;

@@ -43,6 +43,15 @@ export interface EventInstance {
   location?: string;
 }
 
+export interface VideoMaterial {
+  url: string;
+  type: 'video';
+  source: 'youtube' | 'external';
+  addedAt?: string; // ISO timestamp
+  name?: string;
+  description?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -52,6 +61,30 @@ export class FirebaseService {
 
   constructor(private firestore: Firestore) {
     this.churchesCollection = collection(this.firestore, 'churches');
+  }
+
+  /**
+   * Detects source based on URL
+   */
+  private detectVideoSource(url: string | undefined): 'youtube' | 'external' {
+    if (!url) return 'external';
+    const u = url.toLowerCase();
+    return u.includes('youtube.com') || u.includes('youtu.be') ? 'youtube' : 'external';
+  }
+
+  /**
+   * Normalizes a raw material object to `VideoMaterial`
+   */
+  private normalizeVideoMaterial(material: any): VideoMaterial {
+    const url: string = material?.url || '';
+    return {
+      url,
+      type: 'video',
+      source: (material?.source as 'youtube' | 'external') || this.detectVideoSource(url),
+      addedAt: material?.addedAt,
+      name: material?.name,
+      description: material?.description,
+    };
   }
 
   /**
@@ -460,6 +493,97 @@ export class FirebaseService {
     } catch (error) {
       console.error(`❌ Error fetching category ${categoryId}:`, error);
       throw error;
+    }
+  }
+
+  /**
+   * Get video materials from a specific category document's `materials` array
+   */
+  async getCategoryVideos(categoryId: string): Promise<VideoMaterial[]> {
+    try {
+      console.log(`🎥 Fetching videos for category: ${categoryId}`);
+      const categoryDoc = await getDoc(doc(this.firestore, 'coursecategories', categoryId));
+      if (!categoryDoc.exists()) {
+        console.warn(`⚠️ Category not found: ${categoryId}`);
+        return [];
+      }
+
+      const data = categoryDoc.data();
+      const materials: any[] = (data['materials'] as any[]) || [];
+      const videos = materials
+        .filter(m => (m?.type || '').toLowerCase() === 'video')
+        .map(m => this.normalizeVideoMaterial(m));
+
+      console.log(`✅ Found ${videos.length} videos in category ${categoryId}`);
+      return videos;
+    } catch (error) {
+      console.error(`❌ Error fetching videos for category ${categoryId}:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Get video materials from a subcategory (by index) inside a category document
+   */
+  async getSubcategoryVideosByIndex(categoryId: string, subIndex: number): Promise<VideoMaterial[]> {
+    try {
+      console.log(`🎥 Fetching videos for category ${categoryId} subIndex ${subIndex}`);
+      const categoryDoc = await getDoc(doc(this.firestore, 'coursecategories', categoryId));
+      if (!categoryDoc.exists()) {
+        console.warn(`⚠️ Category not found: ${categoryId}`);
+        return [];
+      }
+
+      const data = categoryDoc.data();
+      const subcategories: any[] = (data['subcategories'] as any[]) || [];
+      const sub = subcategories[subIndex];
+      if (!sub) {
+        console.warn(`⚠️ Subcategory index ${subIndex} not found in category ${categoryId}`);
+        return [];
+      }
+
+      const materials: any[] = (sub['materials'] as any[]) || [];
+      const videos = materials
+        .filter(m => (m?.type || '').toLowerCase() === 'video')
+        .map(m => this.normalizeVideoMaterial(m));
+
+      console.log(`✅ Found ${videos.length} videos in subcategory index ${subIndex}`);
+      return videos;
+    } catch (error) {
+      console.error(`❌ Error fetching subcategory videos for ${categoryId} [${subIndex}]:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Query all categories for a church and return those with videos in `materials`
+   */
+  async getCategoriesWithVideos(churchId: string): Promise<Array<{ categoryId: string; name?: string; videos: VideoMaterial[] }>> {
+    try {
+      console.log(`🎥 Querying categories with videos for church: ${churchId}`);
+      const categoriesQuery = query(
+        collection(this.firestore, 'coursecategories'),
+        where('churchId', '==', churchId)
+      );
+      const snapshot = await getDocs(categoriesQuery);
+
+      const results: Array<{ categoryId: string; name?: string; videos: VideoMaterial[] }> = [];
+      snapshot.forEach(d => {
+        const data = d.data();
+        const materials: any[] = (data['materials'] as any[]) || [];
+        const videos = materials
+          .filter(m => (m?.type || '').toLowerCase() === 'video')
+          .map(m => this.normalizeVideoMaterial(m));
+        if (videos.length > 0) {
+          results.push({ categoryId: d.id, name: data['name'], videos });
+        }
+      });
+
+      console.log(`✅ Found ${results.length} categories with videos`);
+      return results;
+    } catch (error) {
+      console.error(`❌ Error querying categories with videos for church ${churchId}:`, error);
+      return [];
     }
   }
 
