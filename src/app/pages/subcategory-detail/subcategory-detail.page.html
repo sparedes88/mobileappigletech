@@ -255,6 +255,15 @@
         </ion-card-content>
       </ion-card>
 
+      <!-- Videos Empty State -->
+      <ion-card class="empty-state-card" *ngIf="videoFiles && videoFiles.length === 0 && !loading">
+        <ion-card-content class="ion-text-center">
+          <ion-icon name="videocam-off-outline" size="large" color="medium"></ion-icon>
+          <h3>No videos found</h3>
+          <p>We couldn’t find any video links for this subcategory. If you expected videos here, please confirm they are saved under this subcategory’s materials.</p>
+        </ion-card-content>
+      </ion-card>
+
       <!-- Audio Section -->
       <ion-card class="media-card" *ngIf="audioFiles && audioFiles.length > 0">
         <ion-card-header>

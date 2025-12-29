@@ -261,6 +261,76 @@ export class SubcategoryDetailPage implements OnInit {
           console.warn('❌ Secondary video fallback failed:', secondaryError);
         }
       }
+
+      // Tertiary fallback: fetch videos by subcategory ID (handles mismatched indexes)
+      if (this.videoFiles.length === 0 && this.subcategoryId) {
+        console.log('🔄 No videos after index fallback; trying ID-based video fetch...');
+        try {
+          const videosById = await this.firebaseService.getSubcategoryVideosById(this.categoryId, this.subcategoryId);
+          if (videosById && videosById.length > 0) {
+            const existingUrls = new Set((this.files || []).map(f => (f.fileUrl || '').toLowerCase()));
+            const newFiles = videosById
+              .filter(v => v.url && !existingUrls.has(v.url.toLowerCase()))
+              .map((v: any, i: number) => ({
+                id: v.name || v.url || `video_${Date.now()}_${i}`,
+                fileName: v.name || v.url || 'Untitled Video',
+                fileUrl: v.url,
+                fileType: v.type || 'video',
+                title: v.name || 'Untitled Video',
+                description: v.description || '',
+                source: v.source,
+                uploadedAt: v.addedAt,
+                order: (this.files?.length || 0) + i,
+                isActive: true
+              }));
+            if (newFiles.length > 0) {
+              console.log(`✅ Added ${newFiles.length} video files from ID-based fallback`);
+              this.files = [...this.files, ...newFiles];
+              this.organizeFilesByType();
+              console.log(`🎥 Videos after ID fallback: ${this.videoFiles.length}`);
+            }
+          } else {
+            console.log('ℹ️ ID-based fallback did not find videos');
+          }
+        } catch (idFallbackError) {
+          console.warn('❌ ID-based video fallback failed:', idFallbackError);
+        }
+      }
+
+      // Quaternary fallback: pull category-level videos if none found in subcategory
+      if (this.videoFiles.length === 0) {
+        console.log('🔄 No videos after ID fallback; trying category-level videos...');
+        try {
+          const categoryVideos = await this.firebaseService.getCategoryVideos(this.categoryId);
+          if (categoryVideos && categoryVideos.length > 0) {
+            const existingUrls = new Set((this.files || []).map(f => (f.fileUrl || '').toLowerCase()));
+            const newFiles = categoryVideos
+              .filter(v => v.url && !existingUrls.has(v.url.toLowerCase()))
+              .map((v: any, i: number) => ({
+                id: v.name || v.url || `cat_video_${Date.now()}_${i}`,
+                fileName: v.name || v.url || 'Untitled Video',
+                fileUrl: v.url,
+                fileType: v.type || 'video',
+                title: v.name || 'Untitled Video',
+                description: v.description || '',
+                source: v.source,
+                uploadedAt: v.addedAt,
+                order: (this.files?.length || 0) + i,
+                isActive: true
+              }));
+            if (newFiles.length > 0) {
+              console.log(`✅ Added ${newFiles.length} video files from category-level fallback`);
+              this.files = [...this.files, ...newFiles];
+              this.organizeFilesByType();
+              console.log(`🎥 Videos after category-level fallback: ${this.videoFiles.length}`);
+            }
+          } else {
+            console.log('ℹ️ Category-level fallback did not find videos');
+          }
+        } catch (categoryFallbackError) {
+          console.warn('❌ Category-level video fallback failed:', categoryFallbackError);
+        }
+      }
     } catch (error) {
       console.error('❌ Error loading subcategory content:', error);
       // Don't set error here as we still want to show the subcategory details
@@ -498,13 +568,13 @@ export class SubcategoryDetailPage implements OnInit {
     return null;
   }
 
-  // Get YouTube embed URL
-  getYouTubeEmbedUrl(url: string): string | null {
+  // Get YouTube embed URL (returns empty string if not a YouTube URL)
+  getYouTubeEmbedUrl(url: string): string {
     const videoId = this.getYouTubeVideoId(url);
     if (videoId) {
       return `https://www.youtube.com/embed/${videoId}`;
     }
-    return null;
+    return '';
   }
 
   // Check if URL is a YouTube video

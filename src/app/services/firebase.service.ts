@@ -556,6 +556,39 @@ export class FirebaseService {
   }
 
   /**
+   * Get video materials from a subcategory by subcategory ID inside a category document
+   */
+  async getSubcategoryVideosById(categoryId: string, subcategoryId: string): Promise<VideoMaterial[]> {
+    try {
+      console.log(`🎥 Fetching videos for category ${categoryId} subcategory ${subcategoryId}`);
+      const categoryDoc = await getDoc(doc(this.firestore, 'coursecategories', categoryId));
+      if (!categoryDoc.exists()) {
+        console.warn(`⚠️ Category not found: ${categoryId}`);
+        return [];
+      }
+
+      const data = categoryDoc.data();
+      const subcategories: any[] = (data['subcategories'] as any[]) || [];
+      const sub = subcategories.find((s: any) => s?.id === subcategoryId);
+      if (!sub) {
+        console.warn(`⚠️ Subcategory ${subcategoryId} not found in category ${categoryId}`);
+        return [];
+      }
+
+      const materials: any[] = (sub['materials'] as any[]) || [];
+      const videos = materials
+        .filter(m => (m?.type || '').toLowerCase() === 'video')
+        .map(m => this.normalizeVideoMaterial(m));
+
+      console.log(`✅ Found ${videos.length} videos in subcategory ${subcategoryId}`);
+      return videos;
+    } catch (error) {
+      console.error(`❌ Error fetching subcategory videos for ${categoryId}/${subcategoryId}:`, error);
+      return [];
+    }
+  }
+
+  /**
    * Query all categories for a church and return those with videos in `materials`
    */
   async getCategoriesWithVideos(churchId: string): Promise<Array<{ categoryId: string; name?: string; videos: VideoMaterial[] }>> {
