@@ -7,15 +7,16 @@ import { IonicModule } from '@ionic/angular';
 import { SubcategoryDetailPageRoutingModule } from './subcategory-detail-routing.module';
 
 import { SubcategoryDetailPage } from './subcategory-detail.page';
-import { SafePipe } from '../../pipes/safe.pipe';
+import { PipesModule } from '../../pipes/pipes.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    SubcategoryDetailPageRoutingModule
+    SubcategoryDetailPageRoutingModule,
+    PipesModule
   ],
-  declarations: [SubcategoryDetailPage, SafePipe]
+  declarations: [SubcategoryDetailPage]
 })
 export class SubcategoryDetailPageModule {}
