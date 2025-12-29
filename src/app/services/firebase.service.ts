@@ -497,7 +497,7 @@ export class FirebaseService {
   }
 
   /**
-   * Get video materials from a specific category document's `materials` array
+   * Get video materials from a specific category document's `materials` array and `videoLinks` array
    */
   async getCategoryVideos(categoryId: string): Promise<VideoMaterial[]> {
     try {
@@ -510,11 +510,19 @@ export class FirebaseService {
 
       const data = categoryDoc.data();
       const materials: any[] = (data['materials'] as any[]) || [];
-      const videos = materials
+      const videoLinks: any[] = (data['videoLinks'] as any[]) || [];
+      
+      const materialsVideos = materials
         .filter(m => (m?.type || '').toLowerCase() === 'video')
         .map(m => this.normalizeVideoMaterial(m));
+      
+      const linkVideos = videoLinks
+        .filter(v => v?.url)
+        .map(v => this.normalizeVideoMaterial(v));
+      
+      const videos = [...materialsVideos, ...linkVideos];
 
-      console.log(`✅ Found ${videos.length} videos in category ${categoryId}`);
+      console.log(`✅ Found ${videos.length} videos in category ${categoryId} (materials: ${materialsVideos.length}, links: ${linkVideos.length})`);
       return videos;
     } catch (error) {
       console.error(`❌ Error fetching videos for category ${categoryId}:`, error);
@@ -542,12 +550,21 @@ export class FirebaseService {
         return [];
       }
 
+      // Check both 'materials' array and 'videoLinks' array
       const materials: any[] = (sub['materials'] as any[]) || [];
-      const videos = materials
+      const videoLinks: any[] = (sub['videoLinks'] as any[]) || [];
+      
+      const materialsVideos = materials
         .filter(m => (m?.type || '').toLowerCase() === 'video')
         .map(m => this.normalizeVideoMaterial(m));
+      
+      const linkVideos = videoLinks
+        .filter(v => v?.url)
+        .map(v => this.normalizeVideoMaterial(v));
+      
+      const videos = [...materialsVideos, ...linkVideos];
 
-      console.log(`✅ Found ${videos.length} videos in subcategory index ${subIndex}`);
+      console.log(`✅ Found ${videos.length} videos in subcategory index ${subIndex} (materials: ${materialsVideos.length}, links: ${linkVideos.length})`);
       return videos;
     } catch (error) {
       console.error(`❌ Error fetching subcategory videos for ${categoryId} [${subIndex}]:`, error);
@@ -575,12 +592,21 @@ export class FirebaseService {
         return [];
       }
 
+      // Check both 'materials' array and 'videoLinks' array
       const materials: any[] = (sub['materials'] as any[]) || [];
-      const videos = materials
+      const videoLinks: any[] = (sub['videoLinks'] as any[]) || [];
+      
+      const materialsVideos = materials
         .filter(m => (m?.type || '').toLowerCase() === 'video')
         .map(m => this.normalizeVideoMaterial(m));
+      
+      const linkVideos = videoLinks
+        .filter(v => v?.url)
+        .map(v => this.normalizeVideoMaterial(v));
+      
+      const videos = [...materialsVideos, ...linkVideos];
 
-      console.log(`✅ Found ${videos.length} videos in subcategory ${subcategoryId}`);
+      console.log(`✅ Found ${videos.length} videos in subcategory ${subcategoryId} (materials: ${materialsVideos.length}, links: ${linkVideos.length})`);
       return videos;
     } catch (error) {
       console.error(`❌ Error fetching subcategory videos for ${categoryId}/${subcategoryId}:`, error);
