@@ -79,3 +79,19 @@ echo - Update Java to version 17 or 21
 echo - Use the web-based GitHub Actions method instead
 echo.
 pause
+
+REM Optional: Copy APK to OneDrive Apps folder automatically
+echo.
+echo Step 6: Copying APK to OneDrive Apps folder...
+set "TARGET_DIR=C:\Users\spare\OneDrive - E2 Tech Support\Oficina - Administracion\Iglesia Tech\Apps"
+set "APK_PATH=android\app\build\outputs\apk\debug\app-debug.apk"
+if not exist "%TARGET_DIR%" (
+    echo Creating target directory: "%TARGET_DIR%"
+    mkdir "%TARGET_DIR%"
+)
+if exist "%APK_PATH%" (
+    copy /Y "%APK_PATH%" "%TARGET_DIR%\app-debug.apk"
+    echo ✅ APK copied to: %TARGET_DIR%\app-debug.apk
+) else (
+    echo ❌ APK not found at %APK_PATH%. Build it in Android Studio first.
+)

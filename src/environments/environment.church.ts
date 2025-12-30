@@ -6,8 +6,8 @@ export const environment = {
   redirect_url: 'https://redirect.iglesiatech.app', 
   site_url: 'https://events.iglesiatech.app', 
   singleChurchMode: true, 
-  churchId: '11665', 
-  churchName: 'ACM EL SHADDAI CHURCH', 
+  churchId: '8402', 
+  churchName: 'Jesus Worship Center', 
   firebase: { 
     apiKey: 'AIzaSyCY_XOuio1JgIW6EmUhmP7SCbUj8fXQJw0', 
     authDomain: 'igletechv1.firebaseapp.com', 

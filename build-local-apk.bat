@@ -54,3 +54,19 @@ echo 4. Your APK will be in: android\app\build\outputs\apk\debug\
 echo 5. This APK will start directly at %CHURCH_NAME% page!
 echo.
 pause
+
+REM Step 6: Copy APK to OneDrive Apps folder
+echo.
+echo Step 6: Copying APK to OneDrive Apps folder...
+set "TARGET_DIR=C:\Users\spare\OneDrive - E2 Tech Support\Oficina - Administracion\Iglesia Tech\Apps"
+set "APK_PATH=android\app\build\outputs\apk\debug\app-debug.apk"
+if not exist "%TARGET_DIR%" (
+	echo Creating target directory: "%TARGET_DIR%"
+	mkdir "%TARGET_DIR%"
+)
+if exist "%APK_PATH%" (
+	copy /Y "%APK_PATH%" "%TARGET_DIR%\app-debug.apk"
+	echo ✅ APK copied to: %TARGET_DIR%\app-debug.apk
+) else (
+	echo ❌ APK not found at %APK_PATH%. Build it in Android Studio first.
+)

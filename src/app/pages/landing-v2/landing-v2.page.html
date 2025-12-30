@@ -63,45 +63,59 @@
           </ion-col>
         </ion-row>
         
-        <!-- Firebase Search Results (show always when churches are available) -->
+        <!-- Firebase Search Results (grid cards) -->
         <div *ngIf="filteredChurches.length > 0" class="search-results">
-          <ion-list>
-            <ion-item 
-              *ngFor="let church of filteredChurches; let i = index" 
-              button 
-              (click)="onChurchSelected(church)"
-              [detail]="true"
-            >
-              <ion-avatar slot="start" *ngIf="church.logo">
-                <img 
-                  [src]="church.logo" 
-                  [alt]="church.nombre"
-                  (error)="onImageError($event, church)"
-                />
-              </ion-avatar>
-              <ion-icon slot="start" name="business-outline" *ngIf="!church.logo"></ion-icon>
-              
-              <ion-label>
-                <h3>{{ church.nombre }}</h3>
-                <p *ngIf="church.city || church.state">
-                  <span *ngIf="church.city">{{ church.city }}</span>
-                  <span *ngIf="church.city && church.state">, </span>
-                  <span *ngIf="church.state">{{ church.state }}</span>
-                </p>
-              </ion-label>
-              
-              <ion-button 
-                slot="end" 
-                fill="clear" 
-                size="small"
-                (click)="onChurchSelected(church); $event.stopPropagation()"
+          <ion-grid>
+            <ion-row>
+              <ion-col
+                size="12"
+                sizeMd="6"
+                sizeLg="4"
+                sizeXl="3"
+                *ngFor="let church of filteredChurches"
               >
-                <ion-icon name="log-in-outline"></ion-icon>
-              </ion-button>
-            </ion-item>
-          </ion-list>
-          
-          <div *ngIf="filteredChurches.length > 0" class="ion-text-center ion-padding">
+                <ion-card class="church-card" button (click)="onChurchSelected(church)">
+                  <ng-container *ngIf="church.logo; else logoPlaceholder">
+                    <div class="card-media">
+                      <img
+                        [src]="church.logo"
+                        [alt]="church.nombre"
+                        loading="lazy"
+                        (error)="onImageError($event, church)"
+                      />
+                    </div>
+                  </ng-container>
+                  <ng-template #logoPlaceholder>
+                    <div class="card-placeholder">
+                      <ion-icon name="business-outline"></ion-icon>
+                    </div>
+                  </ng-template>
+
+                  <ion-card-header>
+                    <ion-card-title>{{ church.nombre }}</ion-card-title>
+                    <ion-card-subtitle *ngIf="church.denomination">{{ church.denomination }}</ion-card-subtitle>
+                    <ion-card-subtitle *ngIf="church.city || church.state">
+                      <span *ngIf="church.city">{{ church.city }}</span><span *ngIf="church.city && church.state">, </span><span *ngIf="church.state">{{ church.state }}</span>
+                    </ion-card-subtitle>
+                  </ion-card-header>
+
+                  <ion-card-content>
+                    <ion-button
+                      expand="block"
+                      fill="outline"
+                      size="small"
+                      (click)="onChurchSelected(church); $event.stopPropagation()"
+                    >
+                      Open
+                      <ion-icon slot="end" name="log-in-outline"></ion-icon>
+                    </ion-button>
+                  </ion-card-content>
+                </ion-card>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <div class="ion-text-center ion-padding">
             <p>Showing {{ filteredChurches.length }} result{{ filteredChurches.length === 1 ? '' : 's' }}</p>
           </div>
         </div>
