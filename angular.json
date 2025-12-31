@@ -117,9 +117,6 @@
             },
             "search": {
               "buildTarget": "app:build:search"
-            },
-            "ci": {
-              "progress": false
             }
           },
           "defaultConfiguration": "development"

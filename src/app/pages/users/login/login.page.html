@@ -3,13 +3,79 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/search"></ion-back-button>
     </ion-buttons>
-    <ion-title>Login</ion-title>
+    <ion-title>{{ church?.nombre || 'Login' }}</ion-title>
+    <ion-buttons slot="end" *ngIf="church?.logo">
+      <ion-avatar class="header-logo">
+        <img [src]="church?.logo" [alt]="church?.nombre" />
+      </ion-avatar>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<app-simple-login
-  class="full-block"
-  [is_modal]="false"
-  [generate_sso_login]="true"
-  (login_success)="onLogin($event)"
-></app-simple-login>
+<ion-content class="login-content" [fullscreen]="true">
+  <div class="login-shell">
+    <div class="login-hero" *ngIf="church?.logo || church?.banner">
+      <img *ngIf="church?.banner" [src]="church?.banner" [alt]="church?.nombre" class="hero-banner" />
+      <div class="hero-logo" *ngIf="church?.logo">
+        <img [src]="church?.logo" [alt]="church?.nombre" />
+      </div>
+      <div class="hero-title" *ngIf="church?.nombre">
+        {{ church?.nombre }}
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <div class="panel-header">
+        <h1>Welcome back</h1>
+        <p>Inicia sesión con tu correo y contraseña de la iglesia.</p>
+      </div>
+
+      <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="signInWithEmailPassword()">
+        <ion-item class="field" lines="full">
+          <ion-label position="stacked" id="emailLabel">Correo electrónico</ion-label>
+          <ion-input
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            aria-label="Correo electrónico"
+            aria-labelledby="emailLabel"
+            formControlName="email"
+            required
+          ></ion-input>
+        </ion-item>
+
+        <ion-item class="field" lines="full">
+          <ion-label position="stacked" id="passwordLabel">Contraseña</ion-label>
+          <ion-input
+            [type]="showPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Contraseña"
+            aria-labelledby="passwordLabel"
+            formControlName="password"
+            required
+          ></ion-input>
+          <ion-button slot="end" size="small" fill="clear" type="button" (click)="togglePassword()">
+            {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+          </ion-button>
+        </ion-item>
+
+        <div class="field-hint" *ngIf="authError">
+          {{ authError }}
+        </div>
+
+        <ion-button
+          type="submit"
+          expand="block"
+          class="submit-btn"
+          [disabled]="loginForm.invalid || submitting"
+        >
+          <ion-spinner slot="start" *ngIf="submitting" name="crescent"></ion-spinner>
+          Ingresar
+        </ion-button>
+      </form>
+    </div>
+  </div>
+</ion-content>

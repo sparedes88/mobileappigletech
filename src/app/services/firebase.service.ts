@@ -1248,4 +1248,70 @@ export class FirebaseService {
       throw error;
     }
   }
+
+  /**
+   * Get user data from Firestore users collection by Firebase Auth UID
+   * @param uid - Firebase Auth User ID
+   * @returns User document data or null if not found
+   */
+  async getUserFromFirestore(uid: string): Promise<any | null> {
+    try {
+      const userDocRef = doc(this.firestore, 'users', uid);
+      const userSnapshot = await getDoc(userDocRef);
+      
+      if (userSnapshot.exists()) {
+        return { id: userSnapshot.id, ...userSnapshot.data() };
+      }
+      
+      return null;
+    } catch (error) {
+      console.error('Error fetching user from Firestore:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Update user profile in Firestore
+   * @param uid - Firebase Auth User ID
+   * @param profileData - Profile data to update
+   * @returns Updated user data or throws error
+   */
+  async updateUserProfile(uid: string, profileData: any): Promise<any> {
+    try {
+      const userDocRef = doc(this.firestore, 'users', uid);
+      
+      // Merge the new data with existing data (partial update)
+      const updateData: any = {
+        profile: {
+          ...profileData.profile || {}
+        }
+      };
+      
+      // Add other top-level fields if provided
+      if (profileData.cellphone) {
+        updateData.cellphone = profileData.cellphone;
+      }
+      if (profileData.displayName) {
+        updateData.displayName = profileData.displayName;
+      }
+      if (profileData.photoURL) {
+        updateData.photoURL = profileData.photoURL;
+      }
+      
+      // Set updated timestamp
+      updateData.updatedAt = new Date().toISOString();
+      
+      // Use setDoc with merge to update fields without overwriting entire document
+      const { setDoc } = await import('@angular/fire/firestore');
+      await setDoc(userDocRef, updateData, { merge: true });
+      
+      // Return updated user data
+      const updatedUser = await this.getUserFromFirestore(uid);
+      console.log('✅ Profile updated in Firebase:', updatedUser);
+      return updatedUser;
+    } catch (error) {
+      console.error('Error updating profile in Firestore:', error);
+      throw error;
+    }
+  }
 }

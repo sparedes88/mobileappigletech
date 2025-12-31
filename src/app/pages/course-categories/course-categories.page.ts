@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NavController } from '@ionic/angular';
 import { FirebaseService } from '../../services/firebase.service';
+import { AppSettingsService } from 'src/app/services/app-settings.service';
 
 @Component({
   selector: 'app-course-categories',
@@ -22,7 +23,9 @@ export class CourseCategoriesPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private navCtrl: NavController,
-    private firebaseService: FirebaseService
+    private firebaseService: FirebaseService,
+    private appSettingsService: AppSettingsService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -333,6 +336,20 @@ export class CourseCategoriesPage implements OnInit {
 
   goBack() {
     this.navCtrl.back();
+  }
+
+  goToProfileOrLogin() {
+    const user = this.appSettingsService.getUser?.();
+    if (user) {
+      this.navCtrl.navigateForward(['/profile']);
+    } else {
+      this.navCtrl.navigateForward(['/login'], {
+        queryParams: {
+          redirect: this.router.url,
+          churchId: this.churchId || undefined,
+        },
+      });
+    }
   }
 
   // Helper method for template

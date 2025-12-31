@@ -6,6 +6,11 @@
       </ion-button>
     </ion-buttons>
     <ion-title>{{ cardLabel }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goToProfileOrLogin()">
+        <ion-icon name="person-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

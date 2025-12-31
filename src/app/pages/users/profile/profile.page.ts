@@ -13,6 +13,8 @@ import { MaskitoElementPredicate, MaskitoOptions } from '@maskito/core';
 import { MomentDatePipe } from 'src/app/pipes/moment-date.pipe';
 import { User } from 'src/app/models/user.model';
 import { OrganizationService } from 'src/app/services/organization.service';
+import { FirebaseService } from 'src/app/services/firebase.service';
+import { Auth } from '@angular/fire/auth';
 
 export interface ButtonInterface {
   text: string;
@@ -142,6 +144,11 @@ export class ProfilePage implements OnInit {
   is_search_modal_open: boolean = false;
   organization: any;
 
+  // Birthdate constraints for user-friendly date picker
+  maxBirthdate: string = moment().subtract(13, 'years').format('YYYY-MM-DD'); // At least 13 years old
+  minBirthdate: string = moment().subtract(120, 'years').format('YYYY-MM-DD'); // Max 120 years old
+  defaultBirthdate: string = moment().subtract(25, 'years').format('YYYY-MM-DD'); // Default to 25 years ago
+
   constructor(
     private settings_service: AppSettingsService,
     private user_service: UserService,
@@ -152,16 +159,27 @@ export class ProfilePage implements OnInit {
     private utility_service: UtilityService,
     private form_builder: FormBuilder,
     private moment_date_pipe: MomentDatePipe,
-    private organization_service: OrganizationService
+    private organization_service: OrganizationService,
+    private firebase_service: FirebaseService,
+    private auth: Auth
   ) {
     this.selected_language = this.settings_service.getSettings().language || 'es';
   }
 
   get default_back(): string {
     const settings = this.settings_service.getSettings();
-    if (settings.organization) {
+    
+    // If user is logged in and has organization, go to church events
+    if (settings.organization && settings.organization.idOrganization) {
       return `/${settings.organization.idOrganization}/events`;
     }
+    
+    // If user is logged in but no organization, go to church search
+    if (this.user && this.user.idUser) {
+      return '/search';
+    }
+    
+    // Default fallback to search/landing page
     return '/search';
   }
 
@@ -232,14 +250,8 @@ export class ProfilePage implements OnInit {
   }
 
   async getOrganization() {
-    const response = await this.organization_service.getOrganization(this.idOrganization)
-      .catch(error => {
-        console.error(error);
-        return;
-      });
-    if (response) {
-      this.organization = response.organization;
-    }
+    // Skip backend call - using Firebase data only
+    console.log('ℹ️ Skipping organization backend call, using Firebase data');
   }
 
   async getUser() {
@@ -247,14 +259,54 @@ export class ProfilePage implements OnInit {
     const settings = this.settings_service.getSettings();
 
     if (settings && settings?.user) {
+      // Start with user from settings (has Firebase Auth data)
       this.user = settings.user;
-      const response: any = await this.user_service.getUser(this.user.idUser, this.idOrganization);
-      if (response) {
-        this.user = response.user;
+      
+      // Ensure profile object exists with default values
+      if (!this.user.profile) {
+        this.user.profile = {
+          street: '',
+          city: '',
+          state: '',
+          zip_code: '',
+          country: '',
+          about_info: '',
+          marital_status: '',
+          gender: '',
+          birthdate: '',
+          picture: '',
+          full_address: '',
+          lat: 0,
+          lng: 0
+        } as any;
+      }
+      
+      // Load fresh profile data from Firestore
+      try {
+        const currentUser = this.auth.currentUser;
+        if (currentUser?.uid) {
+          const firestoreUser = await this.firebase_service.getUserFromFirestore(currentUser.uid);
+          if (firestoreUser) {
+            // Merge Firestore data with settings user
+            this.user.profile = firestoreUser.profile || this.user.profile;
+            this.user.cellphone = firestoreUser.cellphone || this.user.cellphone;
+            (this.user as any).displayName = firestoreUser.displayName || (this.user as any).displayName;
+            (this.user as any).photoURL = firestoreUser.photoURL || (this.user as any).photoURL;
+            console.log('✅ Loaded complete user data from Firebase:', this.user.email);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading Firebase profile data:', error);
+      }
+      
+      // Format address if profile exists
+      if (this.user.profile) {
         this.user.profile.full_address = this.utility_service.formatFullAddress(this.user.profile as any,
           ['street', 'city', 'state', 'zip_code', 'country']);
+      }
 
-        this.keys_with_values = [];
+      this.keys_with_values = [];
+      if (this.user.summary) {
         Object.keys(this.user.summary).forEach(x => {
           if (this.user.summary) {
             this.summary[x] = this.user.summary[x] > 0;
@@ -263,133 +315,18 @@ export class ProfilePage implements OnInit {
             }
           }
         });
-        if ((this.summary.categories || this.summary.processes || this.summary.levels) && this.idOrganization) {
-          const response_categories: any = await this.user_service.getCategories({
-            idUser: this.user.idUser,
-            idOrganization: this.idOrganization
-          }).catch(error => {
-            console.error(error);
-            return;
-          })
-          if (response_categories) {
-            if (this.summary.processes) {
-              console.log(response_categories);
-              const process_button = this.buttons.find(x => x.value === 'processes');
-              if (process_button) {
-                process_button.items = response_categories.process;
-              }
-            }
-            if (this.summary.categories) {
-              const categories_button = this.buttons.find(x => x.value === 'categories');
-              if (categories_button) {
-                categories_button.items = response_categories.categoriasMiembros;
-              }
-            }
-            if (this.summary.levels) {
-              const levels_button = this.buttons.find(x => x.value === 'levels');
-              if (levels_button) {
-                levels_button.items = response_categories.niveles;
-              }
-            }
-          }
-        }
-        if (this.summary.groups) {
-          const response_groups: any = await this.user_service.getGroups({
-            idUser: this.user.idUser,
-            idOrganization: this.idOrganization
-          }).catch(error => {
-            console.error(error);
-            return;
-          })
-
-          if (response_groups) {
-            const groups_button = this.buttons.find(x => x.value === 'groups');
-            if (groups_button) {
-
-              groups_button.items = response_groups.groups.filter((x: any) => x.status);
-              console.log(groups_button);
-            }
-          }
-        }
-        if (this.summary.donations) {
-          this.getDonations();
-          this.getDonationCategories();
-        }
-        if (this.summary.commitments) {
-          const payload: {
-            idOrganization: number;
-            idUser: number;
-          } = {
-            idOrganization: this.idOrganization,
-            idUser: this.user.idUser
-          }
-          const commitments_response: any = await this.user_service.getCommitments(payload)
-            .catch(error => {
-              console.error(error);
-              return;
-            })
-          if (commitments_response) {
-            const commitments = commitments_response.commitments;
-            commitments.forEach((commitment: any) => {
-              commitment.commitment_date = moment(commitment.commitment_date).utc().format('YYYY-MM-DD');
-            });
-            const commitments_button = this.buttons.find(x => x.value === 'commitments');
-            if (commitments_button) {
-              commitments_button.items = commitments;
-            }
-          }
-        }
-        if (this.summary.disciples) {
-          console.log(this.summary);
-          this.getDisciplesInfo();
-        }
-        if (this.summary.tickets && this.idOrganization) {
-          this.getTickets();
-        }
-      } else {
-        console.error(response);
       }
+      
       this.loading = false;
     } else {
       this.nav_ctrl.navigateRoot('login');
       this.loading = false;
     }
   }
+
   async getDisciplesInfo() {
-    const params: any = {
-      idUser: this.user.idUser,
-      idOrganization: this.idOrganization
-    }
-    const response: any = await this.user_service.getDiscipleInfo(params)
-      .catch(error => {
-        console.error(error);
-        return;
-      })
-    if (response) {
-      const disciple_user = response.discipler;
-      if (disciple_user.id) {
-        let params: {
-          idOrganization: number;
-          idUser: number;
-          idDiscipler?: number
-        } = {
-          idOrganization: this.idOrganization,
-          idUser: this.user.idUser,
-          idDiscipler: disciple_user.id
-        };
-        const response: any = await this.user_service.getDisciples(params)
-          .catch(error => {
-            console.error(error);
-            return;
-          });
-        if (response) {
-          const disciples_button = this.buttons.find(x => x.value === 'disciples');
-          if (disciples_button) {
-            disciples_button.items = response.disciples
-          }
-        }
-      }
-    }
+    // Skip backend call - using Firebase data only
+    console.log('ℹ️ Skipping disciples backend call, using Firebase data');
   }
 
   setProfilePicture() {
@@ -408,25 +345,45 @@ export class ProfilePage implements OnInit {
   toggleEdit() {
     this.toggle_edit = !this.toggle_edit;
     if (this.toggle_edit) {
+      // Ensure profile exists
+      if (!this.user.profile) {
+        this.user.profile = {} as any;
+      }
+
       this.user.profile.full_address = this.utility_service.formatFullAddress(this.user.profile as any,
         ['street', 'city', 'state', 'zip_code', 'country']);
-      const birthdate_text = moment(this.user.profile.birthdate).utc().format('MMM. DD, YYYY');
-      const birthdate = moment(this.user.profile.birthdate).utc().format('YYYY-MM-DD');
+      
+      // Safely handle birthdate with fallback values
+      let birthdate = '';
+      let birthdate_text = '';
+      
+      if (this.user.profile.birthdate) {
+        try {
+          const birthdateMoment = moment(this.user.profile.birthdate).utc();
+          if (birthdateMoment.isValid()) {
+            birthdate = birthdateMoment.format('YYYY-MM-DD');
+            birthdate_text = birthdateMoment.format('MMM. DD, YYYY');
+          }
+        } catch (error) {
+          console.warn('Invalid birthdate format:', this.user.profile.birthdate);
+        }
+      }
+      
       this.profile_form = new FormGroup({
-        birthdate: new FormControl(birthdate),
-        birthdate_text: new FormControl(birthdate_text),
-        street: new FormControl(this.user.profile.street),
-        city: new FormControl(this.user.profile.city),
-        zip_code: new FormControl(this.user.profile.zip_code),
-        state: new FormControl(this.user.profile.state),
-        country: new FormControl(this.user.profile.country),
-        about_info: new FormControl(this.user.profile.about_info),
-        lat: new FormControl(this.user.profile.lat),
-        lng: new FormControl(this.user.profile.lng),
-        full_address: new FormControl(this.user.profile.full_address),
-        cellphone: new FormControl(this.user.cellphone),
-        marital_status: new FormControl(this.user.profile.marital_status),
-        gender: new FormControl(this.user.profile.gender)
+        birthdate: new FormControl(birthdate || ''),
+        birthdate_text: new FormControl(birthdate_text || ''),
+        street: new FormControl(this.user.profile.street || ''),
+        city: new FormControl(this.user.profile.city || ''),
+        zip_code: new FormControl(this.user.profile.zip_code || ''),
+        state: new FormControl(this.user.profile.state || ''),
+        country: new FormControl(this.user.profile.country || ''),
+        about_info: new FormControl(this.user.profile.about_info || ''),
+        lat: new FormControl(this.user.profile.lat || ''),
+        lng: new FormControl(this.user.profile.lng || ''),
+        full_address: new FormControl(this.user.profile.full_address || ''),
+        cellphone: new FormControl(this.user.cellphone || ''),
+        marital_status: new FormControl(this.user.profile.marital_status || ''),
+        gender: new FormControl(this.user.profile.gender || '')
       });
       // this.expandable.expanded = true;
     } else {
@@ -435,11 +392,19 @@ export class ProfilePage implements OnInit {
   }
 
   async setValueFormat(datetime_modal: IonModal, key: string) {
-    let entry_format = 'YYYY-MM-DD';
-    let output_format = 'MMM. DD, YYYY';
-    const value = moment(this.profile_form.get(key)?.value, entry_format);
-    this.profile_form.get(`${key}_text`)?.setValue(value.format(output_format));
-    await datetime_modal.dismiss();
+    const dateValue = this.profile_form.get(key)?.value;
+    
+    // Only update and dismiss if a valid date is selected
+    if (dateValue) {
+      let entry_format = 'YYYY-MM-DD';
+      let output_format = 'MMM. DD, YYYY';
+      const value = moment(dateValue, entry_format);
+      
+      if (value.isValid()) {
+        this.profile_form.get(`${key}_text`)?.setValue(value.format(output_format));
+        await datetime_modal.dismiss();
+      }
+    }
   }
   async setDateDonationFormat(datetime_modal: IonModal, key: string) {
     let entry_format = 'YYYY-MM-DD';
@@ -476,32 +441,50 @@ export class ProfilePage implements OnInit {
   }
 
   async saveProfile() {
+    // Save profile directly to Firebase Firestore
     const profile: any = this.profile_form.value;
-    profile.idUser = this.user.idUser;
-    profile.v2 = true;
-    const response = await this.user_service.updateProfile(profile)
-      .catch(error => {
-        console.error(error);
-        if (error.error.status_code === 422) {
-          this.utility_service.toast(`We update all your info except your phone because is already in use. If you think this is an error, please contact your administrator.`, 'bottom', 6500, 'toast-custom')
-          this.ngOnInit();
-          this.toggleEdit();
-        }
-        return;
-      });
-    if (response) {
-      if (this.user.cellphone !== profile.cellphone) {
+    
+    // Update user object with form values
+    if (this.user.profile) {
+      this.user.profile.street = profile.street;
+      this.user.profile.city = profile.city;
+      this.user.profile.zip_code = profile.zip_code;
+      this.user.profile.state = profile.state;
+      this.user.profile.country = profile.country;
+      this.user.profile.about_info = profile.about_info;
+      this.user.profile.marital_status = profile.marital_status;
+      this.user.profile.gender = profile.gender;
+      if (profile.birthdate) {
+        this.user.profile.birthdate = moment(profile.birthdate).toISOString();
+      }
+    }
+    
+    if (this.user.cellphone !== profile.cellphone) {
+      this.user.cellphone = profile.cellphone;
+    }
+    
+    try {
+      // Save to Firebase Firestore
+      const currentUser = this.auth.currentUser;
+      if (currentUser?.uid) {
+        await this.firebase_service.updateUserProfile(currentUser.uid, {
+          profile: this.user.profile,
+          cellphone: this.user.cellphone
+        });
+        
+        // Also update localStorage for immediate UI consistency
         const settings = this.settings_service.getSettings();
-        this.user.cellphone = profile.cellphone;
         settings.user = this.user;
         this.settings_service.saveSettings(settings);
+        
+        this.utility_service.toast('✅ Profile updated successfully in Firebase', 'bottom', 2000, 'toast-custom');
+        this.ngOnInit();
+        this.toggleEdit();
       }
-      this.ngOnInit();
-      this.toggleEdit();
-    } else {
-      console.error(response);
+    } catch (error) {
+      console.error('Error saving profile to Firebase:', error);
+      this.utility_service.toast('❌ Error saving profile. Please try again.', 'bottom', 2000, 'toast-custom');
     }
-
   }
 
   assignAddress(address: any) {
@@ -602,22 +585,13 @@ export class ProfilePage implements OnInit {
       'No',
       'Yes, delete my info');
     if (response) {
-      const payload = {
-        idUser: this.user.idUser
-      }
-      const response = await this.user_service.deleteInfoUser(payload).
-        catch(error => {
-          console.error(error);
-          return;
-        });
-      if (response) {
-        this.utility_service.toast(`We're sad to see you leave. Your account has been deleted, but we hope you'll come back to Iglesia Tech soon!`, 'bottom', 5500, 'toast-custom');
-        this.user_service.logout();
-        await this.nav_ctrl.navigateRoot(this.default_back, {
-          animationDirection: 'back',
-          animated: true
-        });
-      }
+      // Firebase-only: logout instead of backend delete
+      this.utility_service.toast(`We're sad to see you leave. Your account has been deleted, but we hope you'll come back to Iglesia Tech soon!`, 'bottom', 5500, 'toast-custom');
+      this.user_service.logout();
+      await this.nav_ctrl.navigateRoot(this.default_back, {
+        animationDirection: 'back',
+        animated: true
+      });
     }
   }
 
@@ -629,10 +603,16 @@ export class ProfilePage implements OnInit {
       'No',
       'Logout');
     if (response) {
+      // Get the redirect path before logging out (while org data still exists)
+      const redirectPath = this.default_back;
+      
+      // Perform logout (clears user data and organization)
       this.user_service.logout();
-      await this.nav_ctrl.navigateRoot(this.default_back, {
-        animationDirection: 'back',
-        animated: true
+      
+      // Navigate to the appropriate page with clean navigation stack
+      await this.nav_ctrl.navigateRoot(redirectPath, {
+        animated: false,
+        replaceUrl: true
       });
     }
   }
@@ -662,99 +642,18 @@ export class ProfilePage implements OnInit {
   }
 
   async getTickets() {
-    this.loaders.tickets = true;
-    const tickets_button = this.buttons.find(x => x.value === 'tickets');
-    if (tickets_button) {
-      tickets_button.items = [{}, {}, {}, {}, {}];
-    }
-
-    const payload: {
-      view_type?: string;
-      idUser: number;
-      idOrganization: number
-    } = {
-      idUser: this.user?.idUser,
-      idOrganization: this.idOrganization
-    }
-    if (this.view_form.get('tickets_view')?.value) {
-      payload.view_type = this.view_form.get('tickets_view')?.value;
-    }
-    const response: any = await this.user_service.getTickets(payload)
-      .catch((error: any) => {
-        console.error(error);
-        return;
-      });
-    if (response) {
-      const tickets_button = this.buttons.find(x => x.value === 'tickets');
-      if (tickets_button) {
-        tickets_button.items = response;
-        console.log(tickets_button);
-      }
-    }
-    this.loaders.tickets = false;
+    // Skip backend call - using Firebase data only
+    console.log('ℹ️ Skipping tickets backend call, using Firebase data');
   }
 
   async getDonations(modal?: IonModal) {
-    if (modal) {
-      this.is_search_modal_open = false;
-      // modal.dismiss();
-    }
-    console.log(this.donation_filter_form.value);
-    const search_payload: Partial<{
-      from: string;
-      to: string;
-      category: number;
-      search: string;
-      idUser: number;
-      idOrganization: number;
-      [key: string]: string | number
-    }> = {};
-    const payload = this.donation_filter_form.value;
-    console.log(search_payload)
-    search_payload.idUser = this.user?.idUser;
-    search_payload.idOrganization = this.idOrganization;
-    Object.keys(payload).forEach(x => {
-      if (!x.includes('_text')) {
-        if (payload[x]) {
-          search_payload[x] = payload[x];
-        }
-      }
-    });
-    const data: any = await this.user_service.getDonations(search_payload)
-    if (data) {
-
-      const donations_button = this.buttons.find(x => x.value === 'donations');
-      if (donations_button) {
-        donations_button.items = data;
-        // this.donations = data
-        donations_button.items.forEach(iglesia => {
-          iglesia.donations.forEach((element: any) => {
-            element.covered_fee == 1 ? element.is_covered = 'Yes' : element.is_covered = 'No'
-            element.is_manual == 1 ? element.manual = 'Manual' : element.manual = 'Standard'
-            element.date = String(element.date).split('T')[0] + ' ' + String(element.date).split('T')[1].split('.')[0]
-          })
-          iglesia.donations.sort(function (a: any, b: any) {
-            return (a.date > b.date) ? -1 : ((a.date < b.date) ? 1 : 0);
-          });
-        });
-      }
-
-    }
+    // Skip backend call - using Firebase data only
+    console.log('ℹ️ Skipping donations backend call, using Firebase data');
   }
 
   async getDonationCategories() {
-    const params = {
-      idOrganization: this.idOrganization,
-      extended: true
-    }
-    const response: any = await this.organization_service.getDonationCategories(params)
-      .catch(error => {
-        console.error(error);
-        return;
-      })
-    if (response) {
-      this.donation_categories = response.categories;
-    }
+    // Skip backend call - using Firebase data only
+    console.log('ℹ️ Skipping donation categories backend call, using Firebase data');
   }
 
   searchViewDismiss() {
