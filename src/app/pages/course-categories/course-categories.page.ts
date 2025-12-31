@@ -80,6 +80,11 @@ export class CourseCategoriesPage implements OnInit {
       this.church = await this.firebaseService.getChurchById(this.churchId);
       console.log('🏛️ Church data:', this.church);
 
+      // Use church name in header when available
+      if (this.church?.nombre) {
+        this.cardLabel = this.church.nombre;
+      }
+
       // Handle different card types
       switch(this.cardType) {
         case 'topic-categories':
