@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Firestore, collection, getDocs, query, where, orderBy, CollectionReference, DocumentData, doc, getDoc, addDoc } from '@angular/fire/firestore';
+import { Auth, createUserWithEmailAndPassword, UserCredential } from '@angular/fire/auth';
 import { Observable, from } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -59,7 +60,7 @@ export class FirebaseService {
   private churchesCollection: CollectionReference<DocumentData>;
   private readonly FIREBASE_STORAGE_BASE_URL = 'https://firebasestorage.googleapis.com/v0/b/igletechv1.firebasestorage.app/o';
 
-  constructor(private firestore: Firestore) {
+  constructor(private firestore: Firestore, private auth: Auth) {
     this.churchesCollection = collection(this.firestore, 'churches');
   }
 
@@ -1297,6 +1298,18 @@ export class FirebaseService {
       if (profileData.photoURL) {
         updateData.photoURL = profileData.photoURL;
       }
+      if (profileData.Nationality) {
+        updateData.Nationality = profileData.Nationality;
+      }
+      if (profileData.Profession) {
+        updateData.Profession = profileData.Profession;
+      }
+      if (profileData.language) {
+        updateData.language = profileData.language;
+      }
+      if (profileData.skill) {
+        updateData.skill = profileData.skill;
+      }
       
       // Set updated timestamp
       updateData.updatedAt = new Date().toISOString();
@@ -1311,6 +1324,35 @@ export class FirebaseService {
       return updatedUser;
     } catch (error) {
       console.error('Error updating profile in Firestore:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Create a new user in Firebase Authentication
+   * @param email - User email
+   * @param password - User password
+   * @returns UserCredential from Firebase Auth
+   */
+  async createUserWithEmailAndPassword(email: string, password: string): Promise<UserCredential> {
+    console.log('🔐 Creating user in Firebase Auth:', email);
+    return await createUserWithEmailAndPassword(this.auth, email, password);
+  }
+
+  /**
+   * Create a new user document in Firestore users collection
+   * @param uid - Firebase Auth User ID
+   * @param userData - User data to store
+   */
+  async createUserDocument(uid: string, userData: any): Promise<void> {
+    console.log('📝 Creating user document in Firestore:', uid);
+    try {
+      const userDocRef = doc(this.firestore, 'users', uid);
+      const { setDoc } = await import('@angular/fire/firestore');
+      await setDoc(userDocRef, userData);
+      console.log('✅ User document created successfully');
+    } catch (error) {
+      console.error('❌ Error creating user document:', error);
       throw error;
     }
   }

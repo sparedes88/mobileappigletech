@@ -63,6 +63,7 @@ export class UserService {
     this.user = undefined;
     const settings = this.app_settings_service.getSettings();
     settings.user = undefined;
+    settings.organization = undefined;
     this.app_settings_service.saveSettings(settings);
   }
 

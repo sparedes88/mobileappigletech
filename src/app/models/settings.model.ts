@@ -5,6 +5,7 @@ export class Settings {
     language?: string;
     device?: Device;
     organization?: any | undefined;
+    lastChurchId?: string;
 
     constructor() {
     }

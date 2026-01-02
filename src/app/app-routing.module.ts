@@ -52,6 +52,11 @@ const routes: Routes = [
     canActivate: [AuthGuard],
     loadChildren: () => import('./pages/users/login/login.module').then(m => m.LoginPageModule)
   },
+  {
+    path: 'register',
+    canActivate: [AuthGuard],
+    loadChildren: () => import('./pages/users/register/register.module').then(m => m.RegisterPageModule)
+  },
 ];
 
 @NgModule({

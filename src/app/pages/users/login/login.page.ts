@@ -49,6 +49,32 @@ export class LoginPage implements OnInit, OnDestroy {
     }
   }
 
+  ionViewWillEnter() {
+    // Check if user is already logged in - if so, skip login and go to profile
+    const user = this.app_settings_service.getUser();
+    const firebaseUser = this.auth.currentUser;
+    
+    console.log('🔍 Login page ionViewWillEnter - checking authentication');
+    console.log('📦 LocalStorage user:', user ? 'Found' : 'Not found');
+    console.log('🔥 Firebase Auth user:', firebaseUser ? 'Found' : 'Not found');
+    
+    // If user is authenticated (either in localStorage or Firebase), redirect to profile immediately
+    if (user || firebaseUser) {
+      console.log('✅ User already logged in, redirecting to profile immediately');
+      
+      // Use setTimeout 0 to ensure this happens after Angular's change detection
+      setTimeout(() => {
+        this.nav_ctrl.navigateRoot('/profile', {
+          animated: false, // No animation to prevent flicker
+          replaceUrl: true
+        });
+      }, 0);
+      return;
+    }
+    
+    console.log('ℹ️ No active session, showing login form');
+  }
+
   ngOnDestroy() {
     // Cleanup: ensure form and component state is cleared
     console.log('🧹 LoginPage destroyed - cleaning up');
@@ -188,6 +214,17 @@ export class LoginPage implements OnInit, OnDestroy {
     this.showPassword = !this.showPassword;
   }
 
+  async goToRegister() {
+    console.log('📝 Navigating to registration with churchId:', this.churchId);
+    // Navigate to registration with churchId preserved
+    this.router.navigate(['/register'], {
+      queryParams: {
+        churchId: this.churchId,
+        redirect: this.activated_route.snapshot.queryParams['redirect']
+      }
+    });
+  }
+
   private mapAuthError(error: any): string {
     const code = error?.code || '';
     switch (code) {
@@ -234,14 +271,10 @@ export class LoginPage implements OnInit, OnDestroy {
 
   private async onLogin() {
     try {
-      let redirect = this.activated_route.snapshot.queryParamMap.get('redirect') || '/profile';
+      // Always redirect to profile after login
+      const redirect = '/profile';
       
-      // Always redirect to profile after login, ignore church/event redirects
-      if (redirect.includes('/church') || redirect.includes('/events')) {
-        redirect = '/profile';
-      }
-      
-      console.log('✅ Login successful, preparing redirect to:', redirect);
+      console.log('✅ Login successful, redirecting to profile');
       
       // Show success message
       await this.showToast('✅ Sesión iniciada correctamente', 'top', 1500);

@@ -48,17 +48,28 @@ export class AppSettingsService {
 
   getUser(): User | undefined {
     const settings = this.getSettings();
-    if (settings.user) {
-      const expiration = moment(settings.user.expiration_sso_login).utc();
-      const now = moment().utc();
-      if (now.isBefore(expiration)) {
-        return settings?.user
-      }
-      this.user = undefined;
-      settings.user = undefined;
-      this.saveSettings(settings);
+    if (!settings.user) {
       return;
     }
+
+    const expirationRaw = settings.user.expiration_sso_login;
+
+    // If there is no expiration set, keep the user and avoid clearing the session
+    if (!expirationRaw) {
+      return settings.user;
+    }
+
+    const expiration = moment(expirationRaw).utc();
+    const now = moment().utc();
+
+    // Only clear the user if a valid expiration exists and is in the past
+    if (expiration.isValid() && now.isBefore(expiration)) {
+      return settings.user;
+    }
+
+    this.user = undefined;
+    settings.user = undefined;
+    this.saveSettings(settings);
     return;
   }
 

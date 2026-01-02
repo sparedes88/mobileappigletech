@@ -1,7 +1,9 @@
 <ion-header [translucent]="true">
   <ion-toolbar color="darker-blue" class="header-toolbar">
     <ion-buttons slot="start">
-      <ion-back-button [defaultHref]="default_back"></ion-back-button>
+      <ion-button (click)="goBack()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
     </ion-buttons>
     <ion-title>My Profile</ion-title>
     <ion-buttons slot="end">
@@ -154,59 +156,64 @@
               Birthdate
             </label>
             <div *ngIf="!toggle_edit" class="info-value">
-              {{ user_birthdate || 'Not set' }}
+              <div *ngIf="user_birthdate; else noBirthdate">{{ user_birthdate }}</div>
+              <ng-template #noBirthdate>Not set</ng-template>
+              <div *ngIf="user_age !== null" style="margin-top: 4px; font-size: 0.9em; color: #666;">
+                <strong>Age:</strong> {{ user_age }} years old
+              </div>
+              <div *ngIf="days_until_birthday" style="margin-top: 2px; font-size: 0.85em; color: #888;">
+                <strong>Next Birthday:</strong> {{ days_until_birthday }}
+              </div>
             </div>
-            <ion-datetime-button
-              *ngIf="toggle_edit"
-              datetime="birthdate_modal"
-              class="datetime-button"
-            >
-              <ion-input
-                mode="md"
-                label="Birthdate"
-                label-placement="floating"
-                fill="outline"
-                placeholder="Tap to select date"
-                formControlName="birthdate_text"
-                slot="date-target"
-                [readonly]="true"
-              >
-                <ion-icon slot="start" name="calendar-clear-outline"></ion-icon>
-              </ion-input>
-            </ion-datetime-button>
-            <ion-modal #birthdate_modal [keepContentsMounted]="true">
-              <ng-template>
-                <ion-header>
-                  <ion-toolbar>
-                    <ion-buttons slot="start">
-                      <ion-button (click)="birthdate_modal.dismiss()" color="medium">
-                        Cancel
-                      </ion-button>
-                    </ion-buttons>
-                    <ion-title>Select Birthdate</ion-title>
-                    <ion-buttons slot="end">
-                      <ion-button (click)="birthdate_modal.dismiss()" color="primary" [strong]="true">
-                        <strong>Done</strong>
-                      </ion-button>
-                    </ion-buttons>
-                  </ion-toolbar>
-                </ion-header>
-                <ion-content class="ion-padding">
-                  <ion-datetime
-                    id="birthdate_modal"
-                    presentation="date"
-                    [preferWheel]="true"
-                    [showDefaultButtons]="false"
-                    size="cover"
-                    [max]="maxBirthdate"
-                    [min]="minBirthdate"
-                    [value]="profile_form.get('birthdate')?.value || defaultBirthdate"
-                    formControlName="birthdate"
-                    (ionChange)="setValueFormat(birthdate_modal, 'birthdate')"
-                  ></ion-datetime>
-                </ion-content>
-              </ng-template>
-            </ion-modal>
+            <div *ngIf="toggle_edit">
+              <ion-row>
+                <ion-col size="5">
+                  <ion-select
+                    mode="md"
+                    label="Month"
+                    label-placement="floating"
+                    fill="outline"
+                    formControlName="birthdate_month"
+                    interface="action-sheet"
+                    (ionChange)="updateBirthdateFromDropdowns()"
+                  >
+                    <ion-select-option *ngFor="let month of months" [value]="month.value">
+                      {{ month.label }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-col>
+                <ion-col size="3">
+                  <ion-select
+                    mode="md"
+                    label="Day"
+                    label-placement="floating"
+                    fill="outline"
+                    formControlName="birthdate_day"
+                    interface="action-sheet"
+                    (ionChange)="updateBirthdateFromDropdowns()"
+                  >
+                    <ion-select-option *ngFor="let day of days" [value]="day">
+                      {{ day }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-col>
+                <ion-col size="4">
+                  <ion-select
+                    mode="md"
+                    label="Year"
+                    label-placement="floating"
+                    fill="outline"
+                    formControlName="birthdate_year"
+                    interface="action-sheet"
+                    (ionChange)="updateBirthdateFromDropdowns()"
+                  >
+                    <ion-select-option *ngFor="let year of years" [value]="year">
+                      {{ year }}
+                    </ion-select-option>
+                  </ion-select>
+                </ion-col>
+              </ion-row>
+            </div>
           </div>
 
           <!-- Gender -->
@@ -254,6 +261,130 @@
               <ion-select-option value="Divorciado">Divorced</ion-select-option>
               <ion-select-option value="Viudo">Widowed</ion-select-option>
             </ion-select>
+          </div>
+
+          <!-- Nationality -->
+          <div class="info-item">
+            <label class="info-label">
+              <ion-icon name="flag-outline"></ion-icon>
+              Nationality
+            </label>
+            <div *ngIf="!toggle_edit" class="info-value">
+              {{ nationality }}
+            </div>
+            <div *ngIf="toggle_edit" style="position: relative;">
+              <ion-input
+                mode="md"
+                label="Nationality"
+                label-placement="floating"
+                fill="outline"
+                placeholder="Type to search"
+                formControlName="nationality"
+                (ionInput)="filterNationalities($event)"
+                (ionFocus)="showNationalityList = true; filteredNationalities = nationalityOptions"
+              ></ion-input>
+              <ion-list *ngIf="showNationalityList && filteredNationalities.length > 0" 
+                        style="position: absolute; z-index: 1000; width: 100%; max-height: 200px; overflow-y: auto; border: 1px solid #ddd; background: white;">
+                <ion-item *ngFor="let option of filteredNationalities" 
+                          button 
+                          (click)="selectNationality(option)">
+                  <ion-label>{{ option }}</ion-label>
+                </ion-item>
+              </ion-list>
+            </div>
+          </div>
+
+          <!-- Profession -->
+          <div class="info-item">
+            <label class="info-label">
+              <ion-icon name="briefcase-outline"></ion-icon>
+              Profession
+            </label>
+            <div *ngIf="!toggle_edit" class="info-value">
+              {{ profession }}
+            </div>
+            <div *ngIf="toggle_edit" style="position: relative;">
+              <ion-input
+                mode="md"
+                label="Profession"
+                label-placement="floating"
+                fill="outline"
+                placeholder="Type to search"
+                formControlName="profession"
+                (ionInput)="filterProfessions($event)"
+                (ionFocus)="showProfessionList = true; filteredProfessions = professionOptions"
+              ></ion-input>
+              <ion-list *ngIf="showProfessionList && filteredProfessions.length > 0" 
+                        style="position: absolute; z-index: 1000; width: 100%; max-height: 200px; overflow-y: auto; border: 1px solid #ddd; background: white;">
+                <ion-item *ngFor="let option of filteredProfessions" 
+                          button 
+                          (click)="selectProfession(option)">
+                  <ion-label>{{ option }}</ion-label>
+                </ion-item>
+              </ion-list>
+            </div>
+          </div>
+
+          <!-- Language -->
+          <div class="info-item">
+            <label class="info-label">
+              <ion-icon name="language-outline"></ion-icon>
+              Language
+            </label>
+            <div *ngIf="!toggle_edit" class="info-value">
+              {{ language }}
+            </div>
+            <div *ngIf="toggle_edit" style="position: relative;">
+              <ion-input
+                mode="md"
+                label="Language"
+                label-placement="floating"
+                fill="outline"
+                placeholder="Type to search"
+                formControlName="language"
+                (ionInput)="filterLanguages($event)"
+                (ionFocus)="showLanguageList = true; filteredLanguages = languageOptions"
+              ></ion-input>
+              <ion-list *ngIf="showLanguageList && filteredLanguages.length > 0" 
+                        style="position: absolute; z-index: 1000; width: 100%; max-height: 200px; overflow-y: auto; border: 1px solid #ddd; background: white;">
+                <ion-item *ngFor="let option of filteredLanguages" 
+                          button 
+                          (click)="selectLanguage(option)">
+                  <ion-label>{{ option }}</ion-label>
+                </ion-item>
+              </ion-list>
+            </div>
+          </div>
+
+          <!-- Skill -->
+          <div class="info-item">
+            <label class="info-label">
+              <ion-icon name="star-outline"></ion-icon>
+              Skill
+            </label>
+            <div *ngIf="!toggle_edit" class="info-value">
+              {{ skill }}
+            </div>
+            <div *ngIf="toggle_edit" style="position: relative;">
+              <ion-input
+                mode="md"
+                label="Skill"
+                label-placement="floating"
+                fill="outline"
+                placeholder="Type to search"
+                formControlName="skill"
+                (ionInput)="filterSkills($event)"
+                (ionFocus)="showSkillList = true; filteredSkills = skillOptions"
+              ></ion-input>
+              <ion-list *ngIf="showSkillList && filteredSkills.length > 0" 
+                        style="position: absolute; z-index: 1000; width: 100%; max-height: 200px; overflow-y: auto; border: 1px solid #ddd; background: white;">
+                <ion-item *ngFor="let option of filteredSkills" 
+                          button 
+                          (click)="selectSkill(option)">
+                  <ion-label>{{ option }}</ion-label>
+                </ion-item>
+              </ion-list>
+            </div>
           </div>
         </ion-card-content>
       </ion-card>

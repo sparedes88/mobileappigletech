@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController, ModalController } from '@ionic/angular';
+import { AlertController, ModalController, NavController } from '@ionic/angular';
 import { FirebaseService, Church, EventInstance } from 'src/app/services/firebase.service';
 import { AppSettingsService } from 'src/app/services/app-settings.service';
+import { Auth } from '@angular/fire/auth';
 
 export interface QuickCard {
   id: string;
@@ -70,28 +71,54 @@ export class ChurchDetailPage implements OnInit {
     private router: Router,
     private firebaseService: FirebaseService,
     private alertCtrl: AlertController,
-    private app_settings_service: AppSettingsService
+    private app_settings_service: AppSettingsService,
+    private auth: Auth,
+    private nav_ctrl: NavController
   ) { }
 
-  get link_to() {
+  navigateToProfile() {
+    // Check user authentication status in real-time from both localStorage and Firebase Auth
     const user = this.app_settings_service.getUser();
-    if (user) {
-      return `/profile`;
-    }
-    return `/login`
-  }
+    const firebaseUser = this.auth.currentUser;
+    
+    console.log('🔍 Profile button clicked');
+    console.log('📦 LocalStorage user:', user ? 'Found' : 'Not found');
+    console.log('🔥 Firebase Auth user:', firebaseUser ? 'Found' : 'Not found');
+    
+    // User is authenticated if EITHER localStorage has user OR Firebase Auth has user
+    if (user || firebaseUser) {
+      // User is logged in, go directly to profile with church context
+      console.log('✅ User is authenticated, navigating to profile');
 
-  get params() {
-    const user = this.app_settings_service.getUser();
-    if (user) {
-      return {};
+      const churchId = this.route.snapshot.paramMap.get('churchId') || (this.church as any)?.idIglesia || (this.church as any)?.idOrganization;
+
+      // Save lastChurchId to settings for back navigation
+      if (churchId) {
+        const settings = this.app_settings_service.getSettings();
+        settings.lastChurchId = churchId;
+        this.app_settings_service.saveSettings(settings);
+      }
+
+      // Use router.navigateByUrl to force URL change
+      const url = churchId ? `/profile?churchId=${churchId}` : '/profile';
+      this.router.navigateByUrl(url, { replaceUrl: false });
+    } else {
+      // User not logged in, go to login with redirect
+      console.log('🔐 User not authenticated, navigating to login with redirect');
+      this.router.navigate(['/login'], {
+        queryParams: { redirect: this.router.url }
+      });
     }
-    return { redirect: this.router.url }
   }
 
   async ngOnInit() {
     const churchId = this.route.snapshot.paramMap.get('churchId');
     if (churchId) {
+      // Save churchId to settings for back navigation from profile
+      const settings = this.app_settings_service.getSettings();
+      settings.lastChurchId = churchId;
+      this.app_settings_service.saveSettings(settings);
+      
       await this.loadChurchData(churchId);
     } else {
       this.error = 'Church ID not provided';

@@ -41,6 +41,13 @@ export class CourseCategoriesPage implements OnInit {
       const categoryIdsParam = params.get('categoryIds') || '';
       this.categoryIds = categoryIdsParam ? categoryIdsParam.split(',') : [];
       
+      // Save churchId to settings for back navigation from profile
+      if (this.churchId) {
+        const settings = this.appSettingsService.getSettings();
+        settings.lastChurchId = this.churchId;
+        this.appSettingsService.saveSettings(settings);
+      }
+      
       console.log('🏛️ Church ID:', this.churchId);
       console.log('🏷️ Card Type:', this.cardType);
       console.log('📋 Category IDs:', this.categoryIds);
@@ -340,10 +347,22 @@ export class CourseCategoriesPage implements OnInit {
 
   goToProfileOrLogin() {
     const user = this.appSettingsService.getUser?.();
+
     if (user) {
-      this.navCtrl.navigateForward(['/profile']);
+      // Save lastChurchId to settings for back navigation
+      if (this.churchId) {
+        const settings = this.appSettingsService.getSettings();
+        settings.lastChurchId = this.churchId;
+        this.appSettingsService.saveSettings(settings);
+      }
+
+      // Navigate to profile carrying churchId so back returns here
+      // Use navigateByUrl to force URL update
+      const url = this.churchId ? `/profile?churchId=${this.churchId}` : '/profile';
+      this.router.navigateByUrl(url, { replaceUrl: false });
     } else {
-      this.navCtrl.navigateForward(['/login'], {
+      // Go to login with redirect back to this page and churchId
+      this.router.navigate(['/login'], {
         queryParams: {
           redirect: this.router.url,
           churchId: this.churchId || undefined,

@@ -75,6 +75,15 @@
           <ion-spinner slot="start" *ngIf="submitting" name="crescent"></ion-spinner>
           Ingresar
         </ion-button>
+
+        <div class="register-link" style="text-align: center; margin-top: 1rem;">
+          <p style="color: #666;">
+            ¿No tienes cuenta?
+            <ion-button fill="clear" (click)="goToRegister()" style="--padding-start: 4px; --padding-end: 4px;">
+              <strong>Regístrate aquí</strong>
+            </ion-button>
+          </p>
+        </div>
       </form>
     </div>
   </div>
